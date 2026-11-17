@@ -2,20 +2,41 @@
 
 Build a CTO app for the Crypto Box cipher (slug cryptobox).
 
-Goal: learners should understand how shifting the rows and columns of a
-square grid encrypts a text, and why the shifts can be undone.
-Source: https://www.ciphermachinesandcryptology.com/en/cryptobox.htm
-Test vector (10×10 grid, text written and read row by row; columns A–J
-move U/D, rows 0–9 from the top move L/R, one token = one position):
-plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX"
-key = "3R GU 0L 0L AD BU 0L 4R HU 4L"
-ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCKIMARTZXXDGQQYVOWCTXX"
-Must have: encryption and decryption; random key generation of variable
-length (default 10 moves); an interactive visualization of the grid where
-the user can shift rows and columns with buttons and step through the key.
-Done when: algorithm tests pass (including the test vector), readmes in
-English and German, registry entry and icon exist, and the app works at
-375 px and in dark mode.
+### Goal
+
+Learners should understand how shifting the rows and columns of a square grid encrypts a text, and why the shifts can be undone.
+
+### Source
+
+https://www.ciphermachinesandcryptology.com/en/cryptobox.htm
+
+### How it works
+
+- The box is a square grid of size 10x10
+- The plaintext is written into the square grid, character by character, row by row.
+- The key describes a sequence of moves, separated by spaces.
+- Each move consists of a row or column identifier (0–9 for rows, A–J for columns) and a direction (L/R for rows, U/D for columns).
+- Encryption is done by applying the moves in order to the grid, then reading the characters out row by row.
+- Decryption is done by applying the moves in reverse order, with the opposite direction, then reading the characters out row by row.
+
+### Test vector
+
+Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX"
+Key = "3R GU 0L 0L AD BU 0L 4R HU 4L"
+Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCKIMARTZXXDGQQYVOWCTXX"
+
+### Must have
+
+- encryption and decryption
+- random key generation of variable length (default 10 moves)
+- an interactive visualization of the grid where the user can shift rows and columns with buttons and step through the key
+
+### Done when
+
+- algorithm tests pass (including the test vector)
+- readmes in English and German
+- registry entry and icon exist
+- app works at 375 px and in dark mode
 
 Before planning, ask me about anything that is unclear.
 
