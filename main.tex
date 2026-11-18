@@ -30,6 +30,43 @@
 \usepackage{booktabs}
 \usepackage[printonlyused]{acronym}		% Abkürzungsverzeichnis
 
+\usepackage{listings}					% Code listings
+\definecolor{mdheading}{HTML}{1F4E8C}
+\definecolor{mdcode}{HTML}{8A3B12}
+\definecolor{mdstring}{HTML}{2E7D32}
+\definecolor{mdlink}{HTML}{6A1B9A}
+\definecolor{mdmuted}{HTML}{767676}
+\lstdefinelanguage{Markdown}{
+    sensitive=true,
+    moredelim=[l][\color{mdheading}\bfseries]{\#\ },		% Headings; the trailing space keeps
+    moredelim=[l][\color{mdheading}\bfseries]{\#\#\ },		% e.g. "Project #8" from matching
+    moredelim=[l][\color{mdheading}\bfseries]{\#\#\#\ },
+    moredelim=[l][\color{mdheading}\bfseries]{\#\#\#\#\ },
+    moredelim=[s][\color{mdcode}]{```}{```},			% Fenced code blocks
+    moredelim=[s][\color{mdcode}]{`}{`},				% Inline code
+    moredelim=[s][\bfseries]{**}{**},					% Bold
+    moredelim=[l][\color{mdlink}]{http},				% Bare URLs (colours to end of line)
+    morecomment=[s]{<!--}{-->},						% HTML comments
+    morestring=[b]",									% "Quoted strings"
+    commentstyle=\color{mdmuted}\itshape,
+    stringstyle=\color{mdstring},
+    showstringspaces=false,
+    % listings cannot handle multi-byte UTF-8 characters itself
+    literate=
+        {–}{{--}}1 {—}{{---}}1 {→}{{$\rightarrow$}}1 {…}{{...}}3
+        {ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1
+        {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1,
+}
+\lstset{
+    basicstyle=\ttfamily\footnotesize\linespread{0.9}\selectfont,	% Tighter line height
+    columns=flexible,
+    keepspaces=true,
+    upquote=true,
+    breaklines=true,
+    breakatwhitespace=true,
+    frame=single,
+}
+
 % Visible TODO marker in the PDF: \todo{text}. Remove or empty the definition for the final version.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
@@ -143,6 +180,8 @@
 \include{06evaluation}
 
 \include{07conclusion}
+
+\include{appendix}
 
 % TODO: Appendix: e.g., prompts, code snippets, etc.
 
