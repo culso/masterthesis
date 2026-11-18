@@ -2,7 +2,7 @@
 \section{Developing an Agent Setup for CrypTool-Online} % Entwicklung eines angepassten LLMs/Agent/ vorkonfigurierten LLMs
 \label{sec:development}
 % TIP: Final setup (branch ma-setup in culso/cryptool.org, based on main 6ed00c72) for Claude Code, Codex and OpenCode. Freeze it before the first case-study run and record the git hash; do not change it between runs.
-%   - lean AGENTS.md (224 lines): only what an agent can't find out from the code; "reuse before you build" first, conventions, correct names ("CrypTool", "CrypTool-Online"), "ask if in doubt"; mentions both Next.js routers (migration to app/ in progress)
+%   - lean AGENTS.md (224 lines at 47bfe256, 124 lines at 73b9b87f): only what an agent can't find out from the code; "reuse before you build" first, conventions, correct names ("CrypTool", "CrypTool-Online"), "ask if in doubt"; mentions both Next.js routers (migration to app/ in progress)
 %   - Chakra UI skills chakra-ui-builder, chakra-ui-refactor (https://chakra-ui.com/docs/get-started/ai/skills, installed with npx skills add, skills-lock.json)
 %   - own CTO skills: new-cto-app (10 steps, skeleton, ctoapps.json entry, catalogue of reusable parts with usage counts), cto-texts (EN/DE texts, correct names), cto-app-check (static + browser checks, conventions, unusual input, report), session-log (opt-in, disable-model-invocation)
 %   - MCP servers, pinned in .mcp.json, opencode.json, .codex/config.toml: Chakra UI (@chakra-ui/react-mcp@2.1.1), Playwright (@playwright/mcp@0.0.83, Chrome for Testing, isolated)
@@ -23,3 +23,246 @@
 %   - Discussion point: generic vendor knowledge (MCP, Chakra skills) vs. project-specific knowledge (AGENTS.md, theme.js, recipes) -- which of the two actually helps agents in a mature codebase?
 % TIP: Verification of the setup: skeletons pass Prettier, ESLint, Jest; skill file references checked by script; dry run with Claude Code in plan mode (Affine cipher, 27 turns, approx. $1.84, 5 min) loaded new-cto-app, reused option cards and primeTools gcd/modInverse, found real bug (MultiplicativeAlgorithm.js hardcodes inverses for m = 26). Not yet checked: Codex, live OpenCode session, browser part of cto-app-check, symlinks on Windows.
 % TIP: Describe how the AGENTS.md was derived: analysis of CTO conventions plus lessons from the pilot runs (see 05implementation.tex). Separate the CTO-specific content from the transferable lessons (= the guidelines for other large projects).
+
+% OUTLINE (2026-11-17):
+%   4.1 Starting Point: The CTO Code Base and Its Conventions -- anatomy of an app, implicit conventions, state of docs/ and main's AGENTS.md, observations from pilot sessions and user reports -> requirements for the setup
+%   4.2 Design Principles -- lean core + on-demand skills (Gloaguen, Lulla), most important rules first (instruction-following limits), only what cannot be inferred from the code, one setup for three agents, frozen for comparability
+%   4.3 The Instruction File AGENTS.md -- structure (golden rules, where things are, conventions, commands, git, skills), 10 golden rules and where each comes from, iteration from the first rewrite to the lean version (73b9b87f), conflict rule "this file wins"
+%   4.4 Skills -- vendor skills chakra-ui-builder/-refactor vs. own CTO skills new-cto-app (incl. reuse catalogue), cto-texts, cto-app-check, session-log (opt-in)
+%   4.5 Tools: MCP Servers -- Chakra UI MCP (7 tools, fit to CTO: custom recipes, tokens, snippet folder), Playwright MCP for browser checks; pinned versions; context cost
+%   4.6 One Setup for Three Agents -- what each agent reads (table from .agents/README.md), CLAUDE.md -> @AGENTS.md, symlinks .claude/skills -> .agents/skills, CI/Prettier symlink issue, OpenCode user-level skills and allowlist, Windows caveat
+%   4.7 Verification and Freezing -- lint/tests on skeletons, script check of skill references, Claude Code dry run (Affine cipher), branches ma-setup / ma-base and git hashes, what was not verified
+%   4.8 Transferable Guidelines -- CTO-specific vs. general lessons for other large projects (could also move to the conclusion)
+
+This section describes the agent setup that the agents receive in the configured condition of the case studies. It starts with an analysis of the \ac{CTO} code base and derives requirements and design principles from it. It then presents the three components of the setup: the instruction file, the skills, and the tools. The last subsections explain how the setup reaches all three agents, how it was verified, and which lessons apply to other projects.
+
+\subsection{Starting Point: The CTO Code Base and Its Conventions}
+\label{sec:dev-starting-point}
+% Facts checked on main 6ed00c72 (2026-10-22): 31 app folders in ctoapps/, 31 registry entries in 8 categories (Games empty), 12 of 31 apps use the GUI template InputOptionsOutput, 31 Markdown files in docs/.
+% Known doc errors: taken from the "Known errors" list in AGENTS.md (commit 47bfe256), later fixed in docs/ on ma-setup (b693228d).
+% Overlap with 03foundations.tex "Requirements in the CTO development project": decide whether the app anatomy is explained there or here, not twice.
+
+Before an agent setup can be designed, it has to be clear what an agent must know in order to add an app to \ac{CTO}. The same knowledge is needed by a new human contributor. It also has to be clear which of this knowledge is already available in the repository. This subsection therefore describes how a \ac{CTO} app is structured, which conventions the existing apps follow, and to what extent these conventions are documented. It concludes with the requirements for the agent setup that follow from this analysis and from first observations of agents working on the code base.
+
+\paragraph{Anatomy of a CTO app.}
+A \ac{CTO} app is a self-contained React application that is loaded into the \ac{CTO} website. At the time of the analysis\footnote{Commit \texttt{6ed00c72} of the cryptool.org repository (2026-10-22), on which both branches of the case studies are based.}, the repository contained 31 such apps. They are grouped into seven non-empty categories, such as historical encryption, modern encryption, and cryptanalysis. Each app lives in its own folder below \texttt{ctoapps/}, which contains at least a React component as the entry point. Cipher apps usually separate the cryptographic logic from the user interface. The algorithm is implemented in a separate file without any dependency on React and is covered by unit tests. Further components implement the user interface and, where applicable, a visualization. Two readme files, one in English and one in German, explain the background of the app. The site search also indexes them. An app becomes visible only once it is registered in a central registry file, \texttt{common/data/ctoapps.json}. This entry holds the bilingual title and description, the keywords for the search, the icon, and optional parameters for passing data between apps. From this entry, the website generates the pages of the app in both languages, its tile on the overview page, and its menu entry. Adding an app therefore requires changes in at least four places: the app folder, the readmes, the registry, and the icon.
+
+\paragraph{Implicit conventions.}
+Beyond this mandatory structure, the existing apps share a number of conventions that no tool enforces. For cipher and coding apps, the project provides a \ac{GUI} template that arranges input, options, and output in a fixed layout. It lets these apps look and behave alike and is used by 12 of the 31 apps. In addition, the folder \texttt{common/} offers shared components, hooks, and helper functions, for example cards for entering a key or an alphabet. New apps are expected to reuse them instead of reimplementing them. The user interface is built with Chakra~UI in version~3. However, the project extends the default theme with its own design tokens, semantic colors, and custom recipes, for instance additional button variants. It also replaces some library functions with its own. One example is a breakpoint hook that respects the width of the app area rather than the width of the browser window. Every user-facing text has to exist in English and German. Apps are expected to work on narrow phone screens as well as in dark mode. None of these conventions can be derived from a single file. They become apparent only when several existing apps are compared. \todo{Your words: one or two sentences on why exactly this comparison is what makes onboarding expensive, ideally from your own experience of joining CTO.}
+
+\paragraph{Existing documentation.}
+The repository contains a folder \texttt{docs/} with 31 Markdown files. They include step-by-step guides on creating a new app, using the \ac{GUI} template, translating an app, and making it responsive. These guides are a valuable starting point, but they no longer match the code in every detail. During the analysis, several deviations were found. One guide names a hook that does not exist under that name. Another describes the fallback behavior of the breakpoint hook in reverse. The guide on creating an app refers to a category that is not present in the registry and omits several fields that existing registry entries use. In addition, the documentation lists Chakra~UI snippets that are not installed in the project. It also names a target branch for pull requests that is no longer the default. For a human contributor, such deviations are an annoyance. For an agent, which tends to treat the documentation as authoritative, they are a direct source of errors. \todo{Check: is \enquote{tends to treat the documentation as authoritative} backed by an observation or a source? Otherwise soften it.}
+
+\paragraph{Existing agent instructions.}
+Shortly before this thesis, the maintainers had added a generic instruction file, \texttt{AGENTS.md}, to the repository. A \texttt{CLAUDE.md} file only imports it. With 47 lines, the file describes the folder structure, the build, lint, and test commands, the code style enforced by Prettier and ESLint, and general rules for commits and pull requests. It also contains a block provided by Next.js, which tells agents to read the framework documentation before changing any Next.js code. What the file does not contain is the knowledge described above. It does not explain how an app is wired into the website, which shared components exist, or which conventions an app is expected to follow. In terms of the categories identified by \textcite{Chatlatanagulchai2025AgentRA}\todo{Add bib entry: Chatlatanagulchai et al., Agent READMEs, arXiv:2511.12884}, it covers build commands and code style. It does not cover the architecture and the domain-specific conventions that matter most for adding a new app.
+
+\paragraph{Observations from pilot sessions.}
+The analysis was complemented by two further sources. The first are earlier, undocumented sessions in which agents implemented or extended \ac{CTO} apps. They are reported as a pilot study in \cref{sec:implementation}. The second are reports from other \ac{CTO} developers on their use of agents. Several problems recurred across these sessions. Agents tended to implement components themselves instead of reusing existing ones. This tendency has also been observed in agent-generated pull requests in general~\todo{cite Huang et al. 2026, More Code, Less Reuse, arXiv:2601.21276}. One developer\todo{Choose: name the developer (ask for consent first) or keep the report anonymous.} reported that the agent had to be pointed to specific Chakra~UI components repeatedly, since it otherwise rebuilt them from scratch. The same developer observed that agents looked up component details in the installed library sources rather than in the Chakra~UI documentation. Furthermore, developers had to remind agents repeatedly to keep the English and German texts in sync, to check the layout on narrow screens, and to update the readmes after changing an app. Finally, agents frequently used APIs of Chakra~UI version~2, although the project uses version~3. These APIs are presumably more common in their training data. \todo{Check whether the claim about Chakra v2 APIs can be backed by a concrete pilot transcript.} \todo{Optional: add one concrete pilot moment in your own words (what you asked, what the agent did instead).}
+
+\paragraph{Requirements for the agent setup.}
+From this analysis, the following requirements for the agent setup are derived:
+\begin{enumerate}
+	\item[\textbf{R1}] \emph{Make the implicit knowledge explicit.} The setup has to state what an agent cannot reliably infer from the code: how an app is wired into the website, which conventions apply, and where reusable parts can be found.
+	\item[\textbf{R2}] \emph{Prioritize reuse.} The agent has to be steered towards the existing template, components, and helper functions before it writes new code.
+	\item[\textbf{R3}] \emph{Encode the recurring checks.} Bilingual texts, narrow screens, dark mode, readmes, and the registry entry have to be checked as part of every app. The developer should not have to request these checks each time.
+	\item[\textbf{R4}] \emph{Correct the outdated knowledge.} The setup has to resolve conflicts between the code, the documentation, and the generic knowledge of the model. This applies in particular to Chakra~UI version~3 and the project's own theme.
+	\item[\textbf{R5}] \emph{Work with all three agents.} Claude Code, Codex, and OpenCode read their instructions, skills, and tool configurations from different places. The same content has to reach all of them without being maintained in several copies.
+	\item[\textbf{R6}] \emph{Keep the context small.} The setup must not add more to the context of the agent than necessary, since long context files tend to lower the success rate of agents and raise their costs~\cite{Gloaguen2026EvaluatingAA}. This requirement is particularly important for the locally hosted model with its limited context window.
+\end{enumerate}
+\todo{Check: are R1--R6 complete? A candidate you may want to add is \enquote{support a contributor who is new to the project} (the setup asks the agent to explain its decisions, see \cref{sec:dev-agents-md}).}
+The following subsection describes the design principles with which the setup meets these requirements.
+
+\subsection{Design Principles}
+\label{sec:dev-principles}
+% Source of the rationale: section "Why the setup looks like this" in .agents/README.md on ma-setup (14 sources).
+
+The requirements leave open how the knowledge should be distributed and presented. Five principles guided these decisions. Most of them are backed by recent studies on context files and instruction following.
+
+\paragraph{A lean core with details on demand.}
+The instruction file contains only what an agent cannot find out from the code itself. Detailed procedures, such as the steps for creating an app, are moved into skills. An agent loads a skill only when its task requires it. This principle follows from the study by \textcite{Gloaguen2026EvaluatingAA}. They found that long or automatically generated context files can lower the success rate of agents and raise the costs by more than 20\,\%. In contrast, \textcite{Lulla2026OnTI} observed that a focused \texttt{AGENTS.md} makes agents faster and cheaper. For this reason, the instruction file was written by hand and not generated with a command such as \texttt{/init}. \todo{Your words: was there a further reason for writing it by hand (e.g., a generated draft you tried and rejected)?}
+
+\paragraph{The most important rules first.}
+Language models follow fewer instructions the more instructions they receive. They also favor instructions at the beginning of a prompt~\todo{cite Jaroslawicz et al. 2025, How Many Instructions Can LLMs Follow at Once?; Liu et al. 2024, Lost in the Middle}. The instruction file therefore starts with a short list of ten rules, ordered by importance. All further details follow below these rules.
+
+\paragraph{Curated rather than generated skills.}
+Skills only help if they are focused and written with care. In the SkillsBench benchmark, curated skills improved the results of agents, while skills that agents had written for themselves did not~\todo{cite Li, Chen et al. 2026, SkillsBench, arXiv:2602.12670}. All project-specific skills of the setup were therefore reviewed and corrected by hand. \todo{Check: is \enquote{reviewed and corrected by hand} accurate for all four CTO skills? Describe briefly how they were written (e.g., drafted together with an agent, then checked against the code).}
+
+\paragraph{Fast feedback through exact commands.}
+Agents work better when they receive quick and precise feedback from their environment~\todo{cite Yang et al. 2024, SWE-agent}. The setup therefore names the exact commands for linting, formatting, and testing single files. It also gives the agent a browser in which it can check its own result.
+
+\paragraph{One setup for all agents, frozen before the runs.}
+The content of the setup exists only once and is made available to all three agents. Agent-specific files only point to this shared content. The setup was finalized before the first case study and is not changed between runs. This keeps the cases comparable.
+
+\todo{Choose: keep the principles as paragraphs, or add a small table that maps each principle to the requirements R1--R6.}
+
+\subsection{The Instruction File}
+\label{sec:dev-agents-md}
+% Facts: AGENTS.md on ma-setup 73b9b87f, 124 lines. History: 47bfe256 (2026-10-26) 224 lines -> b32387b5 226 (mobile-first rule, lint-then-format) -> b693228d 202 (docs errors fixed, "Known errors" list and app wiring removed) -> 73b9b87f 124 (2026-11-03).
+
+The instruction file \texttt{AGENTS.md} is the core of the setup. Every agent reads it at the start of a session. This subsection describes its structure, its ten rules, and how it developed into its final form.
+
+\paragraph{Structure.}
+In its final version, the file has 124 lines. It keeps the Next.js block of the original file at the top, since the framework provides it. The rest of the file consists of the following parts:
+\begin{itemize}
+	\item a short introduction to the project and to the people who work on it,
+	\item ten \enquote{golden rules},
+	\item a map of where things are in the repository,
+	\item the conventions for code, user interface, and accessibility,
+	\item the commands for development, linting, formatting, and testing,
+	\item the rules for git and pull requests, and
+	\item an index of the available skills.
+\end{itemize}
+The introduction states that most contributors are students who build or extend a single app together with an advisor. It asks the agent to assume that the developer is new to the code base and to explain its decisions briefly. This sentence connects the setup directly to the onboarding problem of this thesis.
+
+\paragraph{Golden rules.}
+\Cref{tab:golden-rules} lists the ten rules and the requirements they address. The first rule asks the agent to search the existing apps, the folder \texttt{common/}, and a catalogue of reusable parts before it writes any new code. It also asks the agent to name the app it used as a model. This makes the reuse visible in the plan and easy to check. Rules~2 to~6 encode the recurring conventions: bilingual texts, a mobile-first layout, Chakra~UI version~3, pure and tested algorithms, and visible handling of unusual input. Rules~7 to~9 limit the scope of the agent. It may not add dependencies without asking, it has to propose options before larger changes, and it has to keep its changes small. The last rule asks the agent to lint, format, and test its changes and to check the app in the browser before it reports that it is done. It also has to say what it could not check.
+
+\begin{table}
+	\centering
+	\begin{tabular}{rp{0.62\textwidth}l}
+		\toprule
+		No. & Rule & Requirement \\
+		\midrule
+		1  & Reuse before you build & R1, R2 \\
+		2  & English and German, always & R3 \\
+		3  & Mobile first (375\,px) & R3 \\
+		4  & Chakra~UI v3 only & R4 \\
+		5  & Keep crypto logic pure and tested & R1 \\
+		6  & Handle unusual input visibly & R3 \\
+		7  & No new dependencies without asking & R1 \\
+		8  & Propose, then build & -- \\
+		9  & Keep diffs small and focused & -- \\
+		10 & Verify before you say \enquote{done} & R3 \\
+		\bottomrule
+	\end{tabular}
+	\caption{The ten golden rules of \texttt{AGENTS.md} and the requirements from \cref{sec:dev-starting-point} that they address.}
+	\label{tab:golden-rules}
+\end{table}
+\todo{Check the mapping in \cref{tab:golden-rules}. Rules 8 and 9 address no requirement so far: add one (e.g., \enquote{support a new contributor}) or explain why they are there.}
+
+\paragraph{Conventions and commands.}
+The conventions part names concrete replacements that an agent cannot guess. Examples are the project's own breakpoint hook instead of the one from Chakra~UI, a helper for random numbers instead of \texttt{Math.random}, and a function that splits a text into graphemes instead of single characters, so that emoji are handled correctly. The user interface conventions name the components that make apps look alike, for example the \ac{GUI} template, option cards with a reset button, and a closable hint at the top of an app. The commands part also warns about traps that would otherwise cost the agent several iterations. For instance, the linter treats every warning as an error, and the Python test command exits successfully even when tests fail.
+
+\paragraph{Conflicts with generic knowledge.}
+The Chakra~UI skills and tools described below are generic and do not know the conventions of \ac{CTO}. In some points they even contradict them. For example, they suggest generating components with a command-line tool or changing the theme provider. The skill index of the instruction file therefore contains an explicit rule: Where the Chakra~UI skills disagree with the file, the file wins.
+
+\paragraph{Development of the file.}
+The first version of the new file, written on 26~October 2026, had 224 lines. Besides the rules and conventions, it contained a description of how an app is wired into the website and a list of known errors in the documentation. A rule for mobile-first design was added later. In a second step, the errors were fixed in the documentation itself, and the list was removed. The description of the app wiring moved into the skill for new apps. A last revision on 3~November 2026 shortened the file to its final 124 lines. \todo{Your words: what triggered the last revision (which observations, which parts were cut)?}
+\todo{Decide and describe: the documentation fixes are part of the branch \texttt{ma-setup}, but not of \texttt{ma-base}. Either count them as part of the setup (and mention it in the limitations) or apply them to the baseline as well.}
+
+\subsection{Skills}
+\label{sec:dev-skills}
+% Facts on ma-setup 73b9b87f. Line counts of SKILL.md: new-cto-app 136, cto-texts 98, cto-app-check 104, session-log 62, chakra-ui-builder 374, chakra-ui-refactor 284. References: new-cto-app skeleton 235, ctoapps-json 46, reuse-catalogue 84; chakra-ui-builder charts 461, component-decision-tree 287, theming 331.
+
+Skills hold the procedures that are too long for the instruction file. A skill is a folder with a file \texttt{SKILL.md} and, optionally, further reference files. At the start of a session, the agent only sees the name and a short description of each skill. It loads the full skill when a task matches this description. \todo{Refer to the explanation of skills in \cref{sec:foundations} once it is written.} The setup contains six skills. Two of them are provided by Chakra~UI, and four were written for \ac{CTO}. \Cref{tab:skills} gives an overview.
+
+\begin{table}
+	\centering
+	\begin{tabular}{llrp{0.45\textwidth}}
+		\toprule
+		Skill & Source & Lines & Purpose \\
+		\midrule
+		\texttt{new-cto-app} & own & 136 & build a new app or a larger feature \\
+		\texttt{cto-texts} & own & 98 & English and German texts, readmes, registry texts \\
+		\texttt{cto-app-check} & own & 104 & check an app before a pull request or in a review \\
+		\texttt{session-log} & own & 62 & handoff summary at the end of a session (only on request) \\
+		\texttt{chakra-ui-builder} & Chakra~UI & 374 & build components, layouts, and themes with Chakra~UI v3 \\
+		\texttt{chakra-ui-refactor} & Chakra~UI & 284 & review and convert code to Chakra~UI v3 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Skills of the agent setup. \enquote{Lines} counts the \texttt{SKILL.md} file only, without its reference files.}
+	\label{tab:skills}
+\end{table}
+
+\paragraph{Building a new app.}
+The skill \texttt{new-cto-app} guides the agent through ten steps, from clarifying the task to the final check. The first three steps come before any code. The agent asks only about what the prompt leaves open. It then reads the existing app that is closest to the new one and presents a plan of the files. The developer has to confirm this plan. The skill contains a table that maps kinds of apps to suitable models, for example a simple cipher without options or a cipher with a key and an alphabet. It also names apps that should not be used as a model, because they contain known weaknesses. One step forbids the agent to invent test vectors. They have to be derived by hand or taken from a source. Three reference files support the skill. They contain a skeleton of the files of a new app, a description of the registry entry, and a catalogue of reusable parts. The catalogue lists each shared component and hook together with the number of apps that use it. A high number shows the agent which way of solving a problem is established in the project.
+
+\paragraph{Texts and checks.}
+The skill \texttt{cto-texts} covers all texts that users or developers read. It defines the register, for example the formal \enquote{Sie} in German, and the correct spelling of names such as CrypTool and CrypTool-Online. It also covers the translation of terms, the readmes, and the texts in the registry. The skill \texttt{cto-app-check} describes how an app is checked after a change. It combines static checks with a check in the browser. The browser check covers both languages, the widths of a phone, a tablet, and a desktop screen, and the light and dark mode. The skill also lists the conventions to check and asks the agent to try unusual input. It ends with a report in a fixed format. If no browser tool is available, the skill falls back to a checklist for manual testing.
+
+\paragraph{Session logs.}
+The skill \texttt{session-log} writes a handoff summary at the end of a session. Another developer or a later session can continue the work from this summary. The skill is marked so that agents never load it on their own. It is only used when the developer explicitly asks for it. \todo{Decide and state: is the session log used in the case-study runs or not?}
+
+\paragraph{Chakra~UI skills.}
+The two Chakra~UI skills come from the official Chakra~UI repository. They were installed with the command-line tool \texttt{skills} and are recorded with a hash in a lock file. Together with their reference files, they are much longer than the project-specific skills. They are also generic. For example, they assume that the snippets are in the default folder, and they explain how to install Chakra~UI and set up its provider. In \ac{CTO}, the snippets are in a different folder, and the provider must not be changed. The conflict rule of the instruction file resolves these contradictions (\cref{sec:dev-agents-md}). \todo{Your words: why you included the vendor skills despite these conflicts (e.g., v2 vs. v3 knowledge, R4).}
+
+\subsection{Tools}
+\label{sec:dev-tools}
+% Facts: .mcp.json, opencode.json, .codex/config.toml on ma-setup; Chakra UI MCP @chakra-ui/react-mcp@2.1.1, Playwright MCP @playwright/mcp@0.0.83 --browser chromium --isolated. Fit analysis: NOTE at the top of this file.
+
+Besides instructions and skills, the setup gives the agents two additional tools. Both are connected via the \ac{MCP}. \todo{Refer to the explanation of MCP in \cref{sec:foundations}.} Their versions are pinned in the configuration files, so that every run uses the same version.
+
+\paragraph{Chakra~UI documentation.}
+The first server is the official \ac{MCP} server of Chakra~UI. It offers seven tools. With them, an agent can list the components, look up their properties, and retrieve examples. Further tools return the theme, explain the installation, help with customizing the theme, and review code for APIs of version~2 that have to be migrated to version~3. The main value of the server for \ac{CTO} lies in the lookup of component properties and in this migration review. Both address the problem of outdated knowledge in the training data (R4). However, the server knows only the default configuration of Chakra~UI. It does not know the 26 custom recipes of \ac{CTO}, its own design tokens, or the folder in which the snippets are installed. A query for the properties of a button, for example, returns only the default variants. Some tools even suggest exactly the setup changes that the instruction file forbids. The server was nevertheless kept unchanged, since the setup is compared as a whole and not part by part. \todo{Your words: your assessment of this trade-off; it is also a discussion point for \cref{sec:evaluation} (generic vendor knowledge vs. project-specific knowledge).}
+
+\paragraph{Browser.}
+The second server is the Playwright \ac{MCP} server. It lets the agent open the app in a browser, interact with it, and take screenshots. The skill \texttt{cto-app-check} uses it for its browser check. The server runs with an isolated browser profile and with Chrome for Testing instead of the developer's own browser. This keeps the check reproducible and separate from personal data.
+
+\paragraph{Context cost.}
+Each \ac{MCP} server adds the descriptions of its tools to the context of the agent. The answers of the tools take up further space. An example for a single button component, for instance, is about 200 lines long. This cost matters most for the local model with its limited context window (R6). \todo{Measure and add: token overhead of the two MCP servers per agent (from the transcripts).}
+
+\subsection{One Setup for Three Agents}
+\label{sec:dev-three-agents}
+
+The three agents read their configuration from different places. This subsection describes how the same content reaches all of them (R5) and which agent-specific problems had to be solved.
+
+\paragraph{File layout.}
+\Cref{tab:agent-files} shows which files each agent reads. Codex and OpenCode read \texttt{AGENTS.md} directly. Claude Code reads \texttt{CLAUDE.md} instead, which therefore contains only a single line that imports \texttt{AGENTS.md}. The skills exist only once, in the folder \texttt{.agents/skills/}. Codex and OpenCode read this folder. Claude Code expects its skills in \texttt{.claude/skills/}, so this folder contains relative symbolic links to the shared skills. Only the configuration of the \ac{MCP} servers has to exist three times, since each agent uses its own file format. The versions in the three files have to be kept in sync.
+
+\begin{table}
+	\centering
+	\begin{tabular}{llll}
+		\toprule
+		Agent & Instructions & Skills & \ac{MCP} servers \\
+		\midrule
+		Claude Code & \texttt{CLAUDE.md} $\rightarrow$ \texttt{AGENTS.md} & \texttt{.claude/skills/} (links) & \texttt{.mcp.json} \\
+		Codex & \texttt{AGENTS.md} & \texttt{.agents/skills/} & \texttt{.codex/config.toml} \\
+		OpenCode & \texttt{AGENTS.md} & \texttt{.agents/skills/}, \texttt{.claude/skills/} & \texttt{opencode.json} \\
+		\bottomrule
+	\end{tabular}
+	\caption{Files of the agent setup that each agent reads.}
+	\label{tab:agent-files}
+\end{table}
+
+\paragraph{Symbolic links in the build pipeline.}
+The symbolic links caused a problem in the continuous integration of the project. The format check passes all changed files to Prettier, which rejects symbolic links that are passed as explicit paths. The format check was therefore changed to skip symbolic links. On Windows, symbolic links require additional settings in git. Without them, Claude Code does not find the skills, while Codex and OpenCode are not affected. \todo{Check: Windows symlinks were not tested. Mention this here or only in \cref{sec:dev-verification}?}
+
+\paragraph{Codex.}
+Codex loads the project configuration, and with it the \ac{MCP} servers, only after the developer has marked the project as trusted. The instruction file and the skills work without this step.
+
+\paragraph{OpenCode.}
+OpenCode reads skills not only from the repository but also from the user's home directory. In a trial run with the local model, it therefore loaded 22 instead of 6 skills. Many of them were irrelevant for the task. OpenCode offers no option to switch these folders off. Instead, a skill allowlist was added to the global configuration of OpenCode. It allows only the built-in skills of OpenCode and the six skills of the setup. With this list, the context after the first prompt shrank from about 12,700 to about 8,600 tokens. Since the list is part of the user configuration, it applies to both configurations of the case studies. In the baseline, which contains no skills, only the built-in skills remain. \todo{Check: the global opencode.jsonc currently sets context 131072 / output 32768, while the notes in 05implementation.tex say 65536 / 8192. Which one is used in the runs?}
+
+\subsection{Verification and Freezing of the Setup}
+\label{sec:dev-verification}
+% Facts: notes/2026-10-27-agent-setup-ab-branches.md (Verification, Open items); ma-setup 73b9b87f (2026-11-03), ma-base bf0841b6 (2026-10-26), both based on main 6ed00c72.
+
+Before the case studies, the setup was checked for errors. It was then frozen, so that all runs start from the same state. This subsection describes both steps and names the checks that were not performed.
+
+\paragraph{Static checks.}
+The file skeletons in the skill \texttt{new-cto-app} pass Prettier, ESLint, and the Jest tests. A script checked that all file paths mentioned in the skills exist in the repository. The changed format check of the build pipeline was tested with one passing and one failing check.
+
+\paragraph{Dry run.}
+In a dry run, Claude Code planned an Affine cipher app in plan mode. The session took 27 turns, about five minutes, and cost about 1.84~US dollars. The agent loaded the skill \texttt{new-cto-app} first, and both \ac{MCP} servers connected. The plan reused the existing option cards and two existing helper functions for the greatest common divisor and the modular inverse. It included texts in both languages, the registry entry, the icon, and tests. While reading the closest existing app, the agent also found a real bug: The multiplicative cipher hardcodes the modular inverses for an alphabet of 26 letters. \todo{Note: the dry run was made on 26/27 October, before the revisions of 3 November (mobile-first rule, docs fixes, leaner AGENTS.md). Repeat it on the frozen version, or state that it verified an earlier version.}
+
+\paragraph{Freezing.}
+The setup is stored in the branch \texttt{ma-setup}. Its final commit is \texttt{73b9b87f} from 3~November 2026. \todo{Confirm that 73b9b87f is the commit used for all runs.} The baseline is stored in the branch \texttt{ma-base}. It differs from the original main branch only in that \texttt{AGENTS.md} and \texttt{CLAUDE.md} are removed. Both branches are based on the same commit, \texttt{6ed00c72}, and are never modified. Each run starts from a fresh clone of one of them (\cref{sec:implementation}).
+
+\paragraph{Open checks.}
+At the time of freezing, some parts of the setup had not been tested: the setup with Codex, the browser part of \texttt{cto-app-check}, and the symbolic links on Windows. A first session with OpenCode and the local model took place on 10~November 2026 and revealed the problem with the user-level skills described above. \todo{Update this list once the runs show what works (e.g., whether Codex loaded the skills and whether the browser check ran).}
+
+\subsection{Transferable Guidelines}
+\label{sec:dev-guidelines}
+% TIP: Separate the CTO-specific content from the transferable lessons. Revisit after the case studies; maybe move to the conclusion.
+
+Large parts of the setup are specific to \ac{CTO}. The way it was built, however, can be applied to other large projects. This subsection summarizes the lessons from its development. They are preliminary, since the case studies have yet to show which parts of the setup actually help.
+\begin{enumerate}
+	\item \emph{Start from what agents get wrong.} Most rules of the setup describe behavior that developers had to correct again and again in real sessions. Rules for problems that never occurred only cost context.
+	\item \emph{Keep the core short and put the most important rules first.} Procedures belong into skills, which the agent loads only when needed.
+	\item \emph{Name exact commands and their traps.} A command that exits successfully although tests fail, or a linter that treats warnings as errors, costs an agent several iterations if nobody mentions it.
+	\item \emph{Make reuse measurable.} A catalogue of shared parts with usage counts shows the agent which solution is established.
+	\item \emph{Fix the documentation instead of working around it.} A list of known errors in the instruction file is a temporary solution. Correcting the documentation helps both agents and humans.
+	\item \emph{Generic vendor knowledge needs a priority rule.} Skills and tools of a library vendor do not know the project's customizations. The instruction file has to state which source wins in case of conflict.
+	\item \emph{Check what each agent actually loads.} Agents read different files and also load content from the user's home directory. Only the transcript shows which instructions and skills were really in the context.
+\end{enumerate}
+\todo{Your words: add or remove guidelines after the case studies, and mark which ones the results support.}
