@@ -84,3 +84,135 @@ Ciphertext = "REST TRANSPORT YOU GODWIN VILLAGE ROANOKE WITH ARE YOUR IS JUST SU
 
 Before planning, ask me about anything that is unclear.
 \end{lstlisting}
+
+\section{Context File / AGENTS.md}
+
+\begin{lstlisting}[language=Markdown]
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# CrypTool-Online (cryptool.org)
+
+This repository is the website of the CrypTool project. Its main part is CrypTool-Online (CTO): interactive
+"CTO apps" in `ctoapps/` that teach cryptography in the browser, in English and German. The site is
+exported as static HTML into `out/`. Most contributors are students who build or extend one CTO app
+together with an advisor, so assume the person you work with is new to this codebase and explain your
+decisions briefly.
+
+## Golden rules
+
+1. **Reuse before you build.** Before writing a component, hook or helper, search `ctoapps/`, `common/` and
+   `.agents/skills/new-cto-app/references/reuse-catalogue.md`, and name the app you followed. Coding agents
+   tend to re-implement what a repository already has.
+2. **English and German, always.** Every user-facing string, `ctoapps.json` entry and readme exists in
+   `en` and `de`, and both readmes change with the UI. German uses the formal "Sie". See skill `cto-texts`.
+3. **Mobile first.** Design every UI for a 375 px wide phone first, then extend it for wider screens: start
+   with the `base` value and add larger breakpoints only where they help. The page never scrolls
+   horizontally, everything works by touch without hover, and every UI change gets checked at 375 px.
+4. **Chakra UI v3 only.** Import snippets from `chakra-ui/components/*` where one exists, icons from
+   `react-icons/fa6`, and colors as semantic tokens (`fg.muted`, `bg.panel`, `colorPalette`) so dark mode
+   works. Training data often mixes in Chakra v2 APIs; check the Chakra skills or the Chakra MCP server.
+   Not every snippet is installed (there is no `button` or `input-group`), so check the folder.
+5. **Keep crypto logic pure and tested.** Algorithms live in `<Name>Algorithm.js` without React and have a
+   colocated `<Name>Algorithm.test.js`. Components only call them and display the result.
+6. **Handle unusual input visibly.** Input that is too short, too long or contains invalid characters or
+   keys gets a hint or an error message. Never crash, never truncate silently, and recompute derived
+   values when their inputs change, so the app never shows a stale or invalid state.
+7. **No new dependencies without asking.** Libraries need the advisor's approval
+   (`docs/contribution/contribution-guidelines.md`).
+8. **Propose, then build.** For UX or structural changes, describe the options and let the developer
+   decide. Ask when in doubt instead of guessing.
+9. **Keep diffs small and focused.** Don't reformat or refactor unrelated files. Commit only when asked.
+10. **Verify before you say "done".** When a change is finished, run the linter on the changed files, fix what
+    it reports, then format them, so the changes are ready to commit. Also run the tests and check the app in
+    the browser (skill `cto-app-check`). Say what you could not check.
+
+## Where things are
+
+- `ctoapps/<name>/`: one folder per CTO app; the entry `<Name>Component.jsx` receives `lang` as a prop
+- `common/data/ctoapps.json`: registry of all apps; `pages/[lang]/cto/[ctoapp].jsx` generates their pages
+- `common/features/cto-gui-template/`: input, options and output template for ciphers and codings
+- `common/components/`, `common/hooks/`, `common/functions/`: shared UI, hooks and pure helpers
+- `common/layouts/CtoAppLayout/`: app frame with header, readme, sidebar and breakpoints
+- `chakra-ui/components/`: installed snippets; `chakra-ui/theme.js`: theme and semantic tokens
+- `pages/en/`, `pages/de/`: content pages and blog posts (MDX)
+- `docs/README.md`: index of all developer docs, with a short description of each page
+
+`pages/` (Pages Router, docs in `node_modules/next/dist/docs/02-pages/`) holds all content pages and every CTO
+app. `app/` (App Router, docs in `01-app/`) only holds the language redirect and the search index routes. Don't
+move pages between the routers unless asked. Components used from `pages/` need no `"use client"`.
+
+## Conventions
+
+### Code
+
+- JavaScript (`.js`, `.jsx`) is the norm; TypeScript is fine for new files inside `ctoapps/` and `common/`.
+  Files in `pages/` must be `.js`, `.jsx`, `.md` or `.mdx`.
+- Use absolute imports (`common/...`, `chakra-ui/...`).
+- Use `useCtoBreakpointValue`, not Chakra's `useBreakpointValue` (it respects the sidebar);
+  `common/functions/random`, not `Math.random`; `splitIntoGraphemes`, not `split("")` (emoji-safe).
+- `npm run lint` treats warnings as errors. Common traps: write `{!!value && <El />}` instead of
+  `{value && <El />}` (`react/jsx-no-leaked-render`); a custom hook that returns stable setters must be
+  listed under `staticHooks` in `eslint.config.mjs` (see `useKamasutraKey`).
+
+### UI and UX (apps should look and behave alike)
+
+- Ciphers and codings use the GUI template (`InputOptionsOutput`); don't build your own input and output fields.
+- An explanatory hint at the top of an app is a closable `NeutralAlert`.
+- Options are option cards with a reset button (`ResponsiveResetButton`) and, where useful, a copy value
+  (`valueToBeCopied`) and a Random button (`FaShuffle` icon).
+- Errors: merge all errors into one `error` value and pass it to `useAlgorithm`, which shows it in the output
+  field. Field errors use the `invalid` and `errorText` props of the `Field` snippet. Short hints use
+  `<Text fontSize="sm" color="fg.muted">`.
+- Sections are separated with `<Separator my={4} />`. Visualizations go into `VisualizationCollapsible`
+  unless they are the main view of the app.
+- Check every UI change in dark mode.
+
+### Accessibility
+
+- Clickable elements are real buttons (Chakra `Button`, `IconButton` or `as="button"`). Icon-only buttons
+  have an `aria-label` in both languages.
+- Everything works with the keyboard and keeps a visible focus ring.
+- Don't convey information by color alone.
+
+## Commands
+
+- `npm run dev`: dev server; apps are at `http://localhost:3000/en/cto/<name>/` (with trailing slash); the first
+  compile of a page is slow
+- `npx eslint <files>`, `npm run lint`: lint; any warning fails
+- `npx prettier -w <files>`: format the files you changed (Prettier skips `*.md` and `*.mdx`)
+- `npx jest <path>`, `npm run test:js`: JavaScript and TypeScript tests (run serially)
+- `npm run test:py`: Python tests (`**/*.test.py`); **exits 0 even when tests fail, read the output**
+- `npm run typecheck`: TypeScript check as in CI
+- `npm run export`: full static build into `out/`; slow, run it only when needed
+- `npm run checkDocs`: check links in `docs/` and that `docs/README.md` lists every page; run it after changing docs
+- `npm run typegen`: regenerate Chakra types after theme changes
+
+## Git and pull requests
+
+- Work on a feature branch; pull requests target `main`.
+- Commit subjects use the imperative mood and sentence case and aim for about 50 characters; go longer only
+  if really needed. Example: `Add Random button to the Kamasutra key card`. Bodies are optional.
+- Never commit chat transcripts or exports, `.claude/settings.local.json`, secrets, `out/`, `.next/` or
+  `public/search/*.json`. Assets larger than 10 MB don't belong in `public/`.
+
+## Skills
+
+Skills live in `.agents/skills/` and are linked into `.claude/skills/`. Load one when its task comes up:
+`new-cto-app` (a new app or a larger feature), `cto-texts` (any text users or developers read), `cto-app-check`
+(after UI changes, before a pull request, when reviewing one), `chakra-ui-builder` and `chakra-ui-refactor`
+(Chakra v3 components, layout, theming), `session-log` (only when asked).
+
+The Chakra skills are generic. Where they disagree with this file, this file wins: don't run the snippet
+CLI, don't change the Provider setup and don't add `"use client"` to Pages Router code.
+
+Setup notes and prompting tips for developers are in `.agents/README.md`.
+
+\end{lstlisting}
