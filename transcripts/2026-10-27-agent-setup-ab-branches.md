@@ -32,7 +32,8 @@ setup (`ma-setup`) against an agent with no instructions at all (`ma-base`).
   search routes so far.
 - **Compatibility with CrypTool desktop programs is not mandatory.**
 - **Commit subjects aim for about 50 characters, with no fixed cap.**
-- **Only the agent setup changes.** Errors found in `docs/` become follow-ups.
+- **Only the agent setup changes.** Errors found in `docs/` become follow-ups. (Superseded on 2026-11-03: the
+  errors were fixed in `docs/` on `ma-setup`, b693228d; on 2026-11-18 the same fixes went onto `ma-base`, see below.)
 - **The CI format check skips symbolic links.** Prettier exits 2 on symlinks passed as explicit paths, and
   `.prettierignore` doesn't help. Rejected: dropping the links.
 - **`ma-base` removes `AGENTS.md` and `CLAUDE.md`** for the most contrastive result, i.e. the "no context
@@ -63,6 +64,31 @@ setup (`ma-setup`) against an agent with no instructions at all (`ma-base`).
 
 - `bf0841b6 Remove agent instructions for the baseline`: deletes `AGENTS.md` and `CLAUDE.md`. Nothing else
   needed removing, because `main` has no skills or MCP configs.
+
+## Update 2026-11-18: Next.js security fix
+
+A security advisory for Next.js 16.4.2 made `next dev` stop with an upgrade notice instead of serving the
+app. The "Sync fork" merges of `main` from 2026-11-17 were undone (force-push), and both branches got one
+identical commit instead:
+
+- `ma-setup`: `73b9b87f` + `2775e65b Bump Next.js to 16.4.5 (security fix)`
+- `ma-base`: `bf0841b6` + `61e7869a Bump Next.js to 16.4.5 (security fix)`
+- `ab/run-4` (local): `edb7780` + `934044d` (cherry-pick of `2775e65b`)
+
+Only `next` and `eslint-config-next` change (16.4.2 -> 16.4.5, as on upstream `main` #647). AGENTS.md,
+skills and MCP configs are unchanged. Local backup branches of the merged states: `backup/ma-base-merged`,
+`backup/ma-setup-merged`, `backup/ab-run-4-merged`.
+
+## Update 2026-11-18: docs fixes on ma-base
+
+The docs fixes are repository content, not agent configuration, so both arms now get the same documentation:
+
+- `ma-base`: `61e7869a` + `2dd0f1aa Fix docs errors (as on ma-setup)` (local, not pushed yet).
+- It contains only the `docs/` and `chakra-ui/components/README.md` part of `ma-setup` b693228d (identical
+  patch-id), without that commit's AGENTS.md and `new-cto-app` changes.
+- Not taken over: 8fa45781 "Add a complete index to the docs" (index in `docs/README.md`, three renamed pages,
+  `check-docs-index.mjs`, `package.json` script).
+- Made before any baseline run; only run 4 (setup arm) had started.
 
 ## Verification
 
