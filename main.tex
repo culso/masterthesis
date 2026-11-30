@@ -14,6 +14,7 @@
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{booktabs}					% Nicer tables
+\usepackage{comment}
 \setlength{\abovetopsep}{1ex}
 
 \usepackage{graphicx}
@@ -29,6 +30,8 @@
 \usepackage{microtype}              % Better typography
 \usepackage{booktabs}
 \usepackage[printonlyused]{acronym}		% Abkürzungsverzeichnis
+\usepackage{enumitem}					% List spacing
+\setlist{itemsep=0.3ex, parsep=0pt}		% Tighter items (parskip would otherwise stack with list spacing)
 
 \usepackage{listings}					% Code listings
 \definecolor{mdheading}{HTML}{1F4E8C}
@@ -93,8 +96,9 @@
 \usepackage[
 		backend=biber,
 		style=numeric,
-        minnames=1,
-        maxnames=99,
+        maxcitenames=2,   % in the text: "A and B", or "A et al." for 3+ authors
+		mincitenames=1,
+		maxbibnames=99,   % in the reference list: all authors
 		sorting=nyt,
 		backref=true
 ]{biblatex}
@@ -211,8 +215,8 @@
 %%%
 %%% Tabellenverzeichnis
 %%%
-%\listoftables
-%\newpage
+\listoftables
+\newpage
 
 %%%
 %%% Codeverzeichnis / Listings
