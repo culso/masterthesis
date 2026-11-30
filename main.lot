@@ -1,0 +1,8 @@
+\babel@toc {english}{}\relax 
+\babel@toc {german}{}\relax 
+\babel@toc {english}{}\relax 
+\contentsline {table}{\numberline {1}{\ignorespaces Versions of the agents and models used in this thesis.}}{8}{table.1}%
+\contentsline {table}{\numberline {2}{\ignorespaces The ten golden rules of \texttt {AGENTS.md} and the requirements from \cref {sec:dev-starting-point} that they address.}}{20}{table.2}%
+\contentsline {table}{\numberline {3}{\ignorespaces Skills of the agent setup. \enquote {Lines} counts the \texttt {SKILL.md} file only, without its reference files.}}{21}{table.3}%
+\contentsline {table}{\numberline {4}{\ignorespaces Files of the agent setup that each agent reads.}}{24}{table.4}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 
