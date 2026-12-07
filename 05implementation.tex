@@ -73,6 +73,11 @@
 %   - fresh single-branch clone per run, outside ~/Projects/cto/ (git clone --single-branch --branch ma-setup ... ~/ab-runs/setup-1, then git switch -c ab/setup-1 && npm ci; same with ma-base). Never use linked worktrees: in a worktree without .claude/skills, Claude Code loads the main checkout's skills. Optional template folder per arm, copied with cp -a; never start an agent inside the template.
 %   - same AGENTS.md (record git hash)
 %   - disable user-level config and memory: ~/.claude/CLAUDE.md, Claude Code auto-memory, ~/.codex/AGENTS.md, global MCP servers, ~/.agents/skills/find-skills; record remaining user-level skills, plugins, claude.ai connectors, Claude in Chrome
+%   - Claude Code (prose in 04development.tex, "One Setup for Three Different Agents"): start every run with a clean config folder, CLAUDE_CONFIG_DIR=~/.claude-ma claude, from the fresh clone. ~/.claude-ma holds only .credentials.json (copied from ~/.claude/ or /login once); this hides ~/.claude/skills (infuse-rename, synced/), plugins, user CLAUDE.md, user MCP servers and the auto-memory of ~/.claude. Same folder for setup and baseline runs.
+%     Auto-memory: switch off once via /memory (toggle "Auto-memory"), check that it shows "off" in every run. Reason: memory is keyed by project path, so a restarted/repeated run in the same folder would read notes from the earlier attempt; Codex/OpenCode have no equivalent.
+%     /memory still shows "User instructions: Saved in ~/.claude/CLAUDE.md" -- only a fixed label; ~/.claude/CLAUDE.md does not exist and ~/.claude-ma/CLAUDE.md is empty (0 bytes; delete it).
+%     Check before the first prompt: /skills = 6 repo skills + Claude Code built-ins only; /mcp = only the .mcp.json servers (approve them on first start); /memory = only ./CLAUDE.md -> @AGENTS.md; optionally /context for the token overhead.
+%     If claude.ai connectors appear in /mcp: restart with ENABLE_CLAUDEAI_MCP_SERVERS=false. If account skills (anthropic-skills:*) appear in /skills: add a deny rule before the run. TODO: record what /skills and /mcp actually listed in run 1.
 %   - setup arm only: install Playwright browser once (npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing) and approve the project MCP servers
 %   - same agent, model, prompt and plan-approval policy in both arms
 %   - record model, agent version, and reasoning effort per run
@@ -87,7 +92,7 @@
 %   - abort = fixed budget (e.g., 90 min or 25 prompts), after which the run counts as failed
 %   Otherwise agents get stopped at different points unintentionally.
 % TIP: Data collection, right after each run:
-%   - save transcripts: Claude Code ~/.claude/projects/ (JSONL), Codex ~/.codex/sessions/, OpenCode export
+%   - save transcripts: Claude Code ~/.claude-ma/projects/ (JSONL; not ~/.claude/projects/ because of CLAUDE_CONFIG_DIR), Codex ~/.codex/sessions/, OpenCode export
 %   - commit after every agent turn so the git history shows how the code evolved
 %   - token usage / cost can be extracted from the transcripts later
 %   - measure: cto-app-check rubric, number of corrective follow-ups, tokens, time, lint and test results. Keep the rubric outside both clones, never let it into a baseline run.

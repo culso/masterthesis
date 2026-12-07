@@ -162,7 +162,7 @@ The skills were written before the instruction file. The first version of the ne
 \label{sec:dev-skills}
 % Facts on ma-setup 73b9b87f. Line counts of SKILL.md: new-cto-app 136, cto-texts 98, cto-app-check 104, session-log 62, chakra-ui-builder 374, chakra-ui-refactor 284. References: new-cto-app skeleton 235, ctoapps-json 46, reuse-catalogue 84; chakra-ui-builder charts 461, component-decision-tree 287, theming 331.
 
-Skills hold the procedures that are too long for the instruction file. A skill is a folder with a file \texttt{SKILL.md} and, optionally, further reference files. At the start of a session, the agent only sees the name and a short description of each skill. It loads the full skill when a task matches this description. \todo{Refer to the explanation of skills in \cref{sec:foundations} once it is written.} The setup contains six skills. Two of them are provided by Chakra~UI, and four were written for \ac{CTO}. \Cref{tab:skills} gives an overview.
+Skills hold the procedures that are too long for the instruction file. A skill is a folder with a file \texttt{SKILL.md} and, optionally, further reference files. At the start of a session, the agent only sees the name and a short description of each skill. It loads the full skill when a task matches this description (\cref{sec:found-skills}). The setup contains six skills. Two of them are provided by Chakra~UI, and four were written for \ac{CTO}. \Cref{tab:skills} gives an overview.
 
 \begin{table}
 	\centering
@@ -199,7 +199,7 @@ The two Chakra~UI skills come from the official Chakra~UI repository. They were 
 \label{sec:dev-tools}
 % Facts: .mcp.json, opencode.json, .codex/config.toml on ma-setup; Chakra UI MCP @chakra-ui/react-mcp@2.1.1, Playwright MCP @playwright/mcp@0.0.83 --browser chromium --isolated. Fit analysis: NOTE at the top of this file.
 
-Besides instructions and skills, the setup gives the agents two additional tools (Chakra~UI documentation and Browser checks). Both are connected via the \ac{MCP}. \todo{Refer to the explanation of MCP in \cref{sec:foundations}.} Their versions are pinned in the configuration files, so that every run uses the same version.
+Besides instructions and skills, the setup gives the agents two additional tools (Chakra~UI documentation and Browser checks). Both are connected via the \ac{MCP} (\cref{sec:found-mcp}). Their versions are pinned in the configuration files, so that every run uses the same version.
 
 \paragraph{Chakra~UI documentation.}
 The first server is the official \ac{MCP} server of Chakra~UI. It offers seven tools. With them, an agent can list the components, look up their properties, and retrieve examples. Further tools return the theme, explain the installation, help with customizing the theme, and review code for APIs of version~2 that have to be migrated to version~3. The main value of the server for \ac{CTO} lies in the lookup of component properties and in this migration review. Both address the problem of outdated knowledge in the training data (R4). However, the server knows only the default configuration of Chakra~UI. It does not know the 26 custom recipes of \ac{CTO}, its own design tokens, or the folder in which the snippets are installed. A query for the properties of a button, for example, returns only the default variants. Some tools even suggest exactly the setup changes that the instruction file forbids. The server was nevertheless kept unchanged, since the setup is compared as a whole and not part by part. 
@@ -238,6 +238,9 @@ The three agents read their configuration from different places. This subsection
 
 \paragraph{Symbolic links in the build pipeline.}
 The symbolic links caused a problem in the continuous integration of the project. The format check passes all changed files to Prettier, which rejects symbolic links that are passed as explicit paths. The format check was therefore changed to skip symbolic links. On Windows, git creates symbolic links only with additional settings. Without them, Claude Code would not find the skills, while Codex and OpenCode would not be affected. Since the setup was developed and all runs took place on Linux, this case lies outside the scope of this thesis.
+
+\paragraph{Claude Code.}
+Claude Code reads its configuration not only from the repository but also from the user's home directory. This includes personal skills, plugins, a personal instruction file, \ac{MCP} servers, and an automatic memory, in which the agent keeps notes across sessions. All of these are stored in a single configuration folder, whose location can be changed with the environment variable \texttt{CLAUDE\_CONFIG\_DIR}. All runs with Claude Code were therefore started with a separate configuration folder that contained only the login data, and the automatic memory was switched off. The same folder was used in both configurations of the case studies. Before the first prompt of each run, the commands \texttt{/skills}, \texttt{/mcp}, and \texttt{/memory} were used to check that only the instructions, skills, and \ac{MCP} servers of the repository had been loaded. The skills built into Claude Code itself cannot be switched off and are available in both configurations. \todo{Confirm after the first run: auto-memory shown as off, no skills or connectors linked to the claude.ai account, number of skills listed by /skills.}
 
 \paragraph{Codex.}
 Codex loads the project configuration, and with it the \ac{MCP} servers, only after the developer has marked the project as trusted. The instruction file and the skills work without this step.

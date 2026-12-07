@@ -2,28 +2,221 @@
 %%% Fundamentals/Foundations/Background section
 %%% LLMs, AI Agents, skills, tooling, how to make LLMs smart, etc.
 %%%
-\section{Foundations} % TODO: Refine subsection titles and make notes for content
+\section{Foundations}
 \label{sec:foundations}
+% NOTE (draft 2026-12-02): Outline revised. Four layers, from the inside out: model (3.1) -> agent = model + harness (3.2) -> configuration of the agent for a repository (3.3) -> the project the agents work on (3.4). Definitions live here; findings of other studies stay in sec:background and are only referenced. Target length: ~7-9 pages.
+% NOTE: Old outline items "Complete Agents" -> 3.2.3 (the three agents of this thesis); "Skills and Tooling" -> 3.3 (now incl. context files and MCP); "Requirements in the CTO development project" -> 3.4 as project context only, since app anatomy, conventions and requirements R1-R7 are in sec:dev-starting-point (04development.tex).
+% TODO: Missing bib entries are marked with \todo{cite ...}. Claims written from memory are marked \todo{verify} and must be checked against the source.
 
-\subsection{Large Language Models (LLMs)}
-Short intro to what LLMs are, how they work, and where they came from. Mention SOTA LLMs and their capabilities. 
-\subsubsection{Online and Offline LLMs}
-Compare and contrast online and offline LLMs, their use cases, and limitations.
-Online is fast, powerful and often costs money
-Offline is slower, less powerful, but more private and secure and costs no money (besides the hardware and electricity)
-Explain how offline LLMs can be used in a local environment (e.g. using LM Studio), mention what hardware is needed to run them, and what the limitations are (e.g. no internet access, limited context window, etc.)
+This section introduces the concepts on which the rest of the thesis builds. It proceeds from the inside out. It first explains what \acp{LLM} are, how they work, and how they can be run in the cloud or on local hardware. It then describes how an agent is built around such a model and introduces the three coding agents studied in this thesis. The third subsection explains the mechanisms with which an agent can be configured for a particular repository: context files, skills, and tools. These mechanisms are the building blocks of the agent setup in \cref{sec:development}. The section closes with an overview of \ac{CTO} and of how the project is developed.
+
+\subsection{Large Language Models}
+\label{sec:found-llms}
+% Short intro to what LLMs are, how they work, and where they came from. Mention SOTA LLMs and their capabilities.
+
+This subsection first explains how \acp{LLM} work and which of their properties matter for the agents built on them. It then compares cloud-based models with models that run on local hardware, the distinction on which RQ2 and RQ3 are based.
+
+\subsubsection{How LLMs Work}
+\label{sec:found-llm-basics}
+% NOTE: Only as much theory as the later sections need: tokens and context window (R6, local model), training data and knowledge cutoff (Chakra v2 vs. v3, sec:dev-starting-point), reasoning (thinking settings in the NOTE of 05implementation.tex), sampling (non-determinism -> each case run once, sec:limitations).
+
+An \ac{LLM} is a neural network that has been trained on very large amounts of text to predict how a given text continues. Almost all current \acp{LLM} are based on the Transformer architecture \todo{cite Vaswani et al.\ 2017, \enquote{Attention Is All You Need}}. Its central mechanism, self-attention, lets every position of the input take every other position into account when the model computes its output. The model does not process characters or words but \emph{tokens}, which are frequent fragments of words, code, or punctuation. For a given sequence of tokens, the model computes a probability distribution over the next token. A token is then selected from this distribution, appended to the sequence, and the process repeats. Longer texts, such as an answer or a file of source code, are generated token by token in this way.
+
+\paragraph{Training.}
+The capabilities of a model emerge in several training phases. In the \emph{pretraining}, the model learns to predict the next token on a large corpus of public text and source code. This phase gives it its knowledge of languages, facts, programming languages, and libraries. With growing model and data size, such models were found to solve tasks they had not been trained for explicitly, given only a few examples in the prompt \todo{cite Brown et al.\ 2020, \enquote{Language Models are Few-Shot Learners}}. A pretrained model, however, only continues text. To turn it into an assistant that follows instructions, it is fine-tuned on examples of instructions and good answers and then optimized with \ac{RLHF}, in which human ratings of its answers serve as the training signal \todo{cite Ouyang et al.\ 2022, \enquote{Training language models to follow instructions with human feedback}}. Current models are additionally trained to call tools and to work on multi-step tasks, which is the prerequisite for the agents described in \cref{sec:found-agents}.
+
+\paragraph{Knowledge cutoff and training data.}
+The knowledge of a model is fixed at the end of its pretraining, the \emph{knowledge cutoff}. Libraries that were released or changed after this date are unknown to the model unless the information is given to it at run time. Moreover, the model reproduces what was frequent in its training data. If a library has existed in an old version for many years and in a new version for only a short time, the model will tend to generate code for the old version. \ac{CTO} is affected by exactly this problem. It uses version~3 of the component library Chakra~UI, but agents repeatedly generated code for version~2 (\cref{sec:dev-starting-point}). Correcting such outdated knowledge is one of the requirements for the agent setup (R4).
+
+\paragraph{Context window.}
+Everything a model takes into account when it generates its next token has to be part of its input. This input is called the \emph{context}, and its maximum length in tokens is the \emph{context window}. For an agent, the context contains not only the developer's prompt but also its instructions, the descriptions of its tools, the files it has read, and the output of the commands it has run. Current cloud-based models offer context windows of several hundred thousand tokens \todo{verify: typical sizes of the models in \cref{tab:agent-versions}, e.g., 200k to 1M tokens}. A large context window, however, does not mean that all of its content is used equally well. Models use information at the beginning and the end of a long context more reliably than information in the middle~\cite{Liu2023LostIT}, and they follow fewer instructions the more instructions they receive at once~\cite{Jaroslawicz2025HowMI}. Every token in the context also has to be processed and paid for. The context is therefore a limited resource, and a large part of configuring an agent consists of deciding what should be in it (\cref{sec:found-config}).
+
+\paragraph{Reasoning models.}
+Asking a model to write down intermediate steps before its answer improves its results on tasks that require several steps of reasoning \todo{cite Wei et al.\ 2022, \enquote{Chain-of-Thought Prompting Elicits Reasoning in Large Language Models}}. Many current models are trained to do this by themselves. Before they answer, they generate a \emph{reasoning} or \emph{thinking} section that is usually not shown to the user in full. The length of this section can often be set, for example as an effort level in Claude Code and Codex or as a simple switch in the local model used in this thesis. More reasoning tends to improve results on mathematical and programming benchmarks \todo{cite Yang et al.\ 2025, Qwen3 Technical Report, arXiv:2505.09388}. For agentic tasks, however, excessive reasoning can also lower the success rate \todo{cite Cuadron et al.\ 2025, \enquote{The Danger of Overthinking}, arXiv:2502.08235; Gema et al.\ 2025, \enquote{Inverse Scaling in Test-Time Compute}, arXiv:2507.14417}. The reasoning setting used for each agent is therefore recorded in \cref{sec:implementation}.
+
+\paragraph{Non-determinism.}
+The next token is usually not chosen as the single most probable one but sampled from the distribution. A parameter called \emph{temperature} controls how much the sampling favors probable tokens. As a result, the same prompt can lead to different answers. For agents, small differences early in a session can add up to completely different solutions. This is one reason why the results of a single run, as in the case studies of this thesis, cannot be generalized (\cref{sec:limitations}).
+
+\paragraph{Current models.}
+The most capable models at the time of writing are offered by a small number of companies, among them Anthropic with its Claude models, OpenAI with its GPT models, and Google with its Gemini models. Their weights are not published, and they can only be used through the vendor's services. Alongside them, several companies publish \emph{open-weight} models, whose weights can be downloaded and run on one's own hardware. Examples are the Qwen models of Alibaba, the models of Mistral and DeepSeek, Google's Gemma, and OpenAI's gpt-oss. In public leaderboards for coding agents, the proprietary models currently lead, while the best open-weight models follow with some distance \todo{cite a leaderboard, e.g., SWE-bench (\url{https://www.swebench.com}) or the LMArena coding agent leaderboard (\url{https://arena.ai/leaderboard/agent/code}), with access date; verify the claim}. The models used in this thesis are listed in \cref{tab:agent-versions}.
+
+\subsubsection{Cloud-Based and Local LLMs}
+\label{sec:found-local-llms}
+% Compare and contrast online and offline LLMs, their use cases, and limitations.
+% Online is fast, powerful and often costs money
+% Offline is slower, less powerful, but more private and secure and costs no money (besides the hardware and electricity)
+% Explain how offline LLMs can be used in a local environment (e.g. using LM Studio), mention what hardware is needed to run them, and what the limitations are (e.g. no internet access, limited context window, etc.)
 % NOTE: Use the own setup as the concrete example (details in 05implementation.tex, NOTE under Experimental Setup): Qwen3.6-35B-A3B (Q4_K_M) on an RTX 3060 12 GB + 46 GiB RAM via llama.cpp llama-server, ~30 tokens/s.
 % NOTE: Explain in general terms: runtimes (LM Studio, Ollama, llama.cpp), quantization (GGUF, e.g. Q4_K_M), dense vs. mixture-of-experts models and why MoE plus expert offloading to system RAM makes larger models usable on consumer GPUs, and that the context window is limited by VRAM (KV cache).
+% NOTE: Terms: "cloud-based" and "local"/"offline" as in RQ2/RQ3. Concrete server command, versions and hardware details are described once in sec:implementation (Experimental Setup); here only the principles plus the setup as an example.
+
+An \ac{LLM} can be used in two ways. A \emph{cloud-based} model runs in the data center of its vendor and is accessed over the internet, either through a subscription or through an \ac{API} that is billed per token. A \emph{local} model runs on the developer's own hardware. RQ2 and RQ3 of this thesis distinguish between these two options, since they differ in several respects.
+
+\paragraph{Trade-offs.}
+Cloud-based models are the most capable models available. They run on specialized hardware, so they generate answers quickly and offer large context windows. In return, they cost money, either per token or as a monthly subscription, and they require an internet connection. Every prompt, and with it every file that an agent reads, is sent to the vendor. For projects that handle confidential code or personal data, this can rule out their use. Local models avoid these problems. Apart from the hardware and the electricity, they cost nothing, they work without an internet connection, and no data leaves the developer's machine. Their version is also fixed: a downloaded model does not change, whereas a vendor can update or retire a cloud-based model at any time. On the other hand, the models that fit on consumer hardware are much smaller than the leading cloud-based models. They are less capable, slower, and limited to a smaller context window. For open-source projects such as \ac{CTO}, whose contributors are often students, local models are nevertheless relevant, since not every contributor can or wants to pay for a cloud-based agent. \todo{Your words: is privacy or cost the stronger argument for CTO contributors? Possibly cite the user reports.}
+
+\paragraph{Runtimes.}
+Running a local model requires a \emph{runtime} that loads the weights and computes the output. Widely used runtimes are LM Studio, a desktop application with a graphical interface; Ollama, which manages and serves models from the command line; and llama.cpp, the open-source inference engine on which both build \todo{verify: LM Studio and Ollama use llama.cpp as (one of) their back ends; cite \url{https://github.com/ggml-org/llama.cpp}}. All three can provide the model through an \ac{API} that is compatible with that of OpenAI. Agents that support this \ac{API}, such as OpenCode, can therefore use a local model in the same way as a cloud-based one.
+
+\paragraph{Memory and quantization.}
+The main limit for local models is the memory of the \ac{GPU}. To generate text at a usable speed, the weights of the model have to be read from this memory for every token. A model with 35~billion parameters stored as 16-bit numbers needs about 70\,GB, far more than the 12\,GB of a typical consumer \ac{GPU}. \emph{Quantization} reduces this size by storing the weights with fewer bits. Local models are usually distributed in the GGUF format of llama.cpp, in which the quantization level is part of the file name. The common level Q4\_K\_M stores most weights with about four to five bits \todo{verify: average bits per weight of Q4\_K\_M}. This reduces the size to roughly a third, at the cost of a small loss in quality.
+
+\paragraph{Dense and mixture-of-experts models.}
+In a \emph{dense} model, all parameters are used to compute every token. In a \ac{MoE} model, some layers consist of many smaller sub-networks, the experts, and a router selects only a few of them for each token \todo{cite Shazeer et al.\ 2017, \enquote{Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer}; Fedus et al.\ 2022, \enquote{Switch Transformers}}. Such a model therefore has many parameters in total but only a small number of \emph{active} parameters per token. For local use, this has an important consequence. The experts make up most of the model, but each of them is needed only rarely. They can therefore be kept in the slower system memory and computed by the \ac{CPU}, while the parts that are used for every token stay on the \ac{GPU}. This \emph{expert offloading} makes models usable on consumer hardware that would otherwise not fit into the memory of the \ac{GPU}.
+
+\paragraph{Context and the key-value cache.}
+During generation, the runtime stores intermediate results of the attention layers for every token in the context, the \emph{key-value cache}. Its size grows linearly with the length of the context and also has to fit into the memory of the \ac{GPU}. On local hardware, the usable context window is therefore not determined by the model alone but by the memory that remains after the weights have been loaded. Since an agent fills its context quickly with instructions, tool descriptions, and file contents (\cref{sec:found-harness}), this limit matters more for agents than for a simple chat.
+
+\paragraph{The local setup of this thesis.}
+The setup used for OpenCode in this thesis illustrates these principles. It runs Qwen3.6-35B-A3B, an \ac{MoE} model with 35~billion parameters in total, of which about 3~billion are active per token \todo{verify on the model card; cite Qwen3.6 model card}. The model is quantized to Q4\_K\_M, which results in a file of about 21\,GB. It runs with llama.cpp on a computer with an NVIDIA RTX~3060 with 12\,GB of memory and 46\,GiB of usable system memory. The experts of most layers are kept in system memory, while all other weights and the key-value cache stay on the \ac{GPU}. The model also keeps the key-value cache small, since only every fourth of its layers uses full attention, while the other layers use a variant with a state of fixed size \todo{verify: architecture of the linear-attention layers}. A token of context therefore costs only about 20\,KiB, and the full context window of 128k tokens needs about 2.5\,GiB. With this configuration, the model generates about 30 tokens per second \todo{measure with the final server command: generation and prompt processing speed, also with a nearly full context}. Reading a large file or a long tool response takes noticeably longer than with a cloud-based model. The exact configuration is described in \cref{sec:implementation}.
 
 \subsection{Agentic AI}
-A short description of what an agent is. Short outline of the history/evolution of agents.
-In contrast to raw models (LLMs), an agent is a complete functional system that combines a model with an outer operational stucture
-\subsubsection{Harnessing LLMs}
-Short description: Harness is the software infrastructure and runtime layer that wraps around the raw model (LLM), giving it access to system prompts, file systems, code execution and other tools
-important: autonomous execution loop
-\subsubsection{Complete Agents}
-LLM and Harness together form a complete agent. 
+\label{sec:found-agents}
+% A short description of what an agent is. Short outline of the history/evolution of agents.
+% In contrast to raw models (LLMs), an agent is a complete functional system that combines a model with an outer operational stucture
 
-\subsection{Skills and Tooling}
+This subsection describes how an agent is built around a model. It first defines what an agent is and outlines how coding agents evolved. It then explains the harness, the software that turns a model into an agent, and finally introduces the three coding agents studied in this thesis.
 
-\subsection{Requirements in the CTO developement project}
+\subsubsection{From Language Models to Agents}
+\label{sec:found-llm-to-agent}
+
+A model on its own can only produce text. It cannot read a file, run a test, or look at the result of its own code. An \emph{agent} closes this gap. It is a complete system that combines a model with an outer operational structure. This structure lets the model act on its environment through tools, observe the results, and decide on its next step, until a task is completed. Surveys on agents in software engineering describe agents accordingly as \acp{LLM} that are extended with the ability to plan, to keep a memory, to perceive their environment, and to act on it~\cite{Jin2024FromLT,Liu2024LargeLM}. A common practical definition distinguishes agents from \emph{workflows}. In a workflow, the developer of the system defines the sequence of steps in which the model is called. In an agent, the model itself decides which step to take next and when the task is done \todo{cite Anthropic, \enquote{Building effective agents} (2024), \url{https://www.anthropic.com/engineering/building-effective-agents}}.
+
+\paragraph{From completion to autonomous agents.}
+In software development, this evolution took place within a few years. The first widely used tools, such as GitHub Copilot, completed the line or function that the developer was currently writing \todo{cite Chen et al.\ 2021, \enquote{Evaluating Large Language Models Trained on Code}}. Chat assistants such as ChatGPT then made it possible to request larger pieces of code in natural language. The developer, however, still had to copy the code into the project, run it, and report errors back. The next step was to let the model call functions itself. Models were trained to produce structured tool calls \todo{cite Schick et al.\ 2023, \enquote{Toolformer}}, and the ReAct pattern showed that alternating between reasoning steps and actions lets a model solve tasks that require information from its environment \todo{cite Yao et al.\ 2023, \enquote{ReAct: Synergizing Reasoning and Acting in Language Models}}. SWE-agent applied this pattern to software repositories. It showed that the commands an agent receives for navigating, editing, and testing a repository influence its success as much as the model itself~\cite{Yang2024SWEagentAI}. Since 2025, coding agents that run directly in the developer's terminal and operate on the local repository have become widely available \todo{verify: release years of Claude Code and Codex CLI}. The three agents studied in this thesis belong to this generation (\cref{sec:found-coding-agents}).
+
+\subsubsection{The Agent Harness}
+\label{sec:found-harness}
+% Short description: Harness is the software infrastructure and runtime layer that wraps around the raw model (LLM), giving it access to system prompts, file systems, code execution and other tools
+% important: autonomous execution loop
+
+The software that wraps around the model is called the \emph{harness}. It is the runtime layer between the model, the developer, and the computer. The model itself has no access to anything but its context. Everything else, such as reading files, running commands, and asking the developer, is done by the harness on behalf of the model.
+
+\paragraph{System prompt and tools.}
+At the start of a session, the harness assembles the initial context. It contains a \emph{system prompt}, in which the vendor describes the role of the agent and how it should work, and the descriptions of all available tools. A tool description consists of a name, a short explanation, and the parameters the tool expects. Coding agents typically offer tools for reading, searching, and editing files, for running shell commands, and for fetching web pages. In addition, the harness adds the project-specific instructions and skills that are described in \cref{sec:found-config}. All of this is part of the context before the developer has written the first prompt.
+
+\paragraph{The execution loop.}
+The core of every harness is an \emph{autonomous execution loop}. The model receives the context and answers either with text or with one or more tool calls. The harness executes these calls, for example by running the tests, and appends their results to the context. The model is then called again with the extended context. This cycle of reasoning, acting, and observing repeats until the model answers without a tool call, which ends its turn and returns control to the developer. In this way, a single prompt can lead to dozens of model calls, in which the agent reads files, writes code, runs the linter, and fixes the errors it reports. Because the result of every step is fed back into the context, the quality and the size of this feedback directly influence the agent's success~\cite{Yang2024SWEagentAI}.
+
+\paragraph{Permissions and human involvement.}
+Since an agent can change files and run arbitrary commands, harnesses control which actions it may take without asking. Typically, reading is allowed, while editing files or running commands requires the developer's approval, unless the developer has allowed them in advance. Many harnesses also offer a \emph{plan mode}. In this mode, the agent may only read and analyze the repository and has to present a plan, which the developer approves or corrects before any change is made. The degree of autonomy is therefore not a property of the model but a decision of the developer, which the harness enforces.
+
+\paragraph{Context management.}
+Since every tool call adds its result to the context, a long session eventually reaches the limit of the context window. Harnesses handle this with \emph{compaction}: The model summarizes the session so far, and the summary replaces the full history. Compaction allows long sessions, but it loses details, and the agent may misread the summary. In a trial run with the local model and a small context window, for example, the agent treated such a summary as a new prompt and did not finish its task (\cref{sec:implementation}). Another way to save context is to delegate subtasks to \emph{subagents}. A subagent is a separate instance of the agent with its own, empty context. It works on a subtask, such as searching the code base, and returns only a short result to the main agent.
+
+\subsubsection{Coding Agents Used in This Thesis}
+\label{sec:found-coding-agents}
+% LLM and Harness together form a complete agent.
+% NOTE: Only describe the agents here. The reasons for selecting them (cost, cloud vs. local, popularity, ...) belong to the experimental setup in 05implementation.tex ("Introduce selection of agents"). Versions only in tab:agent-versions.
+% TODO: All vendor facts (release year, license, supported models) written from memory -> verify against the official docs and add @software entries like ClaudeCode.
+
+A model and a harness together form a complete agent. Both parts can come from the same vendor, or the harness can work with models from different vendors. The three agents studied in this thesis cover both cases. \Cref{tab:coding-agents} summarizes their main properties.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{llll}
+		\toprule
+		Agent & Developer & License & Models \\
+		\midrule
+		Claude Code & Anthropic & proprietary & Claude models (Anthropic) \\
+		Codex & OpenAI & Apache~2.0 & GPT models (OpenAI) \\
+		OpenCode & community project & MIT & any provider, incl.\ local models \\
+		\bottomrule
+	\end{tabular}
+	\caption{The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref{tab:agent-versions}.}
+	\label{tab:coding-agents}
+\end{table}
+\todo{verify: licenses of Codex and OpenCode}
+
+\paragraph{Claude Code.}
+Claude Code~\cite{ClaudeCode} is the coding agent of Anthropic. It runs in the terminal and is also available as an extension for code editors and as a desktop application. It works only with Anthropic's Claude models and is used either with a subscription or with billing per token. Claude Code reads its project instructions from a file named \texttt{CLAUDE.md}. It supports all the configuration mechanisms described in \cref{sec:found-config}. Since its introduction, it has been one of the most widely used coding agents \todo{verify and cite: release year (2025) and adoption}.
+
+\paragraph{Codex.}
+Codex is the coding agent of OpenAI\footnote{The name was used earlier for an OpenAI model trained on code, which powered the first version of GitHub Copilot \todo{cite Chen et al.\ 2021}. In this thesis, Codex refers to the agent only.}. It is also available in the terminal, in code editors, and as a cloud service, and it uses OpenAI's GPT models. Its command-line version is open source \todo{verify; cite \url{https://github.com/openai/codex}}. Codex reads its project instructions from \texttt{AGENTS.md}.
+
+\paragraph{OpenCode.}
+OpenCode is an open-source coding agent that runs in the terminal \todo{cite \url{https://opencode.ai}; verify maintainer}. Unlike the other two agents, it is not tied to a model vendor. It can be connected to the \acp{API} of many providers and to any server that offers an \ac{API} compatible with that of OpenAI, including a local runtime such as llama.cpp (\cref{sec:found-local-llms}). In this thesis, it is therefore used with the local model. Like Codex, it reads \texttt{AGENTS.md}. Since OpenCode is the only agent with a local model, a difference between OpenCode and the other agents cannot be attributed to either the harness or the model alone (\cref{sec:limitations}).
+
+\subsection{Configuring Agents: Context Files, Skills, and Tools}
+\label{sec:found-config}
+% NOTE: Replaces "Skills and Tooling". Only explain the mechanisms; their use for CTO is in sec:development, the studies on their effect are in sec:bg-configuration.
+
+Out of the box, an agent knows only what its model has learned and what it can find out by exploring the repository. To adapt it to a particular project, the current agents offer several mechanisms. They are stored as files in the repository and are therefore versioned together with the code~\cite{Galster2026ConfiguringAA}. This subsection describes the three mechanisms used in this thesis and briefly mentions further ones. They differ mainly in when their content enters the context of the agent, as summarized in \cref{tab:config-mechanisms}.
+
+\subsubsection{Context Files}
+\label{sec:found-context-files}
+
+A \emph{context file} is a Markdown file in the repository that contains instructions for agents. The harness adds its content to the context at the start of every session, before the first prompt. Typical content includes an overview of the project and its structure, the commands for building and testing, the code style, and rules that the agent has to follow~\cite{Chatlatanagulchai2025AgentRA}. Context files thus serve the same purpose as a README for new human contributors, which is why they are also called \enquote{READMEs for agents}.
+
+The file names differ between agents. Claude Code reads \texttt{CLAUDE.md}, while Codex, OpenCode, and many other agents read \texttt{AGENTS.md}. The latter is promoted as a vendor-neutral convention \todo{cite \url{https://agents.md}; verify who maintains it}. Claude Code supports imports: a line consisting of \texttt{@} followed by a path adds the content of another file. A \texttt{CLAUDE.md} that only imports \texttt{AGENTS.md} therefore makes the same instructions available to all three agents (\cref{sec:dev-three-agents}). Besides the file in the root of the repository, agents read further context files in subfolders and in the user's home directory, where developers keep personal instructions that apply to all their projects \todo{verify: which agents load files from subfolders and when}.
+
+Since a context file is always in the context, every line costs tokens in every session, whether it is relevant to the current task or not. How long and how detailed a context file should be is therefore a central question for its design. The studies on this question are reviewed in \cref{sec:bg-configuration}.
+
+\subsubsection{Skills}
+\label{sec:found-skills}
+% NOTE: 04development.tex (sec:dev-skills) refers here for the explanation of skills.
+% Chakra-UI AI Skills: https://chakra-ui.com/docs/get-started/ai/skills ; Agent Skills Standard (from notes/findings.md)
+
+A \emph{skill} packages the knowledge for a particular kind of task, such as creating a new app or reviewing code, so that the agent loads it only when the task requires it. A skill is a folder that contains a file \texttt{SKILL.md}. This file begins with a short header that states the name of the skill and a description of when it should be used. It is followed by the actual instructions in Markdown. The folder can contain further files, such as reference documents, templates, or scripts, to which the instructions refer. Skills were introduced by Anthropic and later published as an open standard, Agent Skills, which Codex, OpenCode, and other agents also support \todo{cite \url{https://agentskills.io}; verify: introduced in 2025, adoption by Codex and OpenCode}.
+
+\paragraph{Progressive disclosure.}
+The key idea of skills is that their content is loaded in stages. At the start of a session, the agent only sees the name and the description of each available skill. When a task matches a description, the agent reads the full \texttt{SKILL.md}. It opens the reference files only when the instructions point it to them. A setup can therefore contain long and detailed instructions, while the context of a session in which they are not needed grows only by a few lines per skill. This makes skills the natural counterpart of a short context file. In the SkillsBench benchmark, focused and curated skills improved the success rate of agents~\cite{Li2026SkillsBenchBH}.
+
+\paragraph{Invocation and distribution.}
+A skill is usually loaded by the agent itself when it considers the skill relevant. The developer can also call it explicitly, for example with a slash command in Claude Code. A field in the header can prevent the agent from loading a skill on its own, so that the skill is used only on request. Since skills are folders of files, they can be shared like code. Library vendors, such as Chakra~UI, publish skills for their libraries. A command-line tool called \texttt{skills} installs them into a repository and records their versions in a lock file \todo{cite \url{https://chakra-ui.com/docs/get-started/ai/skills} and the skills CLI}.
+
+\subsubsection{Tools and the Model Context Protocol}
+\label{sec:found-mcp}
+% NOTE: 04development.tex (sec:dev-tools) refers here for the explanation of MCP.
+
+Every harness comes with \emph{built-in tools} for files, the shell, and the web (\cref{sec:found-harness}). Further tools can be added through the \ac{MCP}, an open protocol for connecting agents to external tools and data sources \todo{cite MCP specification, \url{https://modelcontextprotocol.io}; verify: introduced by Anthropic in late 2024, later transferred to a vendor-neutral foundation}. Before \ac{MCP}, every agent needed its own integration for every external service. With \ac{MCP}, a service is wrapped once in an \ac{MCP} \emph{server}, which every agent that implements an \ac{MCP} \emph{client} can use.
+
+\paragraph{Architecture.}
+An \ac{MCP} server offers three kinds of capabilities. \emph{Tools} are functions that the model can call, such as looking up the properties of a component or opening a web page in a browser. \emph{Resources} are data that the client can read, and \emph{prompts} are predefined templates. For coding agents, tools are by far the most important of the three. The messages between client and server follow the JSON-RPC format. A server either runs as a local process, which the agent starts and communicates with through its standard input and output, or as a remote service that is reached over HTTP. Which servers an agent starts is defined in a configuration file in the repository or in the user's home directory. However, each agent uses its own file and format for this (\cref{sec:dev-three-agents}).
+
+\paragraph{Context cost.}
+When an agent starts, it requests the list of tools from every configured server. Their names, descriptions, and parameters are added to its context like those of the built-in tools. Each \ac{MCP} server therefore enlarges the context of every session, even if none of its tools is ever called. In addition, the results of the tool calls take up further space when the tools are used. For a model with a small context window, such as the local model of this thesis, the number and the verbosity of the \ac{MCP} servers are therefore an important design decision (\cref{sec:dev-tools}).
+
+\paragraph{Further mechanisms.}
+The agents offer further configuration mechanisms~\cite{Galster2026ConfiguringAA}. \emph{Hooks} are commands that the harness runs automatically at certain events, for example a formatter after every edit. Custom \emph{subagents} are specialized agents with their own instructions, to which the main agent can delegate subtasks (\cref{sec:found-harness}). Some agents also keep a \emph{memory}, in which they store notes across sessions. These mechanisms are not part of the agent setup developed in this thesis. Hooks and custom subagents are not supported equally by all three agents \todo{verify}, and a memory would make the runs depend on earlier sessions. It was therefore switched off (\cref{sec:dev-three-agents}).
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{p{0.2\textwidth}p{0.32\textwidth}p{0.24\textwidth}l}
+		\toprule
+		Mechanism & Enters the context & Context cost & Setup \\
+		\midrule
+		Context file & always, at the start of the session & full content & \cref{sec:dev-agents-md} \\
+		\addlinespace
+		Skill & name and description at the start, content on demand & small until used & \cref{sec:dev-skills} \\
+		\addlinespace
+		\ac{MCP} server & tool descriptions at the start, results when called & descriptions and results & \cref{sec:dev-tools} \\
+		\addlinespace
+		Hook & not at all, run by the harness & none, unless the output is returned & -- \\
+		\addlinespace
+		Subagent & in its own, separate context & short result only & -- \\
+		\addlinespace
+		Memory & at the start of the session & full content & -- (off) \\
+		\bottomrule
+	\end{tabular}
+	\caption{Configuration mechanisms of coding agents, when their content enters the context, and whether the agent setup of this thesis uses them.}
+	\label{tab:config-mechanisms}
+\end{table}
+
+\subsection{CrypTool-Online and Its Development Process}
+\label{sec:found-cto}
+% NOTE: Replaces "Requirements in the CTO developement project". Project context only (purpose, history, tech stack, who contributes, how contributions are reviewed). App anatomy, implicit conventions, docs and the requirements R1-R7 are in sec:dev-starting-point -- do not repeat them here.
+% Facts checked read-only in ~/Projects/cto/cryptool.org (main, 2026-12-02): README ("scientific project started in 1998"), first commit 46e3fee5 (2022-06-13), next.config.mjs output: "export", package.json scripts (lint = eslint --max-warnings 0, test = jest + python ./testrunner.py, typecheck = tsc), .github/workflows/development.yml (jobs: code style = format + lint; tests = tsc + test:js + test:py; static site export).
+
+CrypTool is a scientific project that was started in 1998 to raise awareness of cryptology and to make it accessible for self-study and teaching. Besides the three downloadable programs CrypTool~1, CrypTool~2, and JCrypTool, it offers \ac{CTO}, a collection of interactive cryptographic apps that run in the browser \todo{cite \url{https://www.cryptool.org}}. The current version of the CrypTool website, which includes \ac{CTO}, has been developed in a new repository since 2022 and replaced an earlier implementation of \ac{CTO}. Besides the apps, the website contains several hundred content pages in English and German.
+
+\paragraph{Technology.}
+The website is built with Next.js, a framework for web applications based on React. It is exported as a static site, so that all apps run entirely in the user's browser without a server of their own. The user interface is built with the component library Chakra~UI in version~3, which the project extends with its own theme. Algorithms are tested with Jest. Some apps offer an additional implementation in Python, which the user can run in the browser and which has its own tests. Code style is enforced by Prettier and ESLint, and the linter treats every warning as an error. The exact versions used in this thesis are fixed by the frozen branches described in \cref{sec:dev-verification}. \todo{verify: Python runs in the browser via Pyodide?}
+
+\paragraph{Contributors.}
+\ac{CTO} is developed by a small core team and by students. Many apps were created as part of a student project or a thesis, in which a student implements or extends a single app together with an advisor \todo{verify and quantify, e.g., number of contributors and share of apps created in student projects}. For most of these contributors, the app is their first contact with the code base, and they contribute only for a limited time. This is the situation that RQ1 addresses: a new contributor who has to become productive in a large code base without months of familiarization.
+
+\paragraph{Development process.}
+Contributions are made through pull requests on GitHub. For every pull request, a continuous integration pipeline checks the formatting and the code style of the changed files, runs the type check and the JavaScript and Python tests, and builds the static export of the website. A pull request is merged only after a member of the core team has reviewed it \todo{verify: who reviews, and whether a review is formally required}. This review is the point at which the work of a new contributor, or of an agent working for them, meets the expectations of the project. RQ4 is concerned with exactly this step.
+
+How a single app is structured, which conventions it is expected to follow, and to what extent these conventions are documented is analyzed in \cref{sec:dev-starting-point}. That analysis is the starting point for the agent setup.

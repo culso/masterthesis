@@ -28,7 +28,7 @@ Generated build artifacts (`*.aux`, `*.bbl`, `*.bcf`, `*.blg`, `*.log`, `*.xml`,
 - One file per top-level section, included in this order:
   1. `01introduction.tex` — Introduction (motivation/problem statement, research questions, limitations, structure)
   2. `02background.tex` — Background and Related Work
-  3. `03foundations.tex` — Foundations (LLMs, Agentic AI, Skills and Tooling, requirements in the CTO dev project)
+  3. `03foundations.tex` — Foundations (LLMs incl. cloud vs. local models, agentic AI/harness and the three coding agents, configuration mechanisms: context files, skills, MCP; CTO project context and development process)
   4. `04development.tex` — Developing an Agent Setup for CrypTool-Online (the customized agent configuration: instruction files, skills, tools)
   5. `05implementation.tex` — Implementation and Case Studies (experimental setup, then one case study subsection per agent: Claude Code, Codex, OpenCode)
   6. `06evaluation.tex` — Evaluation (cross-agent and cross-approach comparisons)
