@@ -5,6 +5,8 @@
 \section{Introduction}
 \label{sec:introduction}
 
+This section motivates the topic of the thesis and states the research questions that guide it. It then describes the research approach and the limitations of the study and closes with an overview of the structure of the thesis and the working environment in which it was prepared.
+
 \subsection{Motivation and Problem Statement}
 % Companies try to use LLMs (AI Agents) to accelerate their software development process, but there is a lack of concepts and best practices for how to do this effectively
 % Developers who are not familiar with a new software project, have to invest a lot of time and effort to learn the project structure, code base, etc. before they can contribute effectively
@@ -84,4 +86,15 @@ The scope of this thesis is deliberately limited in several respects. Not all av
 \subsection{Structure}
 \label{sec:structure}
 
-The remainder of this thesis is organized as follows. \Cref{sec:background} reviews related work on \ac{LLM}-based agents in software engineering and on the configuration of agentic coding tools. \Cref{sec:foundations} introduces the necessary foundations: \aclp{LLM}, agentic \ac{AI}, skills and tooling, and the requirements of the \ac{CTO} development project. \Cref{sec:development} describes the development of the customized agent setup that is used in the case studies. \Cref{sec:implementation} presents the experimental setup and the case studies for each agent. \Cref{sec:evaluation} evaluates and compares the results across agents and approaches. \Cref{sec:conclusion} concludes the thesis and outlines future work.
+The remainder of this thesis is organized as follows. \Cref{sec:background} reviews related work on \ac{LLM}-based agents in software engineering and on the configuration of agentic coding tools. \Cref{sec:foundations} introduces the necessary foundations: \aclp{LLM}, agentic \ac{AI} and the coding agents studied, the mechanisms for configuring agents, and \ac{CTO} and its development process. \Cref{sec:development} describes the development of the customized agent setup that is used in the case studies. \Cref{sec:implementation} presents the experimental setup and the case studies for each agent. \Cref{sec:evaluation} evaluates and compares the results across agents and approaches. \Cref{sec:conclusion} concludes the thesis and outlines future work.
+
+\subsection{Working Environment}
+\label{sec:working-environment}
+% Short overview of the tools used for the thesis itself (OS, LaTeX toolchain, editor, AI tools); details of the experimental setup belong in sec:implementation.
+% TIP: Some theses cite LaTeX/TeX Live/editor as software references; optional, would need @software entries in references.bib.
+
+All work for this thesis was carried out on a desktop computer running CachyOS, a Linux distribution. This includes the development of the agent setup as well as all runs of the case studies. Other operating systems were not used, and the consequences for Windows are discussed in \cref{sec:dev-three-agents}. The hardware of this computer also hosts the local model used by OpenCode and is therefore described together with the experimental setup in \cref{sec:implementation}.
+
+The thesis was written in \LaTeX{} with the KOMA-Script document class \texttt{scrartcl} and compiled with pdf\LaTeX{} and Biber from TeX~Live~2026. The source files were edited in Visual Studio Code and versioned with Git. Bibliographic references were managed in a Bib\TeX{} file.
+
+Besides being one of the objects of study, Claude Code was also used as an \ac{AI} tool during the preparation of this thesis itself. All \ac{AI} tools used for the thesis, together with their versions and purposes, are listed in \cref{tab:ai-usage} on the page before the declaration of authorship. The agents and the configuration used for the case studies are described separately in \cref{sec:implementation}.

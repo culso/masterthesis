@@ -14,6 +14,7 @@
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{booktabs}					% Nicer tables
+\usepackage{array}						% Column formats such as >{\raggedright}
 \usepackage{comment}
 \setlength{\abovetopsep}{1ex}
 
@@ -205,16 +206,16 @@
 \addsec{List of Abbreviations}
 \begin{acronym}[HTTPS] %In den eckigen Klammern längste Abkürzung angeben. Definiert Breite der Spalte mit Kürzeln
 \acro{AI}{artificial intelligence}
-\acro{CTO}{CrypTool-Online}
 \acro{API}{application programming interface}
 \acro{CPU}{central processing unit}
-\acro{GUI}{graphical user interface}
+\acro{CTO}{CrypTool-Online}
 \acro{GPU}{graphics processing unit}
+\acro{GUI}{graphical user interface}
 \acro{LLM}{large language model}
 \acro{MCP}{Model Context Protocol}
-\end{acronym}
 \acro{MoE}{mixture of experts}
 \acro{RLHF}{reinforcement learning from human feedback}
+\end{acronym}
 \newpage
 
 %%%
@@ -235,6 +236,39 @@
 %%%
 %\listoffigures
 %\newpage
+
+%%%
+%%% Use of Artificial Intelligence
+%%%
+% Lists AI tools used to prepare the thesis itself. The agents studied in the case studies are listed in tab:agent-versions, not here.
+% TIP: Keep the versions up to date until submission; check the examination rules for required details.
+\addsec{Use of Artificial Intelligence}
+\label{sec:ai-usage}
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}}
+		\toprule
+		\textbf{AI Tool} & \textbf{Provider} & \textbf{Version} & \textbf{Usage} \\
+		\midrule
+		Claude Code & Anthropic & Claude Code 2.1; Claude Opus 5.5, Claude Fable 5.1 & Support for drafting and revising text passages, \LaTeX{} formatting, and checking consistency between sections. \todo{Confirm and complete the tasks (e.g., literature research, summarizing sources, analyzing transcripts and notes).} \\
+		\addlinespace
+		Claude Code (skill \texttt{review-run}) & Anthropic & Claude Code 2.1; \todo{model} & Support for the blind code review of the case-study runs, by answering the review questions as a second opinion. \todo{Confirm whether and how this was used; the final ratings were made by the author.} \\
+		\addlinespace
+		\todo{e.g., ChatGPT} & \todo{OpenAI} & \todo{version} & \todo{usage} \\
+		\addlinespace
+		\todo{e.g., DeepL} & \todo{DeepL SE} & \todo{version} & \todo{usage, e.g., translation of the user reports written in German} \\
+		\addlinespace
+		\todo{further tools} & & & \\
+		\bottomrule
+	\end{tabular}
+	\caption{Overview of the AI tools used during the preparation of this thesis.}
+	\label{tab:ai-usage}
+\end{table}
+
+\noindent Note: As new models became available during the preparation of this thesis, they replaced older versions in subsequent work phases. The coding agents and models that were studied in the case studies are not listed here but in \cref{tab:agent-versions}. All content generated with the help of AI tools was checked and revised by the author. \todo{Confirm or adjust this statement.}
+\newpage
 
 %%%
 %%% Eidesstattliche Erklärung
