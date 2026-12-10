@@ -2,10 +2,10 @@
 \babel@toc {german}{}\relax 
 \babel@toc {english}{}\relax 
 \contentsline {table}{\numberline {1}{\ignorespaces Versions of the agents and models used in this thesis.}}{8}{table.1}%
-\contentsline {table}{\numberline {2}{\ignorespaces The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref {tab:agent-versions}.}}{22}{table.2}%
-\contentsline {table}{\numberline {3}{\ignorespaces Configuration mechanisms of coding agents, when their content enters the context, and whether the agent setup of this thesis uses them.}}{26}{table.3}%
+\contentsline {table}{\numberline {2}{\ignorespaces The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref {tab:agent-versions}.}}{18}{table.2}%
+\contentsline {table}{\numberline {3}{\ignorespaces Configuration mechanisms of coding agents, when their content enters the context, and whether the agent setup of this thesis uses them.}}{22}{table.3}%
 \contentsline {table}{\numberline {4}{\ignorespaces The ten golden rules of \texttt {AGENTS.md} and the requirements from \cref {sec:dev-starting-point} that they address.}}{35}{table.4}%
 \contentsline {table}{\numberline {5}{\ignorespaces Skills of the agent setup. \enquote {Lines} counts the \texttt {SKILL.md} file only, without its reference files.}}{37}{table.5}%
 \contentsline {table}{\numberline {6}{\ignorespaces Files of the agent setup that each agent reads.}}{40}{table.6}%
-\contentsline {table}{\numberline {7}{\ignorespaces Overview of the AI tools used during the preparation of this thesis.}}{56}{table.7}%
+\contentsline {table}{\numberline {7}{\ignorespaces Overview of the AI tools used during the preparation of this thesis.}}{62}{table.7}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 
