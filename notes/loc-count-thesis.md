@@ -37,7 +37,7 @@ cloc 9d297a17 --include-lang=JavaScript,JSX,TypeScript,Python,CSS \
 
 The body gives the rounded number, and a footnote holds the details. No appendix for now.
 
-> The code base comprises approx. 79,000 source lines of code.¹
+> The codebase comprises approx. 79,000 source lines of code.¹
 
 > ¹ Physical lines excluding blank lines and comments, counted with cloc 2.10 on commit `9d297a17` (2026-10-20) of the cryptool.org repository; tests (approx. 8,700 lines) included; third-party UI snippets and data files excluded. The 312 MDX content pages, which hold approx. 10,600 non-blank lines, are not included in this figure.
 
