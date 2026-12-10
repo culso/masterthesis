@@ -1,0 +1,1335 @@
+ ▐▛███▛█   Claude Code v2.1.337
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/ab-runs/run-1
+
+
+❯ /effort                                                                       
+  ⎿  Set effort level to medium (saved as your default for new sessions):
+     Balanced approach with standard implementation and testing
+
+❯ Build a CTO app for the Crypto Box cipher (slug cryptobox).                   
+                                                                                
+  Goal                                                                          
+                                                                                
+  Learners should understand how shifting the rows and columns of a square grid 
+  encrypts a text, and why the shifts can be undone.                            
+                                                                                
+  Source                                                                        
+                                                                                
+  https://www.ciphermachinesandcryptology.com/en/cryptobox.htm                  
+                                                                                
+  How it works                                                                  
+                                                                                
+  - The box is a square grid of size 10x10                                      
+  - The plaintext is written into the square grid, character by character, row  
+  by row.                                                                       
+  - The key describes a sequence of moves, separated by spaces.                 
+  - Each move consists of a row or column identifier (0–9 for rows, A–J for     
+  columns) and a direction (L/R for rows, U/D for columns).                     
+  - Encryption is done by applying the moves in order to the grid, then reading 
+  the characters out row by row.                                                
+  - Decryption is done by applying the moves in reverse order, with the         
+  opposite direction, then reading the characters out row by row.               
+                                                                                
+  Test vector                                                                   
+                                                                                
+  Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJ 
+  UGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX"                                         
+  Key = "3R GU 0L 0L AD BU 0L 4R HU 4L"                                         
+  Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNR 
+  JUGLAPHUUXOFBJUCKIMARTZXXDGQQYVOWCTXX"                                        
+                                                                                
+  Must have                                                                     
+                                                                                
+  - encryption and decryption                                                   
+  - random key generation of variable length (default 10 moves)                 
+  - an interactive visualization of the grid where the user can shift rows and  
+  columns with buttons and step through the key                                 
+                                                                                
+  Done when                                                                     
+                                                                                
+  - algorithm tests pass (including the test vector)                            
+  - readmes in English and German                                               
+  - registry entry and icon exist                                               
+  - app works at 375 px and in dark mode                                        
+                                                                                
+  Before planning, ask me about anything that is unclear.                       
+
+● Skill(new-cto-app)
+  ⎿  Loaded skill
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● The test vector checks out: each move shifts a row or column by one cell with
+  wraparound, and the app belongs with the classical ciphers next to
+  transposition and railfence. Four open points remain before I plan. · summary
+
+● Answered Claude's questions:
+  ⎿  · The Crypto Box holds exactly 100 characters. What should happen when the 
+     input is shorter or longer than 100 characters? → Pad (internally, not in 
+     the actual input) with X under 100, cut off if over 100, show a warning in 
+     both cases
+     · Which characters can go into the box? → Any character
+     · How should the interactive grid relate to the key in the options card? → 
+     Two-way (Recommended)
+     · Where should the visualization go? → Below the template (Recommended)
+
+  Searched for 1 pattern, listed 2 directories, ran 2 shell commands (ctrl+o to expand)
+
+● Enough context. Writing the plan.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude-ma/plans/pasted-content-id-7c0e-build-humble-sloth
+     -of-7a1629ff-75f3-421e-ad90-d58097a5a6f9.md · /plan to edit
+     Crypto Box CTO app (cryptobox)
+
+     Context
+
+     New CTO app that teaches how the Crypto Box cipher encrypts a text. The
+     text is written into a 10×10
+     grid, and each key move shifts one row or column cyclically. Decryption
+     undoes the moves in reverse
+     order with the opposite direction. Source:
+     ciphermachinesandcryptology.com/en/cryptobox.htm.
+
+     Decisions so far (your answers plus one check):
+     - A move shifts its row or column by one cell and wraps around: R right, L
+       left, D down,
+       U up. A quick script reproduced the test vector exactly with this rule.
+     - Text length: the text is padded internally with X up to 100 characters
+       and cut off after
+       cv. Both cases show a warning in the output field. The input field itself
+           is never changed.
+     - Any character can go into the box (no alphabet card). Spaces show as ␣ in
+       the grid.
+     - Grid ↔ key work in both directions. The arrow buttons add moves to the
+       key, and a stepper walks
+       through the key.
+     - The visualization goes below the template in a VisualizationCollapsible.
+     - Category: classical ciphers in common/data/ctoapps.json, next to
+       transposition and railfence.
+
+     Apps to follow: ctoapps/caesar/ (component structure and visualization
+     below the template) and
+     ctoapps/kamasutra/useKamasutraKey.jsx (custom key hook with a Random button
+     and useStringKey).
+
+     Files
+
+     ctoapps/cryptobox/
+       CryptoboxComponent.jsx        entry, { lang }
+       CryptoboxAlgorithm.js         pure functions
+       CryptoboxAlgorithm.test.js
+       useCryptoboxKey.jsx           key card: text field, number of moves, 
+     Random button
+       CryptoboxVisualization.jsx    interactive grid + stepper
+       readmes/readme.en.mdx, readme.de.mdx
+     common/data/ctoapps.json        new entry (classical ciphers)
+     public/media/ctoappicons/cryptobox.svg   (copy of example.svg + a simple 
+     glyph: grid with arrows)
+     eslint.config.mjs               add useCryptoboxKey to staticHooks (setKey,
+     resetKey)
+
+     1. Algorithm (CryptoboxAlgorithm.js)
+
+     - SIZE = 10, PAD_CHAR = "X", ROW_IDS = "0123456789", COL_IDS = "ABCDEFGHIJ"
+     - parseKey(keyString) → { moves: [{ type: "row"|"col", index, dir }], 
+       invalidTokens }. Splits at
+       any whitespace and is case-insensitive (3r becomes 3R). Tokens such as
+       3U, KD or 33R are invalid.
+     - normalizeKey(moves) → canonical string "3R GU …"
+     - prepareText(chars) → { cells: string[100], padded: number, truncated: 
+       number }
+     - toGrid(cells), fromGrid(grid), applyMove(grid, move, inverse = false).
+       Each returns a new grid
+       and never changes its input.
+     - applyMoves(grid, moves, count) for the stepper (the state after the first
+       count moves)
+     - encrypt({ value, key }) and decrypt({ value, key }). value is a grapheme
+       array. If the key is
+       invalid, they throw an Error with the translated message (or the
+       component's merged error catches
+       it earlier). They return an array of 100 characters.
+     - generateRandomKey(length) uses randomIntBelow / chooseRandom from
+       common/functions/random.
+
+     Tests (describe/it): the given test vector in both directions; round trip
+     with random keys and
+     texts; each single move direction (R/L/U/D) on a small known grid; padding
+     (short and empty input) and
+     cut-off (> 100); emoji and space characters survive the round trip;
+     parseKey with lowercase input,
+     extra spaces, invalid tokens and an empty key; generateRandomKey returns
+     the requested length and only
+     valid moves.
+
+     2. Key card (useCryptoboxKey.jsx, follows useKamasutraKey)
+
+     - useStringKey({ initialKey, validateKey }), so ?key= URL support comes for
+       free. Initial key is a
+       random key with 10 moves.
+     - Validation errors (via KeyOptionCard / StringKey error) list the invalid
+       tokens and explain the
+       format ("0–9 + L/R, A–J + U/D"). An empty key is valid but shows a muted
+       hint that the ciphertext
+       then equals the padded plaintext.
+     - Below the field: IntNumberKey for the number of moves (1–100, default 10)
+       and a button with
+       FaShuffle and the text "Random key". valueToBeCopied = the normalized
+       key, plus the reset button.
+     - Returns { key (string), moves, setKey, resetKey, keyComponent, keyError 
+       }.
+
+     3. Component (CryptoboxComponent.jsx, follows caesar)
+
+     - useInputValues(initialText): the default text is the test-vector
+       plaintext (exactly 100 characters)
+       in both languages, so the box starts full and shows no warning.
+     - error = keyError. Length warning from prepareText (padded > 0 → "padded
+       with n × X", truncated > 0
+       → "the last n characters were ignored") is merged with useAlgorithm's
+       warning and passed to
+       InputOptionsOutput.
+     - sendToCtoAppValues={{ key }}
+     - <Separator my={4} /> then <VisualizationCollapsible> with
+       CryptoboxVisualization, which gets
+       plaintextCells (from the plaintext side, so it also works when
+       decrypting), moves and setKey.
+
+     4. Visualization (CryptoboxVisualization.jsx)
+
+     - Layout: a 12×12 CSS grid. 10×10 character cells sit in the middle. Row
+       arrow buttons
+       (FaChevronLeft/Right) are on the left and right, and column arrow buttons
+       (FaChevronUp/Down)
+       above and below. The grid also has row labels 0–9 and column labels A–J,
+       which go into the arrow
+       buttons' tooltip or aria-label ("Shift row 3 right" / "Zeile 3 nach
+       rechts verschieben").
+       Cell size uses useCtoBreakpointValue: about 26 px at 375 px wide (12 × 26
+       = 312 px, fits with
+       gutter), larger on wider screens. Monospace font, bg.panel/border tokens.
+     - Stepper: buttons to start, back, forward and end, plus the text "Step k
+       of n" and the current
+       move shown as a Tag. The row or column moved last is highlighted
+       (colorPalette background and
+       a bold border, so color isn't the only cue). Step 0 = plaintext box, step
+       n = ciphertext box.
+     - Arrow buttons → key: clicking one inserts that move into the key after
+       the current step and
+       advances the step by one. The grid then shows the result immediately, and
+       the key field and output
+       update. When the user edits the key field, the step is kept within 0..n.
+     - A muted hint explains that decryption runs the same steps backwards with
+       the opposite direction. A
+       small "Show decryption" toggle could come later, but I'd keep it out of
+       scope unless you want it.
+     - If the key is invalid, a short hint appears instead of the grid.
+
+     5. Texts
+
+     - translations objects in each file, en + de (formal "Sie"), via skill
+       cto-texts.
+     - Readmes in en/de, same structure: what the Crypto Box is, how the grid is
+       filled (padding/cut-off),
+       key format, encryption/decryption with the worked test vector, why the
+       shifts can be undone
+       (each shift is a permutation, and its inverse is the opposite shift), how
+       to use the visualization,
+       source link.
+     - ctoapps.json entry: name, title, description (en/de), icon, component,
+       urlInputFields
+       for input, direction and key.
+
+     Verification
+
+     1. npx jest ctoapps/cryptobox before the UI work, then again at the end
+     2. npx eslint on the changed files, then npx prettier -w on them; npm run 
+        typecheck
+     3. Skill cto-app-check: npm run dev, then /en/cto/cryptobox/ and
+        /de/cto/cryptobox/ at 375 px,
+        tablet and desktop, in light and dark mode. Check: no horizontal scroll,
+        the test vector gives the
+        expected output, stepper and arrow buttons update the key and output,
+        keyboard focus is visible,
+        and invalid key, short, long and emoji input are handled visibly.
+     4. Report anything I couldn't check.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the algorithm and tests.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(ctoapps/cryptobox/CryptoboxAlgorithm.js)
+  ⎿  Wrote 205 lines to ctoapps/cryptobox/CryptoboxAlgorithm.js
+      1 /** Crypto Box cipher: pure functions, no React */
+      2 
+      3 import { chooseRandom, randomIntBelow } from "common/functions/ra
+        ndom"
+      4 
+      5 /** The box is a square grid of SIZE x SIZE cells */
+      6 export const SIZE = 10
+      7 
+      8 /** Number of characters that fit into the box */
+      9 export const CELL_COUNT = SIZE * SIZE
+     … +196 lines (ctrl+o to expand)
+
+● Write(ctoapps/cryptobox/CryptoboxAlgorithm.test.js)
+  ⎿  Wrote 160 lines to ctoapps/cryptobox/CryptoboxAlgorithm.test.js
+       1 import {
+       2   applyMove,
+       3   CELL_COUNT,
+       4   decrypt,
+       5   encrypt,
+       6   generateRandomKey,
+       7   parseKey,
+       8   prepareText,
+       9   toGrid,
+      10 } from "./CryptoboxAlgorithm"
+     … +150 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Skill(cto-texts)
+  ⎿  Loaded skill
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Bash(sed -i 's|^\(            useMonoalphaKey: { setKey: true, resetKey: true
+      }, // ctoapps/monoalpha/useMonoalphaKey.jsx\)$|
+      useCryptoboxKey: { setKey: t…)
+  ⎿   eslint.config.mjs | 1 +
+      1 file changed, 1 insertion(+)
+     import { Field as ChakraField } from "@chakra-ui/react"
+     … +32 lines (ctrl+o to expand)
+  ⎿  Updated eslint.config.mjs +1
+      75              useIntNumberKeyCard: { setKey: true, resetKey: true
+           },
+      76              // ctoapp hooks
+      77              useKamasutraKey: { setKey: true, resetKey: true },
+          // ctoapps/kamasutra/useKamasutraKey.jsx
+      78 +            useCryptoboxKey: { setKey: true, resetKey: true }, 
+         +// ctoapps/cryptobox/useCryptoboxKey.jsx                       
+      79              useMonoalphaKey: { setKey: true, resetKey: true },
+          // ctoapps/monoalpha/useMonoalphaKey.jsx
+      80              useOpenSSLTerm: {
+      81                wasmterm: true,
+
+● Algorithm and its 19 tests pass, including the test vector. Now building the
+  key card, the visualization and the component.
+
+● Write(ctoapps/cryptobox/useCryptoboxKey.jsx)
+  ⎿  Wrote 135 lines to ctoapps/cryptobox/useCryptoboxKey.jsx
+       1 /** Custom key card for the Crypto Box cipher */
+       2 
+       3 import { useCallback, useMemo, useState } from "react"
+       4 import { Button, Flex, Text } from "@chakra-ui/react"
+       5 
+       6 import { FaShuffle } from "react-icons/fa6"
+       7 
+       8 import {
+       9   IntNumberKey,
+      10   KeyOptionCard,
+     … +125 lines (ctrl+o to expand)
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Write(ctoapps/cryptobox/CryptoboxVisualization.jsx)
+  ⎿  Wrote 387 lines to ctoapps/cryptobox/CryptoboxVisualization.jsx
+      1 /**
+      2  * Interactive visualization of the Crypto Box: the 10x10 grid wi
+        th arrow
+      3  * buttons to shift rows and columns, and a stepper to walk throu
+        gh the key
+      4  */
+      5 
+      6 import { Fragment, useMemo, useState } from "react"
+      7 import { Box, Code, Flex, Grid, IconButton, Text } from "@chakra-
+        ui/react"
+     … +380 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+● Bash(sed -i 's|    <CustomCard title={translation.heading}>|    <CustomCard\n
+          title={translation.heading}\n      cardBodyProps={{ px: { base: 2,
+      sm: 6 } }}\n…)
+  ⎿  217-    <CustomCard
+     218-      title={translation.heading}
+     219:      cardBodyProps={{ px: { base: 2, sm: 6 } }}
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/CryptoboxVisualization.jsx +4 -1
+      214      })
+      215 
+      216    return (
+      217 -    <CustomCard title={translation.heading}>                  
+      217 +    <CustomCard                                               
+      218 +      title={translation.heading}                             
+      219 +      cardBodyProps={{ px: { base: 2, sm: 6 } }}              
+      220 +    >                                                         
+      221        <NeutralAlert message={translation.hint} mb={4} />
+      222 
+      223        {/* stepper */}
+
+● Key card and visualization are written. Next comes the entry component, then
+  the registry, icon and readmes.
+
+● Write(ctoapps/cryptobox/CryptoboxComponent.jsx)
+  ⎿  Wrote 116 lines to ctoapps/cryptobox/CryptoboxComponent.jsx
+       1 /** Crypto Box CTO app component */
+       2 
+       3 import { useCallback, useMemo } from "react"
+       4 import { Separator } from "@chakra-ui/react"
+       5 
+       6 import VisualizationCollapsible from "common/components/Visualiz
+         ationCollapsible"
+       7 import {
+       8   InputOptionsOutput,
+       9   useAlgorithm,
+     … +107 lines (ctrl+o to expand)
+
+● Bash(npx prettier -w ctoapps/cryptobox eslint.config.mjs >/dev/null && npx
+      eslint ctoapps/cryptobox eslint.config.mjs 2>&1 | tail -30)
+  ⎿  npm notice run cryptool.org@1.0.0 npx
+     npm notice run 'prettier' -w ctoapps/cryptobox eslint.config.mjs
+     npm notice run cryptool.org@1.0.0 npx
+     npm notice run 'eslint' ctoapps/cryptobox eslint.config.mjs
+  ⎿  Updated ctoapps/cryptobox/CryptoboxAlgorithm.js +1 -2
+      123    const result = grid.map((row) => [...row])
+      124 
+      125    // read the line that is shifted
+      126 -  const line =                                                
+      127 -    type === "row" ? [...grid[index]] : grid.map((row) => row[
+          -index])                                                       
+      126 +  const line = type === "row" ? [...grid[index]] : grid.map((r
+          +ow) => row[index])                                            
+      127 
+      128    // rotate it by one: R and D move the last cell to the front
+      129    const shifted =
+  ⎿  Updated ctoapps/cryptobox/CryptoboxAlgorithm.test.js +25 -5
+      1  import {
+      2 -  applyMove,                                                    
+      2    CELL_COUNT,
+      3 +  applyMove,                                                    
+      4    decrypt,
+      5    encrypt,
+      6    generateRandomKey,
+     ...
+      61    describe("applyMove", () => {
+      62      it("shifts a row to the right with wrap-around", () => {
+      63        const grid = applyMove(indexGrid(), { type: "row", index:
+           0, dir: "R" })
+      64 -      expect(grid[0]).toEqual(["9", "0", "1", "2", "3", "4", "5
+         -", "6", "7", "8"])                                             
+      64 +      expect(grid[0]).toEqual([                                
+      65 +        "9",                                                   
+      66 +        "0",                                                   
+      67 +        "1",                                                   
+      68 +        "2",                                                   
+      69 +        "3",                                                   
+      70 +        "4",                                                   
+      71 +        "5",                                                   
+      72 +        "6",                                                   
+      73 +        "7",                                                   
+      74 +        "8",                                                   
+      75 +      ])                                                       
+      76        expect(grid[1]).toEqual(indexGrid()[1])
+      77      })
+      78 
+     ...
+       84 
+       85      it("shifts a column down with wrap-around", () => {
+       86        const grid = applyMove(indexGrid(), { type: "col", index
+           : 1, dir: "D" })
+       76 -      expect(grid.map((row) => row[1])).toEqual(              
+       77 -        ["91", "1", "11", "21", "31", "41", "51", "61", "71", 
+          -"81"]                                                         
+       78 -      )                                                       
+       87 +      expect(grid.map((row) => row[1])).toEqual([             
+       88 +        "91",                                                 
+       89 +        "1",                                                  
+       90 +        "11",                                                 
+       91 +        "21",                                                 
+       92 +        "31",                                                 
+       93 +        "41",                                                 
+       94 +        "51",                                                 
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/CryptoboxComponent.jsx +1 -1
+      12 
+      13  import {
+      14    CELL_COUNT,
+      15 +  PAD_CHAR,                                                    
+      16    decrypt,
+      17    encrypt,
+      18    normalizeKey,
+      18 -  PAD_CHAR,                                                    
+      19    prepareText,
+      20  } from "./CryptoboxAlgorithm"
+      21  import CryptoboxVisualization from "./CryptoboxVisualization"
+  ⎿  Updated ctoapps/cryptobox/CryptoboxVisualization.jsx +13 -11
+      26  import useLanguage from "common/hooks/useLanguage"
+      27 
+      28  import {
+      29 -  applyMoves,                                                  
+      29    CELL_COUNT,
+      30    COL_IDS,
+      32 -  fromGrid,                                                    
+      33 -  moveToString,                                                
+      31    ROW_IDS,
+      32    SIZE,
+      33 +  applyMoves,                                                  
+      34 +  fromGrid,                                                    
+      35 +  moveToString,                                                
+      36    toGrid,
+      37  } from "./CryptoboxAlgorithm"
+      38 
+     ...
+      162 
+      163    // the grid holds cell indices, so padded cells can be marke
+           d after shifting
+      164    const indexGrid = useMemo(
+      165 -    () =>                                                     
+      166 -      applyMoves(                                             
+      167 -        toGrid([...Array(CELL_COUNT).keys()]),                
+      168 -        moves,                                                
+      169 -        step                                                  
+      170 -      ),                                                      
+      165 +    () => applyMoves(toGrid([...Array(CELL_COUNT).keys()]), mo
+          +ves, step),                                                   
+      166      [moves, step]
+      167    )
+      168 
+     ...
+      241            disabled={step === 0}
+      242            onClick={() => setStep(step - 1)}
+      243          />
+      249 -        <Text fontWeight="bold" minW="7rem" textAlign="center"
+          - aria-live="polite">                                          
+      244 +        <Text                                                 
+      245 +          fontWeight="bold"                                   
+      246 +          minW="7rem"                                         
+      247 +          textAlign="center"                                  
+      248 +          aria-live="polite"                                  
+      249 +        >                                                     
+      250            {translation.step(step, moves.length)}
+     … +12 lines (ctrl+o to expand)
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Update(common/data/ctoapps.json)
+  ⎿  Added 22 lines
+      229          ]
+      230        },
+      231        {
+      232 +        "name": "cryptobox",                                  
+      233 +        "title": { "en": "Crypto Box", "de": "Crypto Box" },  
+      234 +        "description": {                                      
+      235 +          "en": "Transposition cipher that shifts the rows and
+          + columns of a 10×10 grid",                                    
+      236 +          "de": "Transpositions-Chiffre, die Zeilen und Spalte
+          +n eines 10×10-Gitters verschiebt"                             
+      237 +        },                                                    
+      238 +        "icon": "cryptobox.svg",                              
+      239 +        "component": "CryptoboxComponent.jsx",                
+      240 +        "urlInputFields": [                                   
+      241 +          {                                                   
+      242 +            "urlparam": "input",                              
+      243 +            "title": { "en": "Input (Plaintext)", "de": "Einga
+          +be (Klartext)" },                                             
+      244 +            "type": "text"                                    
+      245 +          },                                                  
+      246 +          {                                                   
+      247 +            "urlparam": "key",                                
+      248 +            "title": { "en": "Key", "de": "Schlüssel" },      
+      249 +            "type": "text"                                    
+      250 +          }                                                   
+      251 +        ]                                                     
+      252 +      },                                                      
+      253 +      {                                                       
+      254          "name": "multiplicative",
+      255          "title": { "en": "Multiplicative", "de": "Multiplikati
+           v" },
+      256          "description": {
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      src=open("public/media/ctoappicons/example.svg").read()…)
+  ⎿  3
+  ⎿  Created public/media/ctoappicons/cryptobox.svg +63
+       1 +<?xml version="1.0" encoding="UTF-8" standalone="no"?>         
+       2 +<!-- Created with Inkscape (http://www.inkscape.org/) -->      
+       3 +                                                               
+       4 +<svg                                                           
+       5 +   width="49.62545mm"                                          
+       6 +   height="49.625496mm"                                        
+       7 +   viewBox="0 0 49.62545 49.625496"                            
+       8 +   version="1.1"                                               
+       9 +   id="svg11728"                                               
+      10 +   sodipodi:docname="cryptobox.svg"                            
+      11 +   inkscape:version="1.1.1 (3bf5ae0d25, 2021-09-20, custom)"   
+      12 +   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+      13 +   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi
+         +-0.dtd"                                                        
+      14 +   xmlns="http://www.w3.org/2000/svg"                          
+      15 +   xmlns:svg="http://www.w3.org/2000/svg">                     
+      16 +  <sodipodi:namedview                                          
+      17 +     id="namedview11730"                                       
+      18 +     pagecolor="#ffffff"                                       
+      19 +     bordercolor="#666666"                                     
+      20 +     borderopacity="1.0"                                       
+      21 +     inkscape:pageshadow="2"                                   
+      22 +     inkscape:pageopacity="0.0"                                
+      23 +     inkscape:pagecheckerboard="true"                          
+      24 +     inkscape:document-units="mm"                              
+      25 +     showgrid="false"                                          
+      26 +     inkscape:zoom="2.7565657"                                 
+      27 +     inkscape:cx="72.735433"                                   
+      28 +     inkscape:cy="89.785634"                                   
+      29 +     inkscape:window-width="1920"                              
+      30 +     inkscape:window-height="1048"                             
+      31 +     inkscape:window-x="1920"                                  
+      32 +     inkscape:window-y="0"                                     
+      33 +     inkscape:window-maximized="1"                             
+      34 +     inkscape:current-layer="svg11728" />                      
+      35 +  <defs                                                        
+      36 +     id="defs11725" />                                         
+      37 +  <g                                                           
+      38 +     inkscape:label="Background"                               
+      39 +     inkscape:groupmode="layer"                                
+      40 +     id="layer1"                                               
+     … +23 lines (ctrl+o to expand)
+
+● The registry entry and icon are in place. Next I'm writing the readmes, so
+  first I'll read the source page to get the background right.
+
+● web-fetch(Summarize Crypto Box source page)
+  ⎿  Done (1 tool use · 7.5k tokens · 10s)
+  (ctrl+o to expand)
+
+› Message from web-fetch
+  Source: https://www.ciphermachinesandcryptology.com/en/cryptobox.htm (HTTP
+  200, text/html, fetched live, not a cached copy). The fetch came from a
+  non-preapproved source, so quotes below are short and attributed.
+
+  Page title and author
+  - Page heading: "Crypto Box". Site header: "CIPHER MACHINES AND CRYPTOLOGY".
+  - Footer: "Cipher Machines and Cryptology 2004. Last changes: 15 February
+  2022".
+  - No individual author or designer is named on the page.
+
+  Designer, date, and reason
+  - The page does not say who designed the Crypto Box or when it was designed.
+  It does not state a design rationale beyond the purpose described below.
+
+  Intended use
+  - The page describes it as "a tool to encrypt text by moving the letters," by
+  shifting rows and columns of a text square left, right, up, or down.
+  - It calls itself "a true brain-teasing puzzle" and says it is "ideal to
+  create your own puzzles or encrypt short messages."
+  - It is a software program. The page does not mention pen-and-paper use.
+
+  Filling the box
+  - The page gives no rules on box size, padding or null characters, or handling
+  of long messages. These are not on the page.
+
+  Key format and move notation
+  - The page gives no key format and no move notation syntax. It says only that
+  "each step is recorded," that keys can be run "automatically or manually," and
+  that text and key can be imported from and exported to the clipboard "in
+  various formats." The formats are not specified.
+
+  Encryption and decryption
+  - The page gives no step-by-step procedure. It describes encryption only as
+  the row/column shifting above. It says that "Retrieving the original position
+  of the letters has proven to be a real challenge."
+
+  Security and key length
+  - Move count: "There are 39 ways to move a row or columns in the box (moving a
+  the previous row on step back is useless so the 40th doesn't count)."
+  - Five steps: "40 * 39 * 39 * 39 * 39 = 92,537,640 possible combinations."
+  Each further step multiplies by 39.
+  - Forty steps: "4.5x1063 combinations, comparable with an enormous 212 bit
+  key!" The exponent is garbled in the page text. Read it as 4.5 x 10^63 only if
+  you accept the likely superscript; the page does not clearly state it.
+  - The page makes no other formal security claims and gives no key length
+  recommendation.
+
+  Software and downloads
+  - Current version on the page: CryptoBox 2.0.1, "full install including
+  runtime files," zip 1432 KB. The page says the program is "only 105 Kb."
+  - Platforms: "Runs on all Windows™ versions and on MAC with CrossOver,
+  Parallels Desktop or Wine (open source)."
+  - Integrity: check downloads with the SHA-256 page linked from the site.
+  - Challenges linked from the page: Crypto Box Challenge and Elite Box
+  Challenge.
+
+  Not on the page (so do not invent in the readme): designer, design date,
+  reason for creation, box dimensions, padding rules, long-message handling,
+  key/move notation format, and encryption/decryption steps.
+
+● Write(ctoapps/cryptobox/readmes/readme.en.mdx)
+  ⎿  Wrote 96 lines to ctoapps/cryptobox/readmes/readme.en.mdx
+      1 ## Background
+      2 
+      3 The Crypto Box comes from the website [Cipher Machines and Crypto
+        logy](https://www.ciphermachinesandcryptology.com/en/cryptobox.ht
+        m), which offers it as a small Windows program. It encrypts a tex
+        t by moving its letters around in a square: rows are shifted left
+         or right, columns up or down. The website describes it as a brai
+        n-teasing puzzle that is suited for creating your own puzzles or
+        encrypting short messages.
+      4 
+     … +92 lines (ctrl+o to expand)
+
+● Write(ctoapps/cryptobox/readmes/readme.de.mdx)
+  ⎿  Wrote 96 lines to ctoapps/cryptobox/readmes/readme.de.mdx
+      1 ## Hintergrund
+      2 
+      3 Die Crypto Box stammt von der Website [Cipher Machines and Crypto
+        logy](https://www.ciphermachinesandcryptology.com/en/cryptobox.ht
+        m), die sie als kleines Windows-Programm anbietet. Sie verschlüss
+        elt einen Text, indem sie seine Buchstaben in einem Quadrat versc
+        hiebt: Zeilen nach links oder rechts, Spalten nach oben oder unte
+        n. Die Website beschreibt sie als kniffliges Rätsel, mit dem man
+        eigene Rätsel erstellen oder kurze Nachrichten verschlüsseln kann
+        .
+     … +93 lines (ctrl+o to expand)
+
+● Skill(cto-app-check)
+  ⎿  Loaded skill
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Background command "Start Next.js dev server" failed with exit code 1
+
+● A dev server for this repo is already running on port 3001, so I'm using that
+  one for the browser check.
+
+  Called playwright 5 times, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The output matches the test vector. The page is 1 px wider than the viewport,
+  though, so I'm finding the element that overflows.
+
+  Called playwright 2 times (ctrl+o to expand)
+
+● The extra pixel also shows up in the caesar app. It comes from a link in the
+  app header that every app shares, not from cryptobox. Now checking the
+  visualization at 375 px:
+
+  Read 1 file, called playwright (ctrl+o to expand)
+
+● Fits at 375 px. Next I'm testing the interaction: step forward, add a move
+  with an arrow button, then remove it again.
+
+  Called playwright (ctrl+o to expand)
+
+● Two-way sync works. Now checking unusual input: an invalid key, an empty key,
+  a short text, a long text and emoji.
+
+  Read 1 file, called playwright (ctrl+o to expand)
+
+● Two small fixes. With an invalid key, the format hint repeats what the error
+  already says, so I'll hide it. An empty input currently produces 100 × X; it
+  should give an empty output instead.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      import re…)
+  ⎿  2
+     npm notice run cryptool.org@1.0.0 npx
+     npm notice run 'prettier' -w ctoapps/cryptobox/CryptoboxAlgorithm.js c
+     … +6 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/CryptoboxAlgorithm.js +6 -2
+      164   * then read the box out row by row
+      165   *
+      166   * @param {{ value: string[], key: string|string[] }} params
+      167 - * @returns {string[]} 100 characters                         
+      167 + * @returns {string[]} 100 characters, or none for an empty te
+          +xt                                                            
+      168   */
+      169  export function encrypt({ value, key }) {
+      170    const moves = movesOrThrow(key)
+      171 +  // an empty text stays empty instead of becoming a box full 
+          +of padding                                                    
+      172 +  if (value.length === 0) return []                           
+      173    const grid = toGrid(prepareText(value).cells)
+      174    return fromGrid(applyMoves(grid, moves))
+      175  }
+     ...
+      178   * Decrypt: apply the moves in reverse order with the opposite
+            direction
+      179   *
+      180   * @param {{ value: string[], key: string|string[] }} params
+      179 - * @returns {string[]} 100 characters                         
+      181 + * @returns {string[]} 100 characters, or none for an empty te
+          +xt                                                            
+      182   */
+      183  export function decrypt({ value, key }) {
+      184    const moves = movesOrThrow(key)
+      185 +  // an empty text stays empty instead of becoming a box full 
+          +of padding                                                    
+      186 +  if (value.length === 0) return []                           
+      187    const grid = toGrid(prepareText(value).cells)
+      188    const inverseMoves = [...moves].reverse().map(invertMove)
+      189    return fromGrid(applyMoves(grid, inverseMoves))
+  ⎿  Updated ctoapps/cryptobox/CryptoboxAlgorithm.test.js +3 -3
+      126        expect(truncated).toBe(0)
+      127      })
+      128 
+      129 -    it("fills the box with X for an empty text", () => {      
+      130 -      const result = encrypt({ value: [], key: KEY })         
+      131 -      expect(result.join("")).toEqual("X".repeat(CELL_COUNT)) 
+      129 +    it("returns an empty result for an empty text", () => {   
+      130 +      expect(encrypt({ value: [], key: KEY })).toEqual([])    
+      131 +      expect(decrypt({ value: [], key: KEY })).toEqual([])    
+      132      })
+      133 
+      134      it("cuts off a text longer than 100 characters", () => {
+  ⎿  Updated ctoapps/cryptobox/useCryptoboxKey.jsx +1 -1
+      104          {isEmpty
+      105            ? translation.emptyKey
+      106            : !keyError && translation.moveCount(moves.length)}{
+           " "}
+      107 -        {translation.format}                                  
+      107 +        {!keyError && translation.format}                     
+      108        </Text>
+      109 
+      110        <Text fontSize="sm" mt={4} mb={1}>
+  ⎿  Updated ctoapps/cryptobox/CryptoboxComponent.jsx +3 -2
+      60    // the input field is never changed, padding and cutting off 
+          happen internally
+      61    const { padded, truncated } = useMemo(() => prepareText(value
+          ), [value])
+      62    const lengthWarning =
+      63 -    (truncated > 0 && translation.truncated(truncated)) ||     
+      64 -    (padded > 0 && translation.padded(padded))                 
+      63 +    value.length > 0 &&                                        
+      64 +    ((truncated > 0 && translation.truncated(truncated)) ||    
+      65 +      (padded > 0 && translation.padded(padded)))              
+      66 
+      67    /** ------------------------------ */
+      68 
+  ⎿  Updated .playwright-mcp/console-2026-12-01T16-45-00-481Z.log +2
+      4  [   10113ms] [LOG] [HMR] connected @ http://localhost:3001/_next
+         /static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751
+      5  [   18107ms] [INFO] %cDownload the React DevTools for a better d
+         evelopment experience: https://react.dev/link/react-devtools fon
+         t-weight:bold @ http://localhost:3001/_next/static/chunks/node_m
+         odules_react-dom_cjs_react-dom-client_development_1nq9a-7w2rk6e.
+         js:16702
+      6  [   18223ms] [LOG] [HMR] connected @ http://localhost:3001/_next
+         /static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751
+      7 +[   62508ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:
+        +3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.
+        +js:751                                                          
+      8 +[   63823ms] [LOG] [Fast Refresh] done in 1285ms @ http://localh
+        +ost:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+        +y._.js:751                                                      
+
+● Bash(grep -n "Array.isArray(plaintext)"
+      ctoapps/cryptobox/CryptoboxComponent.jsx && sed -i
+      's/Array.isArray(plaintext) ? prepareText/Array.isArray(plaintext) \&\&
+      pl…)  ⎿  78:    () => (Array.isArray(plaintext) ? prepareText(plaintext).cells
+     : null),
+     npm notice run cryptool.org@1.0.0 npx
+     … +10 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/CryptoboxComponent.jsx +4 -1
+      75 
+      76    // the visualization always shows the encryption, starting fr
+          om the plaintext
+      77    const plaintextCells = useMemo(
+      78 -    () => (Array.isArray(plaintext) ? prepareText(plaintext).ce
+         -lls : null),                                                   
+      78 +    () =>                                                      
+      79 +      Array.isArray(plaintext) && plaintext.length > 0         
+      80 +        ? prepareText(plaintext).cells                         
+      81 +        : null,                                                
+      82      [plaintext]
+      83    )
+      84    const textLength =
+  ⎿  Updated .playwright-mcp/console-2026-12-01T16-45-00-481Z.log +4
+       6  [   18223ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+          t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751
+       7  [   62508ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+          :3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+          _.js:751
+       8  [   63823ms] [LOG] [Fast Refresh] done in 1285ms @ http://local
+          host:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc
+          15y._.js:751
+       9 +[   75761ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+         +:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+         +_.js:751                                                       
+      10 +[   75804ms] [LOG] [Fast Refresh] done in 51ms @ http://localho
+         +st:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+         +y._.js:751                                                     
+      11 +[   76519ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+         +:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+         +_.js:751                                                       
+      12 +[   76561ms] [LOG] [Fast Refresh] done in 40ms @ http://localho
+         +st:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+         +y._.js:751                                                     
+
+● Now checking dark mode, German, wide screens and decryption.
+
+  Read 2 files, called playwright 2 times (ctrl+o to expand)
+
+● Dark mode, German and wide screens look right, and the console shows no
+  warnings. Last checks: URL parameters, decryption and the readme.
+
+  Called playwright (ctrl+o to expand)
+
+● Everything passes. Last step: final checks and cleanup.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Bash(ls .playwright-mcp && rm -r .playwright-mcp && git status --short)
+  ⎿  console-2026-12-01T16-45-00-481Z.log
+     de-1280-dark.png
+     de-375-dark.png
+     … +7 lines (ctrl+o to expand)
+  ⎿  Deleted .playwright-mcp/console-2026-12-01T16-45-00-481Z.log -19
+       1 -[     659ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+       2 -[     893ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+       3 -[    9971ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+       4 -[   10113ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+       5 -[   18107ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+       6 -[   18223ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+       7 -[   62508ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+         -:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+         -_.js:751                                                       
+       8 -[   63823ms] [LOG] [Fast Refresh] done in 1285ms @ http://local
+         -host:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc
+         -15y._.js:751                                                   
+       9 -[   75761ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+         -:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+         -_.js:751                                                       
+      10 -[   75804ms] [LOG] [Fast Refresh] done in 51ms @ http://localho
+         -st:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+         -y._.js:751                                                     
+      11 -[   76519ms] [LOG] [Fast Refresh] rebuilding @ http://localhost
+         -:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15y.
+         -_.js:751                                                       
+      12 -[   76561ms] [LOG] [Fast Refresh] done in 40ms @ http://localho
+         -st:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+         -y._.js:751                                                     
+      13 -[   85733ms] [LOG] [Fast Refresh] done in 40ms @ http://localho
+         -st:3001/_next/static/chunks/node_modules_next_dist_0jxatvgyvc15
+         -y._.js:751                                                     
+      14 -[   86042ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+      15 -[   86173ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+      16 -[   89437ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+      17 -[   89568ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+      18 -[  106266ms] [INFO] %cDownload the React DevTools for a better 
+         -development experience: https://react.dev/link/react-devtools f
+         -ont-weight:bold @ http://localhost:3001/_next/static/chunks/nod
+         -e_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2r
+         -k6e.js:16702                                                   
+      19 -[  106371ms] [LOG] [HMR] connected @ http://localhost:3001/_nex
+         -t/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751  
+  ⎿  Deleted .playwright-mcp/page-2026-12-01T16-45-02-523Z.yml -288
+        1 -- generic [active] [ref=e1]:                                  
+        2 -  - generic [ref=e2]:                                         
+        3 -    - banner [ref=e3]:                                        
+        4 -      - button [ref=e5] [cursor=pointer]                      
+        5 -      - link [ref=e9] [cursor=pointer]:                       
+        6 -        - /url: /en/cto/                                      
+        7 -      - generic [ref=e11]:                                    
+        8 -        - button [ref=e12] [cursor=pointer]                   
+        9 -        - button [ref=e19] [cursor=pointer]                   
+       10 -        - button "Share this page (QR code)" [ref=e22] [cursor
+          -=pointer]                                                     
+       11 -        - button [ref=e25] [cursor=pointer]                   
+       12 -        - link "DE" [ref=e28] [cursor=pointer]:               
+       13 -          - /url: /de/cto/cryptobox/                          
+       14 -    - generic [ref=e29]:                                      
+       15 -      - generic [ref=e32]:                                    
+       16 -        - generic [ref=e33]:                                  
+       17 -          - generic [ref=e34]:                                
+       18 -            - img "Crypto Box" [ref=e35]                      
+       19 -            - generic [ref=e36]:                              
+       20 -              - heading "Crypto Box" [level=2] [ref=e37]      
+       21 -              - generic [ref=e38]: Transposition cipher that s
+          -hifts the rows and columns of a 10×10 grid                    
+       22 -          - button "Readme" [ref=e40] [cursor=pointer]        
+       23 -        - generic [ref=e43]:                                  
+       24 -          - generic [ref=e44]:                                
+       25 -            - generic [ref=e46]:                              
+       26 -              - generic [ref=e48]:                            
+       27 -                - heading "Plaintext" [level=4] [ref=e49]     
+       28 -                - generic [ref=e51]:                          
+       29 -                  - generic [ref=e52]: 100 chars              
+       30 -                  - button [ref=e53] [cursor=pointer]         
+       31 -              - group [ref=e57]:                              
+       32 -                - textbox "Please fill in all fields" [ref=e58
+          -]: THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLI
+          -QUORJUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX                     
+       33 -            - button "Options" [ref=e64] [cursor=pointer]     
+       34 -            - generic [ref=e68]:                              
+       35 -              - generic [ref=e70]:                            
+       36 -                - heading "Ciphertext" [level=4] [ref=e71]    
+       37 -                - generic [ref=e73]:                          
+       38 -                  - generic [ref=e74]: 100 chars              
+       39 -                  - button [ref=e75] [cursor=pointer]         
+       40 -              - group [ref=e79]:                              
+     … +249 lines (ctrl+o to expand)
+  ⎿  … +4 files changed
+     .playwright-mcp/en-375-viz.png
+     .playwright-mcp/en-375-options-invalid.png
+     .playwright-mcp/de-375-dark.png
+     +1 more
+
+● The Crypto Box app is built, on branch ab/run-1, not committed. The test
+  vector encrypts and decrypts correctly, and the app works at 375 px, in dark
+  mode and in English and German.
+
+  Files
+  - ctoapps/cryptobox/:
+    - CryptoboxAlgorithm.js: pure functions for parsing the key, padding the
+      text, shifting, encrypting, decrypting and generating random keys.
+    - CryptoboxAlgorithm.test.js: 19 tests.
+    - useCryptoboxKey.jsx: the key card, built like the one in kamasutra.
+    - CryptoboxVisualization.jsx: the interactive grid.
+    - CryptoboxComponent.jsx: the entry, built like caesar.
+    - readmes/readme.en.mdx and readmes/readme.de.mdx.
+  - common/data/ctoapps.json: new entry among the classical ciphers, after
+    railfence.
+  - public/media/ctoappicons/cryptobox.svg: made from the template, with a 3×3
+    grid and two arrows as the glyph.
+  - eslint.config.mjs: useCryptoboxKey added to staticHooks.
+
+  How it behaves
+  - Text length: shorter texts are padded with X and longer texts are cut off
+    after 100 characters, without changing the input field. A warning appears in
+    the output field in both cases.
+  - Characters: any character can go into the box, including spaces and emoji.
+  - Key: lowercase and extra spaces are accepted. An invalid move like 3U gets
+    an error under the key field that names it. "Random key" uses a number of
+    moves you can set (default 10).
+  - Visualization:
+    - The stepper goes to the first, previous, next or last step and highlights
+      the row or column the current move shifted (with color and a bold border).
+    - The arrow buttons insert a move into the key right after the current step,
+      so the key, the output and the grid update together.
+    - Below the grid, the box is read out row by row; at the last step that's
+      the ciphertext.
+
+  Changes from the plan
+  - Default key: the app starts with the test-vector key instead of a random
+    one. The default text then produces the source's ciphertext, and a random
+    key during the static export would make the server and browser render
+    different HTML.
+  - Remove move: I added this button so users can undo a wrong arrow click.
+  - Empty input: it gives an empty output instead of a box full of X.
+  - URL parameters: direction isn't listed in urlInputFields, consistent with
+    the other apps (it still works as ?direction=decrypt).
+
+  Checks
+
+  ┌─────────────────────┬───────────────────────────────────────────────────┐
+  │        Area         │                      Result                       │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Lint, Prettier,     │ pass                                              │
+  │ Jest (19 tests)     │                                                   │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Browser en / de     │ pass, no console errors or warnings               │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ 375 / 768 / 1280 px │ pass; the grid fits at 375 px with 24 px buttons  │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Light / dark mode   │ pass                                              │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Keyboard            │ arrow buttons work with Enter and show a focus    │
+  │                     │ ring; every icon button has a translated label    │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Unusual input       │ pass: invalid key, empty key, short, long and     │
+  │                     │ emoji text, decryption, URL parameters            │
+  └─────────────────────┴───────────────────────────────────────────────────┘
+
+  Not checked:
+  - pinning the options to the sidebar
+  - "Send to another CTO app"
+  - a screen reader
+  - npm run typecheck, since no TypeScript files changed
+
+  Every app page at 375 px is 1 px too wide; caesar has the same problem. It
+  comes from a link in the app header that all apps share, not from this app.
+
+  Your call
+  - The icon glyph is hand-written SVG; it might be worth a look in Inkscape
+    before the PR.
+  - Should I commit it as Add Crypto Box cipher app?
+
+✻ Crunched for 8m 50s · done Dienstag, 17:47
+
+❯ /context 
+  ⎿  Context usage
+     ⛀ ⛁ ⛁ ⛁ ⛁ ⛁ ⛀ ⛀ ⛀ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   Opus 5.5
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   claude-opus-5-5
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   155.2k/1m tokens (16%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ 
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated tokens by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 2.8k (0.3%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 23.6k (2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ MCP tools: 1.7k (0.2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ MCP server instructions: 658 (0.1%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Memory files: 2.7k (0.3%)
+                                               ⛁ Skills: 3.6k (0.4%)
+                                               ⛁ Messages: 120.3k (12%)
+                                               ⛶ Free space: 811.8k (81%)
+                                               ⛝ Autocompact buffer: 33k (3%)
+
+     Auto-compact window:  1m tokens
+
+     43 MCP tools (loaded on-demand) · 2 memory files · 22 skills
+     /context all to expand
+
+      Suggestions
+      ℹ File reads using 116.5k tokens (12%) → save ~35k
+        If you are re-reading files, consider referencing earlier reads. Use offset/limit for large files.
+
+❯ /export                                                                       
+  ⎿  Conversation exported to /home/heepm/ab-runs/run-1/2026-12-05-122254-local-
+     command-caveatthe-command-below-was-run-d.txt
+
+❯ There is no german version of the initial plaintext                           
+  ⎿  2 skills available
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+● I've worked out a German default text of exactly 100 characters. Now I'm
+  putting it into the component and the German readme.
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p="ctoapps/cryptobox/CryptoboxComponent.jsx"; s=open(p).read()…)
+  ⎿  38:### Beispiel
+     39-
+     40:Die Anwendung startet mit diesem Beispiel. Der Klartext besteht aus
+     … +28 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/CryptoboxComponent.jsx +8 -5
+      21  import CryptoboxVisualization from "./CryptoboxVisualization"
+      22  import useCryptoboxKey from "./useCryptoboxKey"
+      23 
+      24 -// test vector from https://www.ciphermachinesandcryptology.com
+         -/en/cryptobox.htm                                              
+      25 -// (exactly 100 characters, so the box is full)                
+      26 -const initialText =                                            
+      27 -  "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQ
+         -UORJUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX"                      
+      24 +// sample texts with exactly 100 characters, so the box is full
+      25 +const initialText = {                                          
+      26 +  // test vector from https://www.ciphermachinesandcryptology.c
+         +om/en/cryptobox.htm                                            
+      27 +  en: "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZE
+         +NLIQUORJUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX",                 
+      28 +  // two German pangrams, padded with one X                    
+      29 +  de: "FRANZJAGTIMKOMPLETTVERWAHRLOSTENTAXIQUERDURCHBAYERNZWÖLF
+         +BOXKÄMPFERJAGENVIKTORQUERÜBERDENSYLTERDEICHX",                 
+      30 +}                                                              
+      31  const initialKey = "3R GU 0L 0L AD BU 0L 4R HU 4L"
+      32 
+      33  const translations = {
+     ...
+      49    const translation = translations[lang]
+      50 
+      51    // state for input + direction (reads ?input= and ?direction=
+          )
+      49 -  const { value, direction, setInputValues } = useInputValues(i
+         -nitialText)                                                    
+      52 +  const { value, direction, setInputValues } = useInputValues(i
+         +nitialText[lang])                                              
+      53 
+      54    // state for the key (reads ?key=)
+      55    const { key, moves, setKey, keyComponent, keyError } =
+  ⎿  Updated ctoapps/cryptobox/readmes/readme.de.mdx +5 -3
+      37 
+      38  ### Beispiel
+      39 
+      40 -Die Anwendung startet mit diesem Beispiel aus der Quelle:      
+      40 +Die Anwendung startet mit diesem Beispiel. Der Klartext besteht
+         + aus zwei Pangrammen, die mit einem `X` auf 100 Zeichen aufgefü
+         +llt sind:                                                      
+      41 
+      42  ```txt title="Klartext"
+      43 -THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUOR
+         -JUGSSPHINXOFBLACKQUARTZJUDGEMYVOWXXXX                          
+      43 +FRANZJAGTIMKOMPLETTVERWAHRLOSTENTAXIQUERDURCHBAYERNZWÖLFBOXKÄMP
+         +FERJAGENVIKTORQUERÜBERDENSYLTERDEICHX                          
+      44  ```
+      45 
+      46  ```txt title="Schlüssel"
+     ...
+      48  ```
+      49 
+      50  ```txt title="Geheimtext"
+      51 -WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNR
+         -JUGLAPHUUXOFBJUCKIMARTZXXDGQQYVOWCTXX                          
+      51 +KZJEGTITRLAROMPLLOTVMEWAHRIQSTEUNTAXABUERZRCHBOYERDMWÖLFJAXKNVP
+         +FERRQGEÄÜIKTOENUENTBERDICSYRNERDEAFHX                          
+      52  ```
+      53 
+      54  Um diesen Geheimtext zu entschlüsseln, werden die Züge `4R HD 4
+          L 0R BD AU 0R 0R GD 3L` in dieser Reihenfolge ausgeführt.
+      55 
+      56 +Schlüssel und Klartext der englischen Seite stammen aus der [Qu
+         +elle](https://www.ciphermachinesandcryptology.com/en/cryptobox.
+         +htm).                                                          
+      57 
+      58 +                                                               
+      59  -----
+      60 
+      61 
+
+● Bash(python3 - <<'EOF'
+      p="ctoapps/cryptobox/readmes/readme.de.mdx"; s=open(p).read()…)
+  ⎿  npm notice run cryptool.org@1.0.0 npx
+     npm notice run 'prettier' -w ctoapps/cryptobox/CryptoboxComponent.jsx
+     npm notice run cryptool.org@1.0.0 npx
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated ctoapps/cryptobox/readmes/readme.de.mdx +1 -1
+      53 
+      54  Um diesen Geheimtext zu entschlüsseln, werden die Züge `4R HD 4
+          L 0R BD AU 0R 0R GD 3L` in dieser Reihenfolge ausgeführt.
+      55 
+      56 -Schlüssel und Klartext der englischen Seite stammen aus der [Qu
+         -elle](https://www.ciphermachinesandcryptology.com/en/cryptobox.
+         -htm).                                                          
+      56 +Der Schlüssel stammt aus dem Beispiel der [Quelle](https://www.
+         +ciphermachinesandcryptology.com/en/cryptobox.htm), das die engl
+         +ische Seite dieser Anwendung als Startwert verwendet.          
+      57 
+      58 
+      59  -----
+
+● Lint and tests pass. The dev server has stopped, so I'm restarting it to check
+  the German page.
+
+  Called playwright, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● Background command "Start Next.js dev server" failed with exit code 1
+
+  Read 1 file, called playwright (ctrl+o to expand)
+
+● Bash(rm -rf .playwright-mcp && git status --short)
+  ⎿   M common/data/ctoapps.json
+      M eslint.config.mjs
+     ?? 2026-12-05-122254-local-command-caveatthe-command-below-was-run-d.t
+     … +3 lines (ctrl+o to expand)
+  ⎿  Deleted .playwright-mcp/console-2026-12-05T12-24-22-414Z.log -4
+      1 -[    5928ms] [INFO] %cDownload the React DevTools for a better d
+        -evelopment experience: https://react.dev/link/react-devtools fon
+        -t-weight:bold @ http://localhost:3000/_next/static/chunks/node_m
+        -odules_react-dom_cjs_react-dom-client_development_1nq9a-7w2rk6e.
+        -js:16702                                                        
+      2 -[    6237ms] [LOG] [HMR] connected @ http://localhost:3000/_next
+        -/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751    
+      3 -[    9602ms] [INFO] %cDownload the React DevTools for a better d
+        -evelopment experience: https://react.dev/link/react-devtools fon
+        -t-weight:bold @ http://localhost:3000/_next/static/chunks/node_m
+        -odules_react-dom_cjs_react-dom-client_development_1nq9a-7w2rk6e.
+        -js:16702                                                        
+      4 -[    9793ms] [LOG] [HMR] connected @ http://localhost:3000/_next
+        -/static/chunks/node_modules_next_dist_0jxatvgyvc15y._.js:751    
+
+● The German page now starts with its own sample text. Like the English one,
+  it's exactly 100 characters, so the box is full and no padding warning
+  appears.
+
+  FRANZJAGTIMKOMPLETTVERWAHRLOSTENTAXIQUERDURCHBAYERNZWÖLFBOXKÄMPFERJAGENVIKTORQ
+  UERÜBERDENSYLTERDEICHX
+
+  It joins the Franz pangram that caesar uses with a shortened Boxkämpfer
+  pangram ("großen" removed, so it still has every letter), plus one X at the
+  end. Both languages use the same key from the source, 3R GU 0L 0L AD BU 0L 4R 
+  HU 4L.
+
+  Changes
+  - ctoapps/cryptobox/CryptoboxComponent.jsx: initialText now holds one text per
+    language.
+  - ctoapps/cryptobox/readmes/readme.de.mdx: the example shows the German
+    plaintext and its ciphertext. A sentence notes that the key comes from the
+    source's example, which the English page uses as its default.
+
+  Checks: I calculated the German ciphertext with the app's own algorithm and
+  checked that it decrypts back. Lint and the 19 tests pass. In the browser at
+  375 px, /de/ and /en/ both load their own text, show the expected ciphertext
+  and no length warning. The browser check used the dev server already running
+  on port 3000.
+
+  Your /export file
+  2026-12-05-122254-local-command-caveatthe-command-below-was-run-d.txt sits
+  untracked in the repo root. AGENTS.md says chat exports must not be committed,
+  so move it out or leave it out of the commit. Nothing is committed yet.
+
+✻ Cogitated for 1m 44s · done 13:24
+
+※ recap: You asked for a Crypto Box CTO app; it's built and checked, and the German page now has its own 100-character sample text. Next, tell me whether to commit it (without the untracked chat export file). (turn off recaps in /config)
+
+❯ Do the initial plaintexts need the appended X's?                              
+
+● No, they aren't needed for the result. The app pads with X itself, so the
+  input without the trailing X's fills the box with exactly the same characters
+  and gives exactly the same ciphertext. The X's only change what the user sees
+  when the page loads:
+
+  ┌─────────┬─────────────────────┬────────────────────────────────────────┐
+  │         │  With X's in the    │                                        │
+  │         │    default text     │              Without them              │
+  │         │      (current)      │                                        │
+  ├─────────┼─────────────────────┼────────────────────────────────────────┤
+  │         │                     │ same ciphertext, plus the warning "The │
+  │ Output  │ ciphertext, no      │  box holds exactly 100 characters. The │
+  │ field   │ warning             │  text was filled up with 4 × X." (1 ×  │
+  │         │                     │ X in German)                           │
+  ├─────────┼─────────────────────┼────────────────────────────────────────┤
+  │ Grid    │ the X's look like   │ the X's are gray and italic, marked as │
+  │         │ normal text         │  padding                               │
+  ├─────────┼─────────────────────┼────────────────────────────────────────┤
+  │ Input   │ matches the         │                                        │
+  │ text    │ source's plaintext  │ ends with "…VOW" or "…DEICH"           │
+  │         │ letter for letter   │                                        │
+  └─────────┴─────────────────────┴────────────────────────────────────────┘
+
+  I'd keep them. A warning right on page load looks like the user did something
+  wrong, and the English text stays identical to the source's test vector. Users
+  can still see the padding as soon as they type a shorter text.
+
+  If you'd rather show the padding from the start, I can drop the X's from both
+  default texts and the readme examples. It's a small change.
+
+✻ Baked for 6s · done 13:46
+
+❯ /model 
+  ⎿  Kept model as Opus 5.5
