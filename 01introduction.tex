@@ -57,8 +57,8 @@ The unit of analysis is a single case, defined as one agent implementing one \ac
 	\midrule
 	\textbf{Claude Code} & (2.1.337) & \multirow{2}{*}{1,000,000} \\
 	Claude Opus & 5.5 & \\
-	\textbf{Codex} & tbd & \multirow{2}{*}{tbd} \\
-	ChatGPT & tbd & \\
+	\textbf{Codex} & 0.177.1 & \multirow{2}{*}{tbd} \\
+	GPT & 6.2-sol & \\
 	\textbf{OpenCode} & 2.3.0 & \multirow{2}{*}{131,072} \\
 	Qwen3.6 35B A3B & tbd & \\
 	\bottomrule
@@ -69,7 +69,7 @@ The unit of analysis is a single case, defined as one agent implementing one \ac
 
 Each case produces several kinds of data. All runs for the same app start with the same initial prompt, which describes the app to be implemented, and is continued with follow-up prompts until the result is accepted or the run is aborted. \todo{Define the acceptance and abort criteria.} During a run, the session transcript is recorded and observations are noted, in particular the number of prompts and iterations, the elapsed time, the token usage, the points at which the agent got stuck, and the interventions by the developer. After a run, the resulting code is kept as an artifact, together with the results of the project's linter and tests. Finally, the result is reviewed by a developer who is familiar with the \ac{CTO} codebase, and the reviewer's assessment is recorded. The review is blind, which means that the results are rated without knowing which configuration produced them. \todo{Describe who reviews (author, CTO maintainer, both?) and in which form the assessment is recorded.}
 
-The analysis proceeds in two steps. In the first step, each case is evaluated against a common set of criteria, such as the autonomy of the agent, the adherence to the conventions of the \ac{CTO} codebase, the reuse of existing code, and the correctness and maintainability of the result. These criteria are defined in \cref{sec:evaluation}. In the second step, the cases are compared with each other in three directions: across the three agents within the same configuration, across the two configurations of the same agent, and, for Claude Code, across the two apps. The comparison of configurations shows whether the agent setup has an effect at all and whether this effect is similar for all agents. The comparison of apps shows whether this effect depends on the task. \todo{Decide whether the \enquote{developing without an agent} baseline (see note in evaluation section) is part of the comparison.}
+The analysis proceeds in two steps. In the first step, each case is evaluated against a common set of criteria, such as the autonomy of the agent, the adherence to the conventions of the \ac{CTO} codebase, the reuse of existing code, and the correctness and maintainability of the result. These criteria are defined in \cref{sec:exp-data}. In the second step, the cases are compared with each other in three directions: across the three agents within the same configuration, across the two configurations of the same agent, and, for Claude Code, across the two apps. The comparison of configurations shows whether the agent setup has an effect at all and whether this effect is similar for all agents. The comparison of apps shows whether this effect depends on the task. \todo{Decide whether the \enquote{developing without an agent} baseline (see note in evaluation section) is part of the comparison.}
 
 With regard to the research questions, RQ1 is answered by the case studies as a whole, in particular by the comparison of the two configurations and its replication on the second app, RQ2 by the observations of where Claude Code and Codex succeed and where they fail, RQ3 by the same observations for OpenCode with the locally hosted model, and RQ4 by the reviewer's assessment of the results.
 
@@ -86,7 +86,7 @@ The scope of this thesis is deliberately limited in several respects. Not all av
 \subsection{Structure}
 \label{sec:structure}
 
-The remainder of this thesis is organized as follows. \Cref{sec:foundations} introduces the necessary foundations: \aclp{LLM}, agentic \ac{AI} and the coding agents studied, the mechanisms for configuring agents, and \ac{CTO} and its development process. \Cref{sec:related-work} reviews related work on \ac{LLM}-based agents in software engineering and on the configuration of agentic coding tools and derives the research gap. \Cref{sec:development} describes the development of the customized agent setup that is used in the case studies. \Cref{sec:implementation} presents the experimental setup and the case studies for each agent. \Cref{sec:evaluation} evaluates and compares the results across agents and approaches. \Cref{sec:conclusion} concludes the thesis and outlines future work.
+The remainder of this thesis is organized as follows. \Cref{sec:foundations} introduces the necessary foundations: \aclp{LLM}, agentic \ac{AI} and the coding agents studied, the mechanisms for configuring agents, and \ac{CTO} and its development process. \Cref{sec:related-work} reviews related work on \ac{LLM}-based agents in software engineering and on the configuration of agentic coding tools and derives the research gap. \Cref{sec:development} describes the development of the customized agent setup that is used in the case studies. \Cref{sec:implementation} presents the pilot study, the experimental setup, and the case studies for each agent. \Cref{sec:evaluation} evaluates and compares the results across agents and approaches. \Cref{sec:conclusion} concludes the thesis and outlines future work.
 
 \subsection{Working Environment}
 \label{sec:working-environment}

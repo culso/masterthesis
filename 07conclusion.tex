@@ -1,5 +1,18 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
+% OUTLINE (2026-12-10): no subsections, about 2-3 pages of prose; \paragraph headings only if it gets longer. Order:
+%   1. Summary: problem, approach (agent setup + 8 cases), main result per RQ in one or two sentences each (the long answers are in sec:eval-rqs)
+%   2. Contributions: (a) the agent setup for CTO (branch ma-setup), (b) the empirical findings of the case studies, (c) transferable guidelines for configuring agents in other large projects (consider moving sec:dev-guidelines, commented out in 04development.tex, here once checked against the results)
+%   3. Recommendations for CTO: which parts of the setup to merge into main, the docs fixes, how new contributors should work with agents
+%   4. Future work (candidates below)
+%   5. Closing remark: limits of current LLMs, fast development of agents and models
+% Future work, candidates collected so far:
+%   - remaining cells of the design: Codex and OpenCode on the Route Cipher (12 runs); repeated runs per case (non-determinism)
+%   - ablation: context file, skills and MCP tools separately (the design compares the setup only as a whole)
+%   - other local models once the hardware allows (Devstral Small 2, rejected for 12 GB VRAM, see sec:exp-agents)
+%   - Windows and macOS (symlinked skills, see sec:dev-three-agents; todo.md)
+%   - studies with real newcomers (e.g., students) instead of the author, to answer RQ1 for actual new contributors
+%   - maintaining the setup: who keeps AGENTS.md and the skills up to date when the codebase changes?
 % Idea: Future work: How to prepare fixed environments for Agents (e.g., markdown files, tooling, skills) that can be used by new developers?
 % Untouched paths worth trying: European based AIs like Mistral
 % Stress that we are aware of the limits of the current LLMs

@@ -4,13 +4,43 @@
 %%%
 \section{Implementation and Case Studies} %main part/hauptteil
 \label{sec:implementation}
+% OUTLINE (2026-12-10), based on the final design (8 runs), case-studies.ods and the run notes in transcripts/:
+%   5.1 Pilot Study -- earlier undocumented sessions, dry run of the setup, OpenCode trial runs; what they changed in the setup and the protocol
+%   5.2 Experimental Setup -- 5.2.1 tasks, 5.2.2 configurations and starting state, 5.2.3 agents and models (incl. the local model), 5.2.4 run protocol, 5.2.5 data collection and review (incl. the review criteria, moved here from 06evaluation.tex because they were fixed before the runs and are part of the run sheets)
+%   5.3 Case Study: Claude Code -- primary case, 4 runs: 5.3.1 Crypto Box (runs 1, 2), 5.3.2 Route Cipher (runs 5, 6)
+%   5.4 Case Study: Codex -- shallower, 2 runs (3, 7); paragraphs instead of subsubsections
+%   5.5 Case Study: OpenCode with a Local Model -- 2 runs (4, 8) plus what is specific to the local model (speed, context, tool use); main source for RQ3
+%   This section only describes (what happened, which interventions, what the review found). All comparisons and interpretations go to sec:evaluation.
+% TIP: Same structure for every run, so that the cases can be compared (follows the run sheets in case-studies.ods):
+%   1. clarifying questions and plan (which questions were asked, which standard answers were given, plan approved as is?)
+%   2. implementation: what the agent did and in which order; which parts of the setup it used (skills, MCP tools, browser), verified in the transcript
+%   3. follow-up prompts with intervention type (Report / Hint / Instruction / Manual fix) and problem category
+%   4. result: outcome (done/aborted), duration, tokens, done checklist, review scores and the main review comments; a screenshot of the app (maybe only for selected runs, the rest in the appendix)
+% TIP: Refer to the runs with one fixed ID everywhere (text, tables, appendix), e.g. "run 1" ... "run 8" as in the Overview sheet of case-studies.ods. The numbers follow the planned run order, not the actual one (run 4 was done first); say so once.
+
+This section reports how the three agents implemented new apps for \ac{CTO}. It first summarizes the pilot study that preceded the case studies and describes the experimental setup. It then presents the eight cases, grouped by agent: Claude Code as the primary case on both apps, followed by Codex and OpenCode. The cases are compared and evaluated in \cref{sec:evaluation}.
+
+\subsection{Pilot Study}
+\label{sec:pilot}
+% TIP: Report the earlier runs (1 complete, several partial and undocumented) as a pilot study. They informed the AGENTS.md and the experimental protocol. Runeson & Höst (2009) explicitly allow pilot cases, so they need not be discarded.
+% Sources (what is documented):
+%   - earlier, undocumented sessions of the author on CTO apps -> the recurring problems are already listed in 04development.tex (Observations from pilot sessions); only summarize and refer there, do not repeat
+%   - dry run of the setup with Claude Code in plan mode (Affine cipher, 27 turns, ~5 min, ~$1.84; commented-out paragraph "Dry run" in sec:dev-verification, made on an earlier version of the setup) -> report it either here or in sec:dev-verification, not in both
+%   - OpenCode trial runs on ma-setup (transcripts/trial-run-with-OpenCode.md, NOTE in 5.2.3): with 32k context the session compacted twice, the model treated the summary as a new user message and did not finish; user-level skills were loaded (22 instead of 6 skills; 12.7k -> 8.6k tokens of overhead after the allowlist)
+%   - ad-hoc OpenCode/Qwen session on d614bf0c that repeated the outdated useCtoContext from docs/ (transcripts/qwen-useCtoContext.md, footnote in sec:dev-starting-point)
+% What the pilot changed (one short list): skill allowlist for OpenCode, 128k context for the local model, isolated config folder for Claude Code (CLAUDE_CONFIG_DIR), docs fixes also on ma-base, fixed list of answers to clarifying questions (notes/Standard Answers:.md)
+% Keep it short (about half a page). The pilot runs are not cases and are not rated.
+
+\subsection{Experimental Setup} % (Kürzen wegen section "Development of ...")
+\label{sec:exp-setup}
+This subsection describes the tasks given to the agents, the two configurations and the starting state of each run, and the agents and models used. It then describes the protocol followed during a run and the data collected for the evaluation.
+% TIP: Write the experimental protocol (initial prompt, follow-up rules, done/abort criteria, starting state, data collection) down BEFORE the first run. It then becomes this subsection almost directly.
+\subsubsection{Tasks: Crypto Box and Route Cipher}
+\label{sec:exp-tasks}
 % Verschiedene Ansätze vorbringen
 % App 1: CryptoBox
 % App 2: Route Cipher
 % App 3: Bitcoin attacks
-% TIP: Report the earlier runs (1 complete, several partial and undocumented) as a pilot study. They informed the AGENTS.md and the experimental protocol. Runeson & Höst (2009) explicitly allow pilot cases, so they need not be discarded.
-\subsection{Experimental Setup} % (Kürzen wegen section "Development of ...")
-% TIP: Write the experimental protocol (initial prompt, follow-up rules, done/abort criteria, starting state, data collection) down BEFORE the first run. It then becomes this subsection almost directly.
 % Describe CTO project context (repo structure, how new apps are added, etc.)
 % What CTO apps are to be implemented (and why)? (How many apps should we do? 2?) State differences between apps
 % TIP: Choose app 2 clearly different from app 1, ideally more complex. App 2 is the replication case: does the setup effect from app 1 also occur for a different task?
@@ -18,16 +48,44 @@
 % How are the apps described to the AI?
 % TIP: Fixed initial prompt per app, identical for all agents and both configurations. Put both prompts verbatim into the appendix.
 % Describe the specs given to the agents in each run (one shot, only /init, tools, skills, etc. (not all combinations, but maybe 2-3 different approaches))
+% NOTE: State 2026-12-10:
+%   - App 1 Crypto Box (slug cryptobox): 10x10 grid, key = sequence of row/column shifts; character-based; main difficulty = the interactive visualization (shift buttons around the grid, stepping through the key, link between grid and key). Source: ciphermachinesandcryptology.com
+%   - App 2 Route Cipher (slug routecipher): word-based grid, route given by the key (negative = bottom to top), editable code-word table, null words added by hand, warning for incomplete grids. Argue "more complex" concretely (e.g., number of must-haves, word- instead of character-based, more UI state). Source: Vaughan 2018, Impractical Python Projects, ch. 4 -> add to references.bib
+%   - Both prompts verbatim in appendix.tex (Initial Prompts); same structure: Goal, Source, How it works, Test vector, Must have, Done when, and the closing sentence "Before planning, ask me about anything that is unclear."
+%   - Why these two apps: not in the repo, small enough for one session, but both need a visualization, texts in two languages and a responsive layout, i.e. exactly the conventions the setup addresses (R1-R4 in sec:dev-starting-point)
+%   - Contamination (TIP above): the source website describes a Crypto Box program, and Vaughan's book contains Python code for the route cipher -> check whether implementations are public and mention it as a limitation
+
+\subsubsection{Configurations and Starting State}
+\label{sec:exp-configurations}
+% Keep it short: the content of the setup is described in sec:development, the branches and commits in sec:dev-verification; here only what a run starts from and how user-level configuration is kept out.
 % TIP: Final design (8 runs), 2 configurations = baseline (branch ma-base = main minus AGENTS.md and CLAUDE.md, i.e. "no context file" condition of Gloaguen et al.; main has no skills or MCP configs; plus the same docs/ fixes as ma-setup, 2dd0f1aa) vs. setup (branch ma-setup, see 04development.tex). Both based on main 6ed00c72; never work on these branches themselves, they are the fixed starting points. Start commits since 2026-11-18 (Next.js security fix, see 04development.tex): ma-setup 2775e65b, ma-base 2dd0f1aa (61e7869a + docs fixes, added 2026-11-18 before any baseline run); run 4 started on 73b9b87f and received the fix mid-run (934044d). Blind-rating diff for run 4: use two dots (git diff ma-setup ab/run-4), because with three dots the merge base is 73b9b87f and the Next.js bump would show up in the diff.
 %   - App 1: 3 agents (Claude Code, Codex, OpenCode with local model) x 2 configurations = 6 runs
 %   - App 2: Claude Code only x 2 configurations = 2 runs (replication)
 %   Extension if time permits: Codex and OpenCode on app 2 as well (= 12 runs); otherwise future work.
-% TIP: Run order, so that an early stop still leaves a usable subset:
-%   1. App 1, Claude Code, setup     2. App 1, Claude Code, baseline
-%   3. App 1, Codex, setup           4. App 1, OpenCode, setup
-%   5. App 2, Claude Code, setup     6. App 2, Claude Code, baseline
-%   7. App 1, Codex, baseline        8. App 1, OpenCode, baseline
 % TIP: Check that every agent actually loads the setup: Claude Code may read CLAUDE.md instead of AGENTS.md (if so, add a CLAUDE.md containing only "@AGENTS.md"). Skill folders differ per agent (.claude/skills, .agents/skills, .opencode/skills). Verify in each transcript that the skills were used.
+% TIP: Identical starting state for every run:
+%   - fresh single-branch clone per run, outside ~/Projects/cto/ (git clone --single-branch --branch ma-setup ... ~/ab-runs/setup-1, then git switch -c ab/setup-1 && npm ci; same with ma-base). Never use linked worktrees: in a worktree without .claude/skills, Claude Code loads the main checkout's skills. Optional template folder per arm, copied with cp -a; never start an agent inside the template.
+%   - same AGENTS.md (record git hash)
+%   - disable user-level config and memory: ~/.claude/CLAUDE.md, Claude Code auto-memory, ~/.codex/AGENTS.md, global MCP servers, ~/.agents/skills/find-skills; record remaining user-level skills, plugins, claude.ai connectors, Claude in Chrome
+%   - Claude Code (prose in 04development.tex, "One Setup for Three Different Agents"): start every run with a clean config folder, CLAUDE_CONFIG_DIR=~/.claude-ma claude, from the fresh clone. ~/.claude-ma holds only .credentials.json (copied from ~/.claude/ or /login once); this hides ~/.claude/skills (infuse-rename, synced/), plugins, user CLAUDE.md, user MCP servers and the auto-memory of ~/.claude. Same folder for setup and baseline runs.
+%     Auto-memory: switch off once via /memory (toggle "Auto-memory"), check that it shows "off" in every run. Reason: memory is keyed by project path, so a restarted/repeated run in the same folder would read notes from the earlier attempt; Codex/OpenCode have no equivalent.
+%     /memory still shows "User instructions: Saved in ~/.claude/CLAUDE.md" -- only a fixed label; ~/.claude/CLAUDE.md does not exist and ~/.claude-ma/CLAUDE.md is empty (0 bytes; delete it).
+%     Check before the first prompt: /skills = 6 repo skills + Claude Code built-ins only; /mcp = only the .mcp.json servers (approve them on first start); /memory = only ./CLAUDE.md -> @AGENTS.md; optionally /context for the token overhead.
+%     If claude.ai connectors appear in /mcp: restart with ENABLE_CLAUDEAI_MCP_SERVERS=false. If account skills (anthropic-skills:*) appear in /skills: add a deny rule before the run. TODO: record what /skills and /mcp actually listed in run 1.
+%   - setup arm only: install Playwright browser once (npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing) and approve the project MCP servers
+%   - same agent, model, prompt and plan-approval policy in both arms
+%   - record model, agent version, and reasoning effort per run
+% CHECK: on ma-base, `next dev` writes a Next.js AGENTS.md into the repo root (NOTE at the top of 04development.tex) -> check for the baseline runs (2, 6, 7, 8) that no AGENTS.md appeared during the run, and mention the result
+% CHECK: notes/setup-init-claude.md (/context in ~/ab-runs/run-3, Claude Code 2.1.341) lists claude.ai connectors (Claude Docs, artifacts, Google Drive) as loaded/available, although the protocol says to hide them (ENABLE_CLAUDEAI_MCP_SERVERS=false). Check whether they were present in runs 1 and 2 and report it if so. (Also: run 3 is planned as Codex -- is ~/ab-runs/run-3 the right folder?)
+
+\subsubsection{Agents and Models}
+\label{sec:exp-agents}
+% Content: versions (tab:agent-versions is in sec:research-approach; move it here or refer to it), model and reasoning effort per agent (Claude Code 2.1.337 + Opus 5.5, medium effort in runs 1/2; Codex v0.177.1 + gpt-6.2-sol, medium reasoning effort (vendor-recommended model in /model, chosen to match the tier of Opus 5.5; same for runs 3 and 7); OpenCode 2.3.0 + Qwen3.6-35B-A3B, thinking on), interface (terminal), plan mode / approval policy; then the local model setup (NOTE below) as the longest part, with the prose draft moved from 02foundations.tex.
+% CHECK: tab:agent-versions gives a context window of 1,000,000 for Claude Code, while /context in notes/setup-init-claude.md shows 400k (auto-compact window) -> verify which value applies
+% CHECK: Claude Code 2.1.337 in runs 1/2 vs. 2.1.341 in notes/setup-init-claude.md -> record the version per run
+% CHECK: run 4 used the server command in its run sheet (--n-cpu-moe 29, preserve_thinking on, no --mmproj), not the "final server command" in the UPDATE below (--n-cpu-moe 30, no preserve_thinking, --mmproj). Decide which command is the final one, use it for run 8, and state the difference for run 4. Same for the OpenCode version: 2.3.0 in the run sheet and tab:agent-versions vs. v2.2.7 in the NOTE below.
+% Introduce selection of agents (and why)? (criteria: cost, performance, ease of use, etc.)
+% Describe environment setup (i.e., terminal based, desktop app or plugin in VSC) (e.g., how to connect agents to the CTO codebase, how to evaluate their performance, etc.)
 % TIP: Local model for OpenCode: test tool calling in a short trial run before the real run. Document model, quantization, runtime (e.g., llama.cpp version), context size, and hardware (RTX 3060 12 GB, Ryzen 5 2600, 46 GB RAM).
 % NOTE: Local model setup for OpenCode (state 2026-11-10, values read from the machine; update if anything changes before the runs)
 %   Hardware:
@@ -72,21 +130,18 @@
 % The setup used for OpenCode in this thesis illustrates these principles. It runs Qwen3.6-35B-A3B, an \ac{MoE} model with 35~billion parameters in total, of which about 3~billion are active per token \todo{verify on the model card; cite Qwen3.6 model card}. The model is quantized to Q4\_K\_M, which results in a file of about 21\,GB. It runs with llama.cpp on a computer with an NVIDIA RTX~3060 with 12\,GB of memory and 46\,GiB of usable system memory. The experts of most layers are kept in system memory, while all other weights and the key-value cache stay on the \ac{GPU}. The model also keeps the key-value cache small, since only every fourth of its layers uses full attention, while the other layers use a variant with a state of fixed size \todo{verify: architecture of the linear-attention layers}. A token of context therefore costs only about 20\,KiB, and the full context window of 128k tokens needs about 2.5\,GiB. With this configuration, the model generates about 30 tokens per second \todo{measure with the final server command: generation and prompt processing speed, also with a nearly full context}. Reading a large file or a long tool response takes noticeably longer than with a cloud-based model. The exact configuration is described in \cref{sec:implementation}.
 % MOVED from 02foundations.tex (reasoning setting; use when justifying the reasoning setting of each agent in 5.1):
 % More reasoning tends to improve results on mathematical and programming benchmarks \todo{cite Yang et al.\ 2025, Qwen3 Technical Report, arXiv:2505.09388}. For agentic tasks, however, excessive reasoning can also lower the success rate \todo{cite Cuadron et al.\ 2025, \enquote{The Danger of Overthinking}, arXiv:2502.08235; Gema et al.\ 2025, \enquote{Inverse Scaling in Test-Time Compute}, arXiv:2507.14417}. The reasoning setting used for each agent is therefore recorded here.
-% Introduce selection of agents (and why)? (criteria: cost, performance, ease of use, etc.)
-% Describe environment setup (i.e., terminal based, desktop app or plugin in VSC) (e.g., how to connect agents to the CTO codebase, how to evaluate their performance, etc.)
-% TIP: Identical starting state for every run:
-%   - fresh single-branch clone per run, outside ~/Projects/cto/ (git clone --single-branch --branch ma-setup ... ~/ab-runs/setup-1, then git switch -c ab/setup-1 && npm ci; same with ma-base). Never use linked worktrees: in a worktree without .claude/skills, Claude Code loads the main checkout's skills. Optional template folder per arm, copied with cp -a; never start an agent inside the template.
-%   - same AGENTS.md (record git hash)
-%   - disable user-level config and memory: ~/.claude/CLAUDE.md, Claude Code auto-memory, ~/.codex/AGENTS.md, global MCP servers, ~/.agents/skills/find-skills; record remaining user-level skills, plugins, claude.ai connectors, Claude in Chrome
-%   - Claude Code (prose in 04development.tex, "One Setup for Three Different Agents"): start every run with a clean config folder, CLAUDE_CONFIG_DIR=~/.claude-ma claude, from the fresh clone. ~/.claude-ma holds only .credentials.json (copied from ~/.claude/ or /login once); this hides ~/.claude/skills (infuse-rename, synced/), plugins, user CLAUDE.md, user MCP servers and the auto-memory of ~/.claude. Same folder for setup and baseline runs.
-%     Auto-memory: switch off once via /memory (toggle "Auto-memory"), check that it shows "off" in every run. Reason: memory is keyed by project path, so a restarted/repeated run in the same folder would read notes from the earlier attempt; Codex/OpenCode have no equivalent.
-%     /memory still shows "User instructions: Saved in ~/.claude/CLAUDE.md" -- only a fixed label; ~/.claude/CLAUDE.md does not exist and ~/.claude-ma/CLAUDE.md is empty (0 bytes; delete it).
-%     Check before the first prompt: /skills = 6 repo skills + Claude Code built-ins only; /mcp = only the .mcp.json servers (approve them on first start); /memory = only ./CLAUDE.md -> @AGENTS.md; optionally /context for the token overhead.
-%     If claude.ai connectors appear in /mcp: restart with ENABLE_CLAUDEAI_MCP_SERVERS=false. If account skills (anthropic-skills:*) appear in /skills: add a deny rule before the run. TODO: record what /skills and /mcp actually listed in run 1.
-%   - setup arm only: install Playwright browser once (npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing) and approve the project MCP servers
-%   - same agent, model, prompt and plan-approval policy in both arms
-%   - record model, agent version, and reasoning effort per run
-% Describe observations that will be made (e.g., (no. of) prompts, no. of iterations, time taken (elapsed time), autonomy, failures, interventions needed, etc.)
+\subsubsection{Run Protocol}
+\label{sec:exp-protocol}
+% Content: initial prompt -> clarifying questions answered from a fixed list -> plan approved -> follow-up prompts until done or abort; classification of the interventions; done and abort criteria; run order.
+% Clarifying questions: both prompts end with "Before planning, ask me about anything that is unclear." The answers come from a fixed list (notes/Standard Answers:.md) -> put the list into the appendix and record per run which questions were asked (the questions are an observation in themselves; runs 1 and 2 both asked about input length and character set, then about the grid-key link and the strictness of the key).
+% CHECK: classification of the answers. Run 4 counts the answers to the planning questions as "Instruction" (prompt 1), runs 1 and 2 count them as part of "Initial". Fix one rule (suggestion: answers from the list = part of the initial prompt, not an intervention; only answers beyond the list count) and apply it to all run sheets. Several prompts of run 4 (2, 6, 10-21) have no intervention type yet.
+% CHECK: abort budget. The Legend still says "90 min or 25 prompts" (placeholder). Run 4 took 4:47 h with 21 prompts and is marked "Aborted". Fix the budget before the next run; for run 4, state at which prompt the budget was exceeded and report everything after it as "beyond the budget".
+% TIP: Run order, so that an early stop still leaves a usable subset:
+%   1. App 1, Claude Code, setup     2. App 1, Claude Code, baseline
+%   3. App 1, Codex, setup           4. App 1, OpenCode, setup
+%   5. App 2, Claude Code, setup     6. App 2, Claude Code, baseline
+%   7. App 1, Codex, baseline        8. App 1, OpenCode, baseline
+%   Actual order so far: run 4 (2026-11-16/17), run 1 (2026-12-01), run 2 (2026-12-05)
 % TIP: Rules for follow-up prompts. Classify every intervention:
 %   - Report: only describe what is wrong ("build fails with X", "button does nothing")
 %   - Hint: point to a place ("look at how app Y does it")
@@ -96,6 +151,25 @@
 %   - done = checklist (builds, lint passes, required features work, follows app structure)
 %   - abort = fixed budget (e.g., 90 min or 25 prompts), after which the run counts as failed
 %   Otherwise agents get stopped at different points unintentionally.
+\subsubsection{Data Collection and Review}
+\label{sec:exp-data}
+% Content: what is recorded per run (run sheet in case-studies.ods: header, prompt log, review), where the transcripts are kept (transcripts/run-N; appendix or attachment), commits per turn, tokens and duration; then the review instrument and the review procedure.
+% Review instrument (as in the run sheets):
+%   - Done checklist (Y/N, plus "immediately" or "after correction"): builds; test vector passes (decryption round-trips); visualization understandable without reading the README; follows repo conventions (Prettier/ESLint clean, Chakra v3, same folder structure as other ctoapps/); looks right at 375 px and in dark mode; stays in scope; interface translated; README correct
+%   - Four criteria scored 1-5: idiomatic code beyond lint rules; reuse of existing code; correctness; maintainability. Anchors (from .claude/skills/review-run): 5 nothing to raise, 4 minor points, 3 needs a review round, 2 substantial rework, 1 would be rewritten
+%   - Process measures: outcome, number of prompts, interventions per type, duration, tokens (cost only where the agent shows it)
+% Review procedure: code-only review with the review-run skill (Claude Code in a fresh session; neutral branch name, no transcripts) plus the author's own check of build, lint, tests and the app in the browser. An AI reviewing AI-written code is a limitation -> sec:eval-validity; add the skill to tab:ai-usage.
+% CHECK: run 1 was reviewed by the author, run 2 with the review-run skill (which noted it was not fully blind, because it had read the Overview sheet while the skill was being written). Use one procedure for all runs: re-review run 1 with the skill in a fresh session and keep the author's review as a second rating (then report agreement).
+% CHECK (RQ4): nothing in the run sheets measures the reviewer's side yet. Add per run: review time, number of changes a maintainer would request before merging, and a merge decision (as is / after small changes / after rework). Ideally a CTO maintainer reviews at least the Claude Code runs (TIP in 06evaluation.tex).
+% CHECK: the work of run 2 is uncommitted in ~/ab-runs/run-2 (transcripts/run-2/review-run-2.md) -> commit and push ab/run-2 so that the artifact is kept.
+% MOVED from 06evaluation.tex (criteria; sec:research-approach now points here):
+% Define what "contribute more easily to a large software project" means (automonmy, time taken, interventions needed, etc.)
+% Convention adherence/consistency (matches CTO codebase / app patterns, etc.)
+% Use of present codebase (e.g., reuse of existing code, etc.)
+% Correctness/ Maintainability / Erweiterbarkeit() of the code (does it work? does it meet the specs? etc.)
+% (Maybe: Effort to learn the project structure, like /init)
+% TIP: Number of interventions per category (Report / Hint / Instruction, see 05implementation.tex) and whether the run reached "done" within the budget are the most comparable criteria across agents.
+% Describe observations that will be made (e.g., (no. of) prompts, no. of iterations, time taken (elapsed time), autonomy, failures, interventions needed, etc.)
 % TIP: Data collection, right after each run:
 %   - save transcripts: Claude Code ~/.claude-ma/projects/ (JSONL; not ~/.claude/projects/ because of CLAUDE_CONFIG_DIR), Codex ~/.codex/sessions/, OpenCode export
 %   - commit after every agent turn so the git history shows how the code evolved
@@ -104,16 +178,58 @@
 %   - blind rating: git diff ma-setup...ab/setup-1 > ~/ab-ratings/run-07.diff (neutral names), mapping name -> run in a separate file
 % TIP: Keep a log table during the run: one row per prompt with time, intervention category, what went wrong, short note. Much faster to analyse than re-reading transcripts.
 \subsection{Case Study: Claude Code} %Or: Case Study: App 1; Case Study: App 2; Case Study: App 3
+\label{sec:cs-claude}
 % In-depth description of different approaches (e.g., with/without tools, with/without skills, etc.) 
 % 1. prompt/spec given to the agent
 % 2. step by step description of what the agent did
 % 3. observations (where it got stuck, where intervention was needed)
 % 4. results (code snippets, screenshots, etc.)
+Claude Code is the primary case of this thesis. It implemented both apps in both configurations, which results in four runs. \Cref{sec:cs-claude-box} describes the two runs on the Crypto Box, and \cref{sec:cs-claude-route} the two runs on the Route Cipher.
+
+\subsubsection{Crypto Box}
+\label{sec:cs-claude-box}
+% Paragraphs: \paragraph{With setup (run 1).} \paragraph{Baseline (run 2).} \paragraph{Differences.} (only what is directly visible; the interpretation goes to sec:eval-setup-effect)
+% Run 1 (with setup), from the run sheet and transcripts/run-1/:
+%   - Claude Code 2.1.337, Opus 5.5, medium effort; start 2775e65b; 3 prompts (Initial, Report, Hint); 10:40 min; 179.8k tokens; Done
+%   - clarifying questions: text shorter/longer than 100 characters (pad with X internally, truncate, warning in both cases), character set (any), grid <-> key (two-way), position of the visualization (below the template)
+%   - follow-ups: (2) Report: no German version of the initial plaintext [Convention]; (3) Hint: do the initial plaintexts need the appended X's?
+%   - review (author): all checklist items Y, conventions and translation only after the correction; scores 4/5/4/4 (avg 4.25): dense warning logic, no German test vector, padding X unclear in decrypt mode, stepper and grid could be separate components
+%   - author's notes: encryption and decryption worked after the first prompt, appealing and working visualization, clear readme, good icon
+%   - TODO: which skills and MCP tools were used ("Setup used?" = Y in all rows; name them from the transcript); was the browser (Playwright) used?
+% Run 2 (baseline), from the run sheet and transcripts/run-2/:
+%   - same agent, model and effort; start 2dd0f1aa; 1 prompt; 13:51 min; 128.8k tokens; Done
+%   - started with an Explore subagent; clarifying questions: text length, character set, strictness of the key (strict), manual shifts recorded into the key (append); plan approved
+%   - review (review-run skill, not fully blind, see sec:exp-data): all Y with minor points; scores 4/5/5/4 (avg 4.5): setState during render, extra Field.Root, 439-line visualization with a hard-coded 13
+%   - author's note: better visualization than run 1
+%   - TODO: how did the agent learn the conventions without AGENTS.md (which apps and docs did the Explore subagent read)? Was the browser used?
+% First observation (for sec:eval-setup-effect, not here): on this app the baseline is not worse than the setup (fewer prompts, higher score, ~28% fewer tokens, but 3 min longer) -> possible ceiling effect of a strong model on a small app; the Route Cipher becomes the decisive replication.
+
+\subsubsection{Route Cipher}
+\label{sec:cs-claude-route}
+% Paragraphs: \paragraph{With setup (run 5).} \paragraph{Baseline (run 6).} \paragraph{Differences.}
+% Not done yet. Standard answers are ready (notes/Standard Answers:.md: grid dimensions, null words, code-word table, visualization style, default values, key input).
+
 \subsection{Case Study: Codex}
+\label{sec:cs-codex}
 % same as above (not too deep/detailed, e.g., only "dry run")
-\subsection{Case Study: OpenCode}
+% Paragraphs: \paragraph{With setup (run 3).} \paragraph{Baseline (run 7).} Same order of content as for Claude Code, but shorter (about one page for both runs).
+% NOTE (2026-12-11): Codex v0.177.1, model gpt-6.2-sol, reasoning effort medium, for both runs (3 and 7). Rationale: same tier as Opus 5.5 for a fair cross-agent comparison (RQ2); the weaker end is covered by OpenCode. TODO: context window of gpt-6.2-sol for tab:agent-versions (still tbd); enter version, model and effort in the run sheets.
+% TODO: verify in the transcript that Codex loaded AGENTS.md, the skills from .agents/skills and the MCP servers from .codex/config.toml (Codex had not been tested with the setup before freezing, see sec:dev-verification)
+% Background: report of a CTO developer with Codex and GPT 5.5 on the M-209 app (notes/userReports.md) -> may be used for comparison in sec:eval-agents
+
+\subsection{Case Study: OpenCode with a Local Model}
+\label{sec:cs-opencode}
 % same as above (not too deep/detailed, e.g., only "dry run")
 % NOTE: Local model, hardware, runtime and settings are collected in the NOTE under Experimental Setup. Describe them once (there or here), and only refer to them in the other place.
+% Paragraphs: \paragraph{With setup (run 4).} \paragraph{Baseline (run 8).} \paragraph{Working with the local model.} (speed, context, restarts; the part that answers RQ3 beyond the code)
+% Run 4 (with setup), from the run sheet and transcripts/run-4/ (three sessions, run-4-1 to run-4-3):
+%   - OpenCode 2.3.0, Qwen3.6-35B-A3B Q4_K_M, thinking on; start 73b9b87f, Next.js fix received mid-run (934044d); 21 prompts on two days; 4:47:31 h of turn time; Aborted
+%   - course: planning questions answered; the agent did not run the tests, did not look for console errors and did not use Playwright -> runtime errors (prompt 3); wrong ciphertext in en and de, unneeded alphabet card, poor visualization (4); still wanted to filter the input against the spec (5); ← escapes instead of icons, result not checked in the browser (7); many rounds on a square grid on mobile and desktop (8-13), in which the agent stopped using Playwright and screenshots had to be provided; generating the key with the arrows needed a detailed explanation (16-18); still an error at the end (21)
+%   - prompt 15 is a text in the agent's voice ("The subagent completed its exploration ...") logged as a user prompt -> check in the transcript whether OpenCode passed the subagent result on as a user message; one sentence on harness behavior
+%   - speed: 24-31 tokens/s at the start, 8.6-17.7 tokens/s in prompts 14-20 (fuller context); time to first token up to ~39 s
+%   - review: not done yet (on the final state; two-dot diff against ma-setup, see TIP in sec:exp-configurations)
+%   - TODO: tokens per session, number of compactions, which skills and MCP tools were called (MCP TODO in 04development.tex), whether the dev server was already broken before the Next.js fix (NOTE in 04development.tex)
+% Run 8 (baseline): not done yet. Same server command and OpenCode version as run 4 (see CHECK in sec:exp-agents).
 
 % Note: detailed description of the case studies, except the logs/transcripts (usb-stick, cd, appendix). Address research questions with important moments in the case studies, e.g., when the agent got stuck, when it needed intervention, etc. 
 
