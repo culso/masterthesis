@@ -14,6 +14,11 @@
 %   - studies with real newcomers (e.g., students) instead of the author, to answer RQ1 for actual new contributors
 %   - manual review of the results by a CTO maintainer, compared with the AI reviews (review time, requested changes, merge decision, points the AI reviewers missed) -> fuller answer to RQ4
 %   - maintaining the setup: who keeps AGENTS.md and the skills up to date when the codebase changes?
+%   - revise the tools of the setup: the Chakra UI MCP server was never called in any run -> drop it or replace it with project-specific knowledge (recipes, tokens); keep the Playwright server, which all setup runs used
+%   - local models: an agent that keeps using the browser tool on its own; a model with a larger context or faster hardware (time to first token of several minutes after compaction)
+% Recommendations for CTO (from the runs, 2026-12-17):
+%   - set agentRules: false in next.config.mjs, so that `next dev` does not write its own block into AGENTS.md (seen in runs 3, 4, 7, 8)
+%   - the GUI template and the shared key cards are not found by an agent without the setup (Codex, run 7) -> make them easier to find in docs/
 % Idea: Future work: How to prepare fixed environments for Agents (e.g., markdown files, tooling, skills) that can be used by new developers?
 % Untouched paths worth trying: European based AIs like Mistral
 % Stress that we are aware of the limits of the current LLMs

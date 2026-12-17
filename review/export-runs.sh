@@ -173,7 +173,7 @@ for run in "${runs[@]}"; do
   awk -v s="(slug $slug)" '
     /\\begin\{lstlisting\}/ { inb = 1; buf = ""; next }
     /\\end\{lstlisting\}/   { if (index(buf, s)) { printf "%s", buf; found = 1 } inb = 0; next }
-    inb && !/^Before planning, ask me/ { buf = buf $0 "\n" }
+    inb && !/^Before planning, ask me/ { line = $0; gsub(/§[^§]*§/, "", line); buf = buf line "\n" }
     END { exit !found }' "$thesis/appendix.tex" > "$dest/review/spec.md" ||
     die "no initial prompt with '(slug $slug)' in appendix.tex"
   cp "$here/conventions.md" "$dest/review/conventions.md"

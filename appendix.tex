@@ -1,8 +1,11 @@
 \appendix
 \addsec{Appendix}
 \section{Initial Prompt}
+\label{app:initial-prompt}
+% The following prompt was given to all agents in both configurations at the start of each run (\cref{sec:exp-tasks}).
 
-\begin{lstlisting}[language=Markdown]
+% The test vector has invisible break points (escapechar §) so that the long strings can wrap; the printed strings contain no spaces, as in the prompt given to the agents.
+\begin{lstlisting}[language=Markdown,escapechar=§]
 ### Prompt for Box Cipher
 Build a CTO app for the Crypto Box cipher (slug cryptobox).
 
@@ -21,9 +24,9 @@ https://www.ciphermachinesandcryptology.com/en/cryptobox.htm
 - Decryption is done by applying the moves in reverse order, with the opposite direction, then reading the characters out row by row.
 
 ### Test vector
-Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK QUARTZJUDGEMYVOWXXXX"
+Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK§\allowbreak§QUARTZJUDGEMYVOWXXXX"
 Key = "3R GU 0L 0L AD BU 0L 4R HU 4L"
-Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK IMARTZXXDGQQYVOWCTXX"
+Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK§\allowbreak§IMARTZXXDGQQYVOWCTXX"
 
 ### Must have
 - encryption and decryption
@@ -38,6 +41,21 @@ Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUG
 
 Before planning, ask me about anything that is unclear.
 \end{lstlisting}
+
+\section{Answers to Clarifying Questions}
+\label{app:standard-answers}
+% Source: notes/Standard Answers:.md (Crypto Box part). The list was prepared before the runs; the order follows the notes, not the order in which agents asked.
+The clarifying questions of the agents were answered with the following list, which was prepared before the runs (\cref{sec:exp-protocol}). Each agent received only the answers to the questions it asked.
+\begin{itemize}
+	\item \emph{Length of the text.} The Crypto Box holds exactly 100 characters. A shorter input is padded with X and a longer one is cut off, both only internally and not in the input field. A warning is shown in both cases.
+	\item \emph{Character set.} All characters are accepted.
+	\item \emph{Strictness of the key.} The key input is strict.
+	\item \emph{Interaction.} Buttons around the grid, labeled 0--9 for rows and A--J for columns, shift the corresponding row or column. The grid and the key are linked in both directions.
+	\item \emph{Buttons while stepping.} The buttons are always visible to avoid visual jumps. Alternatively, they are disabled while the user steps through the key.
+	\item \emph{Stepping.} No automatic playback, only manual stepping.
+	\item \emph{Layout.} The grid fits on a mobile screen without scrolling. The visualization is placed below the template and can be collapsed.
+	\item \emph{Category.} The app belongs to the category of historical encryption.
+\end{itemize}
 
 \section{Context File / AGENTS.md}
 
