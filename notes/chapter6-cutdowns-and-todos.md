@@ -155,6 +155,6 @@ Chapter 7 (prose written 2026-12-18, ~1,800 words):
 ### Later
 
 - [x] Chapter 7 prose (written 2026-12-18).
-- [ ] Abstract and Kurzzusammenfassung (last).
+- [ ] Abstract and Kurzzusammenfassung: drafts written 2026-12-18 in main.tex (one page each, no \ac commands). Revise both together once chapter 6 is final.
 - [ ] tab:ai-usage in main.tex: add both reviewers (Claude Code/Opus 5.5 and Codex/GPT-6.2-Sol for the blind review) and fill in the remaining \todo cells.
 - [ ] Commit chapter 6 (uncommitted since 47ccc5c).
