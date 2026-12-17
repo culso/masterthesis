@@ -47,5 +47,5 @@ Inline `%` comments in the section files hold detailed, evolving notes on planne
 - Author is Michael Heep; examiners are Prof. Dr. Bernhard Esslinger and Prof. Dr. Roland Wismüller.
 - Abstract/Kurzzusammenfassung: German summary (`Kurzzusammenfassung`) and English `Abstract` are both required near the top of `main.tex`, currently both TODO. Write them last, since they summarise results.
 - The thesis references "CTO" as shorthand for CrypTool-Online throughout planning comments.
-- Scope is deliberately limited: not a full N-apps x M-approaches x K-agents matrix, but a sampled qualitative multi-case-study with Claude Code as the primary deep case study and Codex/OpenCode treated as shallower "dry run" comparisons.
+- Scope is deliberately limited: not a full N-apps x M-approaches x K-agents matrix, but a qualitative multi-case study of six cases: three agents (Claude Code, Codex, OpenCode) x two configurations (baseline vs. setup), all on one app (Crypto Box). Run IDs are 1-4, 7 and 8.
 - When writing prose, keep the existing `%` planning comments and write beneath them; remove them only once the section they describe is done.

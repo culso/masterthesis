@@ -1,6 +1,6 @@
 # Case study tracking sheet (`case-studies.ods`)
 
-Tracks the eight case-study runs (see Research Approach in `01introduction.tex`): two configurations (baseline vs. `AGENTS.md` + Chakra UI skills) × three agents on Crypto Box, plus Claude Code on Route Cipher as a replication.
+Tracks the six case-study runs (runs 1-4, 7 and 8; see Research Approach in `01introduction.tex`): two configurations (baseline vs. `AGENTS.md` + Chakra UI skills) × three agents on Crypto Box.
 
 ## Sheets
 

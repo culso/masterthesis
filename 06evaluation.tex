@@ -5,8 +5,8 @@
 \section{Evaluation}
 \label{sec:evaluation}
 % OUTLINE (2026-12-10):
-%   6.1 Overview of the Results -- one table with all 8 runs (from the Overview sheet of case-studies.ods) and the main patterns
-%   6.2 Effect of the Agent Setup -- setup vs. baseline per agent, replication on the Route Cipher, cost of the setup (RQ1)
+%   6.1 Overview of the Results -- one table with all 6 runs (from the Overview sheet of case-studies.ods) and the main patterns
+%   6.2 Effect of the Agent Setup -- setup vs. baseline per agent, cost of the setup (RQ1)
 %   6.3 Comparison of the Agents -- Claude Code vs. Codex vs. OpenCode on the Crypto Box (RQ2, RQ3)
 %   6.4 Recurring Problems -- problem categories across all runs, checked against the requirements R1-R6 of the setup
 %   6.5 The Reviewer's Perspective -- RQ4
@@ -19,12 +19,12 @@
 %%% Discuss the results, implications, limitations, etc.
 %%%
 
-This section evaluates the eight cases described in \cref{sec:implementation}. After an overview of the results, it examines the effect of the agent setup, compares the three agents, and identifies the problems that recurred across the runs. It then considers the results from the perspective of a reviewer, answers the research questions, and discusses the threats to the validity of the findings.
+This section evaluates the six cases described in \cref{sec:implementation}. After an overview of the results, it examines the effect of the agent setup, compares the three agents, and identifies the problems that recurred across the runs. It then considers the results from the perspective of a reviewer, answers the research questions, and discusses the threats to the validity of the findings.
 
 \subsection{Overview of the Results}
 \label{sec:eval-overview}
 % Table: run, agent, app, configuration, outcome, prompts, interventions (Report / Hint / Instruction / Manual fix), duration, tokens, checklist (immediately / after correction), average score -> generate from the Overview sheet once all runs are done
-% State 2026-12-10: run 1 (Claude Code, Crypto Box, setup) Done, 3 prompts, 10:40 min, 179.8k tokens, avg 4.25; run 2 (Claude Code, Crypto Box, baseline) Done, 1 prompt, 13:51 min, 128.8k tokens, avg 4.5; run 4 (OpenCode, Crypto Box, setup) Aborted, 21 prompts, 4:47 h, not reviewed yet; runs 3 and 5-8 open
+% State 2026-12-10: run 1 (Claude Code, Crypto Box, setup) Done, 3 prompts, 10:40 min, 179.8k tokens, avg 4.25; run 2 (Claude Code, Crypto Box, baseline) Done, 1 prompt, 13:51 min, 128.8k tokens, avg 4.5; run 4 (OpenCode, Crypto Box, setup) Aborted, 21 prompts, 4:47 h, not reviewed yet; runs 3, 7 and 8 open
 % Maybe one figure: interventions per run as stacked bars (Report / Hint / Instruction) -- only if it shows more than the table
 
 \subsection{Effect of the Agent Setup}
@@ -36,10 +36,9 @@ This section evaluates the eight cases described in \cref{sec:implementation}. A
 % Within an agent, compare different approaches
 % e.g., does the setup make a difference in terms of interventions?)
 % TIP: With the fixed setup, this comparison is: baseline (no AGENTS.md, no skills) vs. AGENTS.md + Chakra UI skills, for each of the three agents. Interesting question: does the effect of the same AGENTS.md differ between agents?
-% TIP: Cross-app comparison (Claude Code only): does the setup effect from app 1 also occur on app 2 (replication)? Does it depend on the complexity of the app?
-% Questions: Does the setup reduce interventions, raise the scores, change the cost (tokens, time)? Is the effect the same for all three agents? Does it replicate on the Route Cipher? Did the agents actually use the setup (skills, MCP tools, browser)? A setup that is not used cannot have an effect.
+% Questions: Does the setup reduce interventions, raise the scores, change the cost (tokens, time)? Is the effect the same for all three agents? Did the agents actually use the setup (skills, MCP tools, browser)? A setup that is not used cannot have an effect.
 % Compare with Gloaguen et al. (context files raise cost, rarely success) and Lulla et al. (a focused AGENTS.md makes agents faster and cheaper): with the setup, run 1 used ~40% more tokens than run 2 for a similar result.
-% Possible ceiling effect: if Claude Code with Opus 5.5 reaches "done" with a single prompt even without the setup, the setup can show up only in the cost and in details of the review (e.g., conventions). An effect is more likely to become visible with the weaker local model (runs 4 vs. 8) and on the more complex Route Cipher (runs 5 vs. 6).
+% Possible ceiling effect: if Claude Code with Opus 5.5 reaches "done" with a single prompt even without the setup, the setup can show up only in the cost and in details of the review (e.g., conventions). An effect is more likely to become visible with the weaker local model (runs 4 vs. 8).
 % Discussion point from 04development.tex: generic vendor knowledge (Chakra UI MCP server and skills) vs. project-specific knowledge (AGENTS.md, own skills) -- which of the two helped?
 
 \subsection{Comparison of the Agents}
