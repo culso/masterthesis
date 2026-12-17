@@ -36,6 +36,7 @@ Generated build artifacts (`*.aux`, `*.bbl`, `*.bcf`, `*.blg`, `*.log`, `*.xml`,
 - `references.bib` — bibliography database (surveys, papers on agent configuration, benchmarks). `\printbibliography` in `main.tex` is still commented out, so citations resolve to numbers but no reference list is printed yet.
 - `notes/` — working notes in Markdown, not part of the build: `findings.md` (observed agent behavior during experiments), `literatureResearch.md` (reading list), `llms.md` (overview of vendors/models/agents), `userReports.md` (reports from other CTO developers on their agent usage, partly in German).
 - `resources/` — university logo/branding PDFs used on the title page.
+- `review/` — blind AI review of the case-study runs, not part of the build: `export-runs.sh` exports each run without agent/setup traces to `~/review-export/<random id>/`, `run-reviews.sh` reviews each export in an isolated headless Claude Code session, `prompt.md`, `conventions.md` and `checklists/` are the reviewer's neutral inputs, `guess-prompt.md` drives the blinding check (can a reviewer guess the agent?), `key.tsv` maps ids to runs, `results/` and `results-codex/` hold the reviews by Claude and by Codex as reviewer, `unblinded.md` and `unblinded-codex.md` the unblinded summaries. The `review-run` skill drives the whole process; keep the reviewer's inputs free of agent, model and configuration names.
 
 Section files are wrapped in `\include`, so each starts on a new page and must not contain the preamble or `\begin{document}`.
 

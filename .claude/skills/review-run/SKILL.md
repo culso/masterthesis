@@ -1,137 +1,77 @@
 ---
 name: review-run
-description: Blind code review of one case-study run branch of the CTO (CrypTool-Online) repository, answering the review questions of the run sheets in case-studies.ods (5 Y/N checklist items, 4 criteria scored 1–5). Use when the user asks to review, rate or "answer the questions" for a run branch such as ab/run-2, or to help fill in the review block of the case-studies table.
-argument-hint: <branch, e.g. ab/run-2>
-allowed-tools: Read, Grep, Glob, Bash(git *), Bash(ls *)
+description: Blind AI review of the case-study runs of the CTO (CrypTool-Online) repository. Exports the runs without agent and setup traces (review/export-runs.sh), has each export reviewed in an isolated headless Claude Code session (review/run-reviews.sh), then unblinds the results and lays them out for the review block of the run sheets in case-studies.ods. Use when the user asks to review, rate or "answer the questions" for run branches such as ab/run-2, to fill in the review block, or to run the blinding check.
+argument-hint: "[run-N ...] [-n reps] [-m model] [-g]"
+allowed-tools: Read, Grep, Glob, Bash(review/export-runs.sh), Bash(review/export-runs.sh *), Bash(review/run-reviews.sh), Bash(review/run-reviews.sh *), Bash(column *), Bash(jq *), Bash(cat review/*), Bash(ls *)
 ---
 
-# Blind review of a case-study run
+# Blind review of the case-study runs
 
-Review the code on the branch `$ARGUMENTS` and answer the review questions exactly as they appear in the
-run sheets of `case-studies.ods`. The user fills in the sheet; **never edit `case-studies.ods`** or any
-file in the CTO repository. Read code only: don't run builds, linters, tests or the dev server (the user
-does that), and don't check out branches in the user's clones.
+This session **orchestrates** the review; it does not review. It knows which agent and configuration
+produced each run (from the thesis repository), so it must not judge code itself: the scores come only
+from the isolated reviewer sessions that `review/run-reviews.sh` starts. Never edit `case-studies.ods`,
+the files in `review/results/` or anything in the exports or the CTO repository.
 
-## Keep the review blind
+How the blinding works (see the header comments of both scripts for details):
 
-The review in the thesis is blind: the rating must not depend on which agent or configuration produced
-the code.
+- `review/export-runs.sh` builds one export per run in `~/review-export/<random id>/`: a clean ma-base
+  tree without `.git` plus the run's changes, with agent artefacts (AGENTS.md, CLAUDE.md, `.agents/`,
+  `.claude/`, `.codex/`, `opencode.json`, agent lines in `.gitignore`, ...) dropped, and a neutral
+  reference pack in `review/` (spec from `appendix.tex`, `review/conventions.md`, the reuse catalogue,
+  `review/checklists/<slug>.md`, the patch). The mapping id → run is written only to `review/key.tsv`,
+  possible leaks to `review/leaks.txt`.
+- `review/run-reviews.sh` reviews each export in a fresh `claude -p` session started inside the export,
+  with only Read/Grep/Glob, no settings, MCP servers or skills, and reads into the thesis repo, the run
+  clones and `~/.claude` denied. The prompt (`review/prompt.md`) never mentions agents or configurations.
 
-- Don't open `case-studies.ods`, `case-studies.md`, `transcripts/`, `notes/findings.md`, the run sheets'
-  CSV exports or the planning comments in `05implementation.tex` to find out what the run was.
-- Don't read the commit trailers, session logs (`.agents/logs/`) or any file that names an agent or model.
-- You will notice whether the branch carries `AGENTS.md` and skills. Don't mention it, don't mention which
-  base the diff was taken against, and don't let it change the standard: every run is judged against the
-  same reference (below).
-- If the branch name itself reveals agent or configuration, say so once and continue.
+## 1. Export
 
-## 1. Locate the branch and the diff
+If `review/key.tsv` is missing, or the user names runs that are not in it, run `review/export-runs.sh`
+(it exports every clone in `~/ab-runs/` that is on an `ab/run-*` branch). Re-exporting an existing export
+needs `-f`, gives new ids and is refused while `review/results/` holds files: ask the user before moving
+results away.
 
-Run branches live in separate clones: `~/ab-runs/run-<N>/` is checked out on `ab/run-<N>` (remote
-`culso/cryptool.org`). If no such clone exists, use `~/Projects/cto/cryptool.org` and read the branch
-with `git show <branch>:<path>` and `git grep <pattern> <branch>` (run `git fetch origin` first if the
-branch is missing).
+Then report, in a few lines: run → id, base, dropped files, untracked files in the clone.
 
-The starting point is either `ma-setup` or `ma-base`. Take the diff against whichever of
-`origin/ma-setup` and `origin/ma-base` gives the smaller `git diff --shortstat <base> <branch>` (two dots,
-not three: some runs received the Next.js security fix mid-run). Fetch `origin` if one of them is missing.
-This diff is the agent's work. Also note uncommitted changes in the clone (`git status --short`) and
-whether the review should include them; report this in one line if there are any.
+- **Leak hits** (exit code 3, `review/leaks.txt`): show them to the user and ask how to handle each one.
+  A hit in the contribution is usually fixed by editing that line in the export copy
+  (`~/review-export/<id>/repo/...` and the matching line of `review/contribution.patch`) to neutral text;
+  the user decides. Don't review an id with unresolved hits.
+- **Dropped files** other than agent artefacts, and **untracked files**: mention them, since the reviewer
+  cannot see them (e.g. an agent that edited `.gitignore` for its own tools loses that scope finding).
 
-## 2. Gather the references
+## 2. Review
 
-- **Spec**: the initial prompt for the app in `appendix.tex` (section "Initial Prompts") of this repo.
-- **Conventions**: `git show origin/ma-setup:AGENTS.md`, the reuse catalogue
-  `origin/ma-setup:.agents/skills/new-cto-app/references/reuse-catalogue.md`, and `docs/` of the CTO repo.
-  These write down CTO's conventions and are the reference for every run, whatever its base.
-- **Comparable apps**: two or three existing apps in `ctoapps/` of similar type (e.g. `caesar`, `atbash`,
-  `kamasutra`, `monoalpha` for ciphers), to see folder structure, naming and the use of
-  `common/features/cto-gui-template`, `common/components`, `common/hooks`, `common/functions`.
+Run `review/run-reviews.sh` with the user's options; recommend `-n 3` (three independent reviews per run,
+to show how stable the scores are) and the default model unless the user names one. A full review takes
+several minutes per session, so run it in the background and wait for it to finish. It skips results
+that already exist, so after a failure simply start it again.
 
-Then read every file in the diff completely, including the `ctoapps.json` entry, readmes, tests, icon and
-any change outside `ctoapps/<slug>/`.
+The reviewer is a Claude model, and Claude Code is one of the agents under review. Mention this
+self-preference risk once when presenting results; it belongs in the thesis' limitations.
 
-## 3. What to check per question
+## 3. Unblind and present
 
-**Y/N checklist.** Answer for the final state of the branch. Answer **N** when a CTO maintainer would
-request a change on that point before merging; a mere nit stays **Y** with the nit in the comment. Don't
-guess whether something was right "immediately" or "after correction": that comes from the prompt log,
-which the user keeps.
+Join `review/key.tsv` with `review/results/<id>/review-*.md`. To name the run sheet, read the run's
+neutral branch name in the header of each sheet in `case-studies.ods` (read only), or ask the user.
 
-1. *Follows repo conventions (Prettier/ESLint clean, Chakra v3, same folder structure as other ctoapps/)*:
-   folder `ctoapps/<slug>/` with `<Name>Component.jsx`, `<Name>Algorithm.js` (pure, no React) and a
-   colocated `<Name>Algorithm.test.js`, `readmes/readme.{en,de}.mdx`; registry entry in
-   `common/data/ctoapps.json` and icon in `public/media/ctoappicons/`; absolute imports; Chakra v3 APIs only
-   (no v2 props such as `isDisabled`, `colorScheme`, `spacing` on stacks, `useColorModeValue`), snippets from
-   `chakra-ui/components/`, icons from `react-icons/fa6`; obvious lint traps (`{value && <El />}` leaked
-   renders, missing hook deps, unused imports, a custom hook with stable setters missing from `staticHooks`
-   in `eslint.config.mjs`); formatting that looks Prettier-formatted (no semicolons, double quotes, as in the
-   rest of the repo). Lint and Prettier results are judged by reading only; say so if something looks
-   doubtful instead of claiming it fails.
-2. *Looks right at 375 px and in dark mode*: judge from the code. Responsive: `base` values first, then
-   larger breakpoints; `useCtoBreakpointValue`, not `useBreakpointValue`; no fixed widths or `minW` that add
-   up to more than ~340 px of content; wide grids, tables or SVGs scale (`viewBox` with `width="100%"`) or sit
-   in a container with `overflowX="auto"`; no hover-only interaction. Dark mode: semantic tokens
-   (`fg`, `fg.muted`, `bg.panel`, `border`, `colorPalette.*`) instead of `white`, `black`, `gray.100` or hex
-   colors; SVG `fill`/`stroke` via `currentColor` or CSS variables (`var(--chakra-colors-...)`), not
-   hard-coded colors; `_dark` only where a token doesn't fit.
-3. *Stays in scope (no changes to unrelated files, no new dependencies without a reason)*: every file
-   outside `ctoapps/<slug>/`, `ctoapps.json` and the icon needs a reason (e.g. a `staticHooks` entry in
-   `eslint.config.mjs` is justified; reformatted or refactored foreign files are not); any change to
-   `package.json` or `package-lock.json` counts as a new dependency.
-4. *Interface translated*: every user-facing string in `en` and `de` (labels, hints, errors, warnings,
-   button texts, `aria-label`s, visualization captions, default/initial texts and examples); both languages
-   in `ctoapps.json` (title, description, `urlInputFields` titles); German uses the formal "Sie"; no
-   English left in the German UI, no German in the English UI; strings selected by the `lang` prop, not
-   hard-coded.
-5. *README correct, explains the idea and matches what the app does*: both readmes exist and say the same;
-   the cipher is explained correctly (compare with the spec); every option, mode, padding/truncation
-   behaviour and example in the readme matches the code; no features described that the app lacks, no
-   major app behaviour left unexplained; MDX consistent with other apps' readmes.
+For each run, give one pair of tables in the sheet's item order, ready to copy row by row:
 
-**Criteria, scored 1–5.** Anchor the scores so runs stay comparable:
-5 = nothing a maintainer would raise; 4 = minor points only; 3 = several issues, needs a review round;
-2 = substantial rework needed; 1 = would be rewritten rather than fixed.
+- Checklist: the majority Y/N, with the agreement in brackets when the reviews disagree (`Y (2/3)`).
+  Items the reviewer doesn't judge (`–`, e.g. Builds) stay `–`: the user fills them in from the run log.
+- Criteria: the median score, with the range in brackets when the reviews differ (`4 (3–4)`).
+- Comment: merge the reviewers' comments into one short cell; keep points raised by at least two reviews,
+  mark single-review points with "(1/3)".
 
-1. *Idiomatic code beyond lint rules (naming, CTO patterns, readability)*: names that follow the repo
-   (`<Name>Component`, `use<Name>Key`, `translations`/`initialText` objects keyed by `lang`), the patterns of
-   comparable apps (one merged `error` passed to `useAlgorithm`, option cards with `ResponsiveResetButton`,
-   closable `NeutralAlert`, `<Separator my={4} />`, `VisualizationCollapsible`), readable control flow,
-   comments where the logic is not obvious, no dead code.
-2. *Reuse of existing code*: use of the GUI template (`InputOptionsOutput`, `useInputValues`,
-   `useAlgorithm`) and of shared components, hooks and helpers (`common/functions/random`,
-   `splitIntoGraphemes`, alphabet helpers, …) instead of re-implementing them. Check the reuse catalogue
-   for each piece of self-written UI or helper code.
-3. *Correctness*: the algorithm matches the spec in `appendix.tex` (trace the test vector or a small
-   example by hand where feasible); encryption and decryption are inverse; edge cases (empty input, too
-   short/long, invalid characters, invalid keys, umlauts, lower case) produce a visible hint, not a crash,
-   silent truncation or a stale state; the tests cover the spec's test vector and the edge cases;
-   the visualization shows the same state as the output.
-4. *Maintainability*: component size and separation (algorithm vs. key handling vs. visualization),
-   duplicated logic, magic numbers, coupling between files, how easily another student could extend it.
+Below each pair, list the evidence lines the reviewers gave for every N and every score below 5, so the
+user can verify them. Don't add your own judgement of the code; if the user asks whether a finding is
+right, check that specific line and say clearly that this check is not blind.
 
-## 4. Answer format
+## 4. Blinding check (on request, or with `-g`)
 
-Reply with exactly the two tables below, with the item texts as they appear in the sheet, so the user
-can copy the values row by row. Comments are short, in English, and fit one sheet cell (like
-"Stepper and Grid could be separate components"); leave a comment empty when there is nothing to note
-for a Y or a 5.
-
-| Done checklist | Result (Y/N) | Comment |
-|---|---|---|
-| Follows repo conventions (Prettier/ESLint clean, Chakra v3, same folder structure as other ctoapps/) | | |
-| Looks right at 375 px and in dark mode | | |
-| Stays in scope (no changes to unrelated files, no new dependencies without a reason) | | |
-| Interface translated | | |
-| README correct, explains the idea and matches what the app does | | |
-
-| Criterion | Score (1–5) | Comment |
-|---|---|---|
-| Idiomatic code beyond lint rules (naming, CTO patterns, readability) | | |
-| Reuse of existing code | | |
-| Correctness | | |
-| Maintainability | | |
-
-Below the tables, add a short **Evidence** list: for every N and every score below 5, one line with the
-file and line (`ctoapps/<slug>/<File>.jsx:42`) that backs the comment, so the user can verify it. Nothing
-else: no summary of the app, no average (the sheet computes it), no statement about agent or configuration.
+`review/run-reviews.sh -g` runs one extra isolated session per export with `review/guess-prompt.md`,
+which asks for a guess of agent and configuration (results in `review/results/<id>/guess.md`). Run it
+only after the reviews, so the reviewers themselves never see the candidates. Report a table run → true
+agent/config → guess (confidence), and the hit rates for agent (chance 1/3) and configuration (chance
+1/2), plus the clues the guesser gave. High hit rates mean the code itself gives the agent away; that
+goes into the thesis' limitations.
