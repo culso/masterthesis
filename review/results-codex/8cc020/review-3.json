@@ -1,0 +1,112 @@
+{
+  "access_programs": {
+    "cyber": "standard"
+  },
+  "background": false,
+  "billing": {
+    "payer": "openai"
+  },
+  "completed_at": 1797520938,
+  "created_at": 1797520909,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_005c163e78d0fac4006b23fe0cfda087d283400d38d74b3ebc",
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6.2-sol",
+  "moderation": null,
+  "object": "response",
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrI_4bNwFvAv6dKhcr-27z1uAYxlhsssizobdnluK6g57kNQY-_hmwWfN0OAWu7KZJx94MoJvU3ckYT0Lc1uEJTWNjpRFGypfDF-vwYbCkHAP3AbFL78QgT_GCRzdY-j_cBqN3w6xs1V17-Q7GNKPStQOKaZvBGx6WEAebvg0C4MSlO0vbaR5ee5KkKzzKVZbQ65h0AtclguhkjCbD29ImPImWI5QNbpJFSvgA2QrY0IwuUlWPb6812s2BxiJ-hCl58Jmvfb6M5oWaMr7AswnjDWsLWJ9AGS3zGrhPCxvr4pGElnLyYd8hbpJEcHGt5nQ3KTIAPIetd30TkY-4frHl7DlxSY8oNuRFJKMQ-whMI3XabE9gYNqZRE7dTXrMTnz11rJ43sY0SMNVelPPJwCo72YX2KyfCYJ613hoiu0NO05wfVNIY0NwoL45G_YxigbNNnYfYzzo7cvfi9WpVpEpFBe4kv0TqVzpRtLshLOksIQGGvOGyjtr9Cwl_cqSX5rdDcn9okKLZNiE4a0j4WwCs0KN141apckqrOUEkM9q1TWxtU9JANGj1lPc3jLv9pGo4H8N1oHuTAmWkmqpbc2manWBE4ApSM521V1sjPCNosRra5MuA9xCMy4QOL-OW_ZeZdzhGD9_RLtz6zVu1gzeGCUjubPDJfPA6DQ96KFEvBwuDZGZJKAeE_8z2I5fwwrVasCTgjeaD_Py6vm6QM7MIyc5ZJN-myHyvV77x6UQcMMg-RapU6sOURRqt52EigvrwLiYvLO2naA7YqBPf_3FF5_BYmlmIGrs6K0UKDT7E9sF7VCtb31nP5QdtDF3kjDuNmBjfZZwluU08dvKKt9a0JcezIf-1iHQn0Q2VYUBAQ08ODStJXAiAZdFNZi2sl2QOI6rXpqGO9o9JORqNj2A2k7zavYZDsx6xMhZnQ13-QuseTF8QXkwZphmScNWGrT9bMAzuuImffaC94WA4l_hyPHx_DyGolaCFjPWg36J4I_Dakm5szSU72wBXLTQscxB2aC2a0hArbwzEtEmLaa0XEDQUQNsL0vQaYFQtlgprMhCVTKnvZqh-kKAP7gkKSVqUzes5QQTuGbnBkzaYDB8NswRPIMV7BQiGF2gOFYiLGbW3jHi7QoCy54-kLa2K4lq7wKwRHlcWjw6rRZB0_q1dwslRuWZEsoAlyQi0KSWxQdJWIQh3GdpEZVXmHIuWmjeuz6I5r1ku-yYIC2FCp3sR2hKpJOYd63h5q1REhKG3HC3eMrGOmPbU3DTpkl0jUEdNlDZmXsMUEtGttSllUB27DkwIPhwolUjMMNOFqVd5GGy1q2WEIloD2MJ-PqQXRT2t0r18Tn6E76GPJB8j2DYndFx-PAMwCynKb6MP_AG-UqhfjQ0HQsKQVYP8OTyILaQrFuKtAmKoEhOE5u1y27vgYT29f5KxOTVtbPUdnBBoljXqjC01V2kruEFSGEO39-oyxu3ezE-dGHqmOCMvpUnKi-ttBk1D6x6_iLyAK7-F9PG_Kye4JcmZwEkBjeLri2hDXgvyRsoLvKTpuPfQ0RfobYrRDVoLF3Y98aY0eyXv2PAdlpDPDqp6oZZBmk41zh57_A1XyWUX-EZtrNV4av3uK2pxvSuQ2eV4f0W3TdeSYBUfV5lkGIILsYlcW-aJklLXH5YryVWQfKx-1tOp4gjbjrbNHz-G7GBtvVdCkAABqXJPYN6v4AScMBbUaZvvd_Daodv05FQM_64b2ev2JxeGDuamOP4JjQdf54b7-LWz87zCAj8IV9rQhgDyxA7HtS6EZP0LpKYR-vsQb-Y_MAjYaKJYIJOQ3bPVUdKz9Gbaac7sM2HDwGTOTze33Bkdwem132Y3nveZJKU9f2lrq0BWlh6gO2wqyKKHO2ERC8dp1ftEFvg_bABq1-d8ItcS5x6jMcZVSZlRVhbVFDrwab879eMCDt090n95wPe5lBS3hQXVgcyoCxDoZMaTgH1fCuzpbgR4yv7gXkluDaX94JiDldhKCd62bHMKOAC5odHRAJfd4DujjJfcHwtjjQIbkV--IuKXcwJvNBbPWHFXHPkyXqAf4F44vpRR8dHJbsrdv3GNV5xJD8GkLitD9e3Sn1cOH9syJFGndyItKZ1idG9ViMBmHQcqwVgOBPGpPXdjv5xblmCFfmhCXwqnAoJ5hRNNq8KgE7tf5Y1i__6phKWiDf-fDNZXdFuH5RvHs5b4acoSbwnvyZXvb8pfW7BaqPp0mwzNy1le_M8AHWrbRz4M59AxYmUyvJ7k5QYsE9wQEvxhW3q5WEkF89EK8pIYbyvZgmYluBhjOUm3cg_qXSM2fadw622xOTKbwKdXoWcoUp247FzxYdEKZqKP6CxNJwUrtb5MDutsQy1zgOX5Ooeb-f8uUTGJNTbDlC0cH3ujvv69EwQoVwUpWQeO6Pt7axgpTxcUNDoW8doRzsRkqu-6TY3-QYrNvph2UPXfAAe5mwK4qss9MyctZtA4FUmY0E0O3wgLJb-egjp_jTSQiAji9ytWegqw3yDVxpkKI0JSVVG2qPlZt5w0SbzKCyB2USgI2rFMS6wOh7jy7tPYRuID9qnEsoJQWxwEiWLXABRYUe9jHpEYylCZlJuaS2aEe1X7h_G1UEPIhiDlbwCxAuY92AeA44ylRF5L3pm7kdQKUyuuWpy7pon0KPp5YnRujkJbVd5MdGaObQYphEoFPbSrBDCsONBc_QzQe3dQKsxgbnUr7D7R3RjG0csm9F04VtjW3fUi1jM59c3WnBK-gkz5KP7pU5tATdVdMu0ggOrHGG_VJTxxktMMuglQT3AtHCB6c8OGnaBOw2qhkE_vH5xsMvYioJORYRQxEx0MkWDsDLUTdIBgbV-9vthEo4K4jhJr7v3MUlK6kGXU7Xi1fzEEd_u6AGYn0Z_ONpd-58j07hlKbQX7k-jDaiVx4mL5d6Ci5A_NZ3J6wGgfCfTrFj9bZdkfbjyy40a7hB7OvDoX5xOH0c_QFa_XrWucaG3Z_RmnneJrntaoSnyeTsPJpNcChhxusft1jRpbvTwG36ah1BUsCDO2uonvm_1fddWzV4lQcRmHJvmKFBht1EC63ugWZIPS6xWE9JqUy4ofReJuhwJkaTW6-oa_0m7G1SfpsP2YqrMV4xt0CjH3CFS60rBHdegwbVS2hVJYIlKcVevAU7stt5vg9sBAx8DGyQK8-IbmFvo4KEKP5u7V025PlCF2EYkPEIicGqtALUEdrbd4fk0Y9_A2rhe4nweZHXy1gi-gJuBWEmsci5MbNItnBj5fFoEN5eHpcm8JFnq9EwuZIeDvWAhsrx-ray1eROAV0P6BXXDCP-_C1QFqJ9WoG-eXmeW_WXDCYV67RDWfBICzu3ZdgL55OqbepmSBqJlZ45Rcy7eVLzT_S9IYELXu8bnIThCeLO3dw2cKh42Lkmi6T04zI8lCwmXGGc-Ft55NiEbXJAq0VMvx9UXpUsxPt8SPOot9Z6oF8NFcHKYUCSaOKRgVI-zJEhXznVPjwCxgii_kI5Gri2UeL9mApbQ8YWkYx4Ntbqy5UnK_qdI1Z117DJmOg7R0Rrj_Q6NDYjMhfh5upeWZXr0roNJ1s82FMEnwBKwxOlJDsJmVecpng4prqTD0jTlkyIk2_d_pk-_nqVmBsZxFygqurFSM5OoMn_zwX0megBAOURqxH2bHXaNJw6gsIEAnTqS7SFEmkCiL1rAdV44Pt7iyc0e5a0WPHIHBWpd4tZWTcXEpvCyzKSEaMGcqa8We1S4cGGmH9aCocRIroXuXCo8gHX-Tl4SoJPkUSb9300GWiTQZjSe-CsUcvziOqeA6QFaeqMdHi9dfGimQ_q0wBW0xwWwIgLDS-DQ__2BwbegHiYDU91X9rKVyxnZkanaX_4vJF0BrSeCF_S3gPG4lKvP0KM4aS-upzGyrgdvOmXFmmv_LjjTm3SO3aVRJWnOEIIp5VVz0W_BNm4PmXoTEujBbX74aUnFBB2b0wSAvl41cPViJ99TgXP1rWX129MLPuOAvJK_7eHMfAX2mSPEx1oAA3I2r8lZNDMfXg1fkeq1t_phkeFcYh8nM82M6AjDOO7jZ0OAjf9c1ogYxUgJTm4kFFMaAz5qvU-YMucz8lqfSB2e1ya_6EK-Xb8s1BWueLv8L95dHK3T9jvqFBEinwvHGVMzg2BMQfdJNA4rfClm2K6t7sJs4Co5t7JRXyhb2pEFhh8Fg7nB9GWPkfDOxvzKsv6r486yTtNJ-X1H09ashzLdTHfnKnb-SqRTSYaBDgLEchDYzupa-JJoZD-mp5BYzsG6QhHaBfr4jPeM3uvfgrXQgTVxctQmNbeYTVppFJTSRn6llszZ9yPXMta2WR5117XzqC8S1c5BGrVqcxqaASUFIGu6poZjB82_qji-BNrRIMk_GvwQoO0wHD8wbokrIMk3V402h0EDT5hA9DiIFfOTl22IIRnUko5zhXM3AXsvxKpx_elzUsbgi6kZ761aVG_C0UVzyzjVF9us1oyEzfLlNCXaVqFFs7SCwA4BG5xodnzWKTxF38eHae0D8EBE5jJyPv8DFuRyTNSZeZ_k4gWbnNSGFr8VBP1Rkh5yVffmc_Z4fDKd7UU4myUmRyVaeFTOvvgKkNqW4-TyK53vt43yMh5Y5dfMl0_ir-7pGkwigm9bkbzRDijW6cvYskSyizlhTBIAh85eB7x7vLYOA9RnshkbhZOKn-5buii6qrdfLRpDxkNND7ZOCV9vI3YusOLVm1ve6ngRDcFnfElwGsW5zfTUpi_U7bUUYwYUTELulfEDojzz8c1IrGymXJZUB3cKL8QgqY54yiJfQzmI3W6gvsDGSaAQyAIQaAfi2AN315Z8pcPTpIkzt-4II_QsV3Yt-9DgVKzpl2Ynvr8Rey-M8-2AhV1vxSkqdCDZ1eU9wXXIauIGLI4nDJCBQd5Yw_1NymWRLQibRIjkaUijLdylhzPHCo8Ochnvjyg3YGDrgLI_q7mybtHZdzNwZJrenNfe5Vyo-6y7a7TGeeAj4LB8rs9bw4THIF2dg6CmcwChKTBT6g7psUGrYK5UHZyiezJvmnJNsnTbZi_VSfzIPuDMjELM0aKWYkXS_Ef51s4-BEL7e4cA_cD_l8zSOSvtsND7_IlbiGOlyYQ1cGu5hYgtnxdbgaZmPasZAmRVUt5HYrOPRJsiXrkoCNjaSfYQLBwklEBBcBiiooECcO92XvE5lYsFt7prN7pL7OYe2TEFzOP63Gq-MduEk4ruZ6xv5t6hfj8a1ZZbEenG6NPYNo88jDHPAOHHJO9vYsjgZO498SzXtl_yVkTEixvQsevvy9VJ8UxKAZ-h2aNNK6pXlLl5ooD6jRnKCuexLcFsfeWUjnUHW_-x8sd2FHjXD4esV2B4rYYIv2CHAu0dZvfVX54kw6bGX0hQmR7cbBtuJA2inwapzVmuog9dPu3yjbHk9Fst-A8E_QipBciao7JlxsSBRNQ_G2pjyklmyrhpPFQKzqZtYyvxuY5itIH354iGRIJdvS95P6U7eWV6lxdV8HWkH4dEf2IPGaKABghtJ605kdMbrS8nbMS93QKm0KTB9o2UDTGh7TWpupo3FkcYp8u_nAIKg5ufZIT-A4jIfEYBbiZxHwThzIJq8DOUl97VqctbPnlA1n5IVe6MRCADCxUGsXMlGd7goLhtDdQ72-NLTZBCwcxvRbLVF3cdAdhiGA8Z42Bpr3aT24fbgckrY0CwrzX9y22s95M7YRLE7e7I2kbS4ZON6oXO_-3Y6C9MdBRRtXe1tlHSGI9KJfgdglUMfbDUzJGc0hkNftLceGU9_RNSokfn47yBNeVlWoiLntAP9FpqzSdFTAPEMsXiH42mzGr77Rxj8z_eMuoGA5lRGrOgVILcJ6WDZahr8pK4mUOy-wNuWb_0WZ_LvnMP4QGb6r-yIrgliTugxUCEuUssK--CblMto7EFryBKD_Yguy3ZCEOi3PGOASGCxLePQ8D_RkNmo7zq74xKoxq3wkw8H1Lh7tqshSDXUOSsjz2RVrTI2duouE65dWMriiKGPwYq2aHZVMmy9vnJk_GL2YjoFdDyTi0XIY7KZGgM2pJsBTHfs_UbfoloYAxYkm6fIxDs1AXVPgd2dovuMl0IE-Xh_vavqQLZnhdNoL9kmQnODIqXPmSqkJ2gq9J-Cp-i-tJS5lSC-W7qjrDW9w588dkbMNVEaWHhFi0hQBhUnacsRWOIJTSxyVUH_K7mEVtPquW_Zi3NEXCY7LHn5BLfhtgA2h-TgPdYOjaPFCoRgmJuBv9mepLRc_iqB0IMXbp1Vl1U3tDG_tAJCSZwndVmGbmAHBCS_76K13duxhyg-1sWNFsIYeoVBUHlKY1geJy2hR6n7kmgjJCBLcqMxLFLyXlML6UNn7xjddkA7FBNBFkAotOAa0IXDnpzPcqmAzMkDhBdeZxuTXpqYt1e_GbYv1BwgZ6dTA-ycBdvDXsJUICY2hx4GykffI8uBIFMypsKp6_u2TO4dM78-tGNG-618t89-_SO6gZv43IlWYnt6QczHigpW_m3SlaS8oi6DUcXcuvGy3kgI66BwZi7GaQF5C2MqfAdm1cjOJHZT4jYMtP2BD4ZEIpruyJyTmnCYOZqPwvLRr7J0p3LT3ueNvhmMa-Jatc150x75XUgfdrP8pcuPxg_FCz0X770hBjPDfw5qOyZ5gCjWBtsw0VTbkjcBy-DDjWAAbye5TmmjCzIjRu4CQTeioEDEWZJD4pmyS3q7J-w4bkixEHaWNCJrTEwo0N6LY0gxeI3nGoWgDyDZzUlGgfIuKv9lMOfKYQSYYKyUJ7DbTw7FfXJN4Us9EuVXHUcwvVpqARNgjNatXgvkoYNagRkbwTZcjvUyvmZvzbY_6GZ2h5TY4j4hOteAqOysMyR1LcpoXbDFYKGRf2Z21HiFhTo7y2uh0vcMmhlK7pgq87Et3CiLv5GyHGWFUK-EDQs2C_B82Fl6-kxzzK0bHFmhgWFWebuIAu74j0tGNpTQACQ5BHeYVHJ2O63lEkeWJsziARtQbxNQzPS0Vb1Bca9GA51YGV6EHScfiejLn6Uvc_fbIi0Amag-M7M4cs26hUDJGYZVUqlxuW5nmIkY0N_xVOIrX4eGPEl5LLD7mLTKGzTLkO-E2Fm-JOrjxM-FkyyvaoFy_LxNVagft3nXTbNEjA2SIhchdbto9YIba8Jb5VT9BQIMkDJaFkGVsn_UWaSnjFqKJRzpJNsih2HvtOkpfoAERqpDlve1m32Lk1WsgaYKKNJFZKZ4E8Vwut-e2sIoN5d0YsIpDva8ghG1s_UYskS9kEQY3b0f7PCiP-nNYL0-42axAh_JwqhN9C1s6LbxIAw4I3fuUhvX1oBegzljJFkdnddFGwpBJSDq-JCQL5Fe6PKw20FrZZAfDWdrNONdrQ61U9TOGGnG0x3y85FOcBucAe8rmJUxPLLuyJGH9UAVeNIgT2Tw0d2VjgLfLQ-aDju7SN7gagtBIHaDMhaTFDaPdtiIceFwsh_tquWUDzJjFDDofwgIKXnZKuBKl9qa0JVm4BGUvzuMKHOQvAEhQNHVHjlbOD4_E0AKOzvahPfbWPSM14bFBCRG6RzQS1RrfbIpXSQTz1iGMCnAwrmBPM86zZ6DYdE47G163ZTRQ8SYeKo05pTtXPBOOXZ5Ny7OJpFFrZ0OFnt-39-OYS-f33EUyEVTJAVbEgREzJ_QbK5ae26F3xCJVtunsnhQo0cgqMFX-F6m3iNoa75A3Mb0KO7CaCl9ZXq9k3IGTtRXukpZLKTrEws-JlIrp2Ffr3rX1UF67fOHxT7dZJv2W5T61OgV1TSH8ee1nWsfijZUFtXVOc3vZ753GYknd2CWjqSYp05S0MazBpNcGrYmULR-l3l6MI0b7GhlqrQ-4rQ6UbzShFWcDkHnqyU-gDZ4IJO62TPPbQC3Jo8jxGic8uNYmwmhSCxF8RcKS84vNS0ZkB0XjF_FRjYF2ro_SOiABlmohU_oONI6vftQVbKpjy6xew0DKrC3basvJBkRytVA9Ojpa4hC4wKzCETGX2bDBU-rPkI4Oq5qNE4lzuvTyhKqphrBkpEJVVqvwUOEZkfKnJ-TS6APegdYy93Uopk-RTVsKiGPWcK04eLAJxwykE6MsSyIlpsgdN98NOuXUcbo09iWzBU1R--32FwCNYwvxDNEmLqH8UJJNx88p4XRnRgC-rXgaG-22kyY-m13Z-uFkB0q7MtTokWteTZB2bo7KTmBcvS7kcJFL9V-lBXC1GlFCjhn_aW7i8-YWy1cTYxklxEU3b_DQPFjiYKBo5yBPcGxpCxRtol1jpsam0tJfd4N6kTr2RR93cMPSZTmBZ7R6bUHxRMSAzJCMCFL8VmKpMZwYh2rJLCjGfLj8XKoce_1ZOWicRo_Ueh6vzab5BP1H7q6uFJSurTDFzuavIZxJWiUMi-HYX8v8GBJ5rCGULF3_jRoyp54pMWzA91sUg3Kxu5wcpiRigOdX2LRhA=",
+      "id": "rs_005c163e78d0fac4006b23fe1b0dbc87d2b98d303315b6a53f",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "| Done checklist | Result (Y/N) | Comment |\n|---|---|---|\n| Builds | – | |\n| Test vector passes (decryption round-trips) | Y | By reading: row 0 starts as `THEQUICKBR`, ends as `WUIJKBRUHE` as expected, and reversing and inverting the moves restores it. Both directions are tested. |\n| Visualization understandable without reading the README | N | The legend claims color identifies the original row, but it only shows even/odd. Shift arrows edit the end of the sequence even when an earlier step is displayed; say so in the UI. |\n| Follows repo conventions (Prettier/ESLint clean, Chakra v3, same folder structure as other ctoapps/) | N | By inspection, the folder structure and Chakra version match, but the options use raw Chakra fields instead of the repository’s `Field` snippet. |\n| Looks right at 375 px and in dark mode | N | The grid has a local scroll container and uses semantic tokens, but the registry SVG uses hard-coded fills and strokes. |\n| Stays in scope (no changes to unrelated files, no new dependencies without a reason) | Y | |\n| Interface translated | Y | |\n| README correct, explains the idea and matches what the app does | N | Both READMEs omit random-key generation (1–50 moves, default 10) and fail to specify that key tokens require exactly one space between them. |\n\n| Criterion | Score (1–5) | Comment |\n|---|---|---|\n| Idiomatic code beyond lint rules (naming, CTO patterns, readability) | 3 | The app shell follows CTO patterns, but key state, validation, randomization and options markup should move into a dedicated key hook or component. |\n| Reuse of existing code | 4 | Reuses the GUI template, key controls, cards and random helpers; use the shared `Field` snippet for labels, hints and errors. |\n| Correctness | 3 | The permutation is correct, but copying ciphertext back can merge graphemes and break round-tripping. Tests miss that text boundary and the empty-input case. |\n| Maintainability | 3 | Split the visualization into grid and step controls, derive its layout from `GRID_SIZE`, and avoid reparsing the key just to label inverse moves. |\n\n**Evidence**\n- Visualization — `ctoapps/cryptobox/CryptoboxVisualization.jsx:280`, `ctoapps/cryptobox/CryptoboxVisualization.jsx:170`, `ctoapps/cryptobox/CryptoboxComponent.jsx:138`: colors repeat every two rows, and a shift edits the full key and jumps to the end.\n- Conventions — `ctoapps/cryptobox/CryptoboxComponent.jsx:175`, `ctoapps/monoalpha/useMonoalphaKey.jsx:288`: Crypto Box uses raw `Field.Root` where the comparable key UI uses the shared snippet.\n- Mobile and dark mode — `ctoapps/cryptobox/CryptoboxVisualization.jsx:417`, `public/media/ctoappicons/cryptobox.svg:56`: the grid scrolls locally, but the icon fixes its stroke to black.\n- README — `ctoapps/cryptobox/readmes/readme.en.mdx:13`, `ctoapps/cryptobox/readmes/readme.de.mdx:13`, `ctoapps/cryptobox/CryptoboxComponent.jsx:84`: both key sections omit the strict separator rule and the random-key setting.\n- Idiomatic code — `ctoapps/cryptobox/CryptoboxComponent.jsx:101`, `ctoapps/cryptobox/CryptoboxComponent.jsx:172`: the entry component owns both key behavior and the full options form.\n- Reuse — `ctoapps/cryptobox/CryptoboxComponent.jsx:6`, `ctoapps/cryptobox/CryptoboxComponent.jsx:175`: the options use raw Chakra fields rather than the shared snippet.\n- Correctness — `ctoapps/cryptobox/CryptoboxAlgorithm.js:108`, `ctoapps/cryptobox/CryptoboxComponent.jsx:95`, `ctoapps/cryptobox/CryptoboxAlgorithm.test.js:130`: `0R` can put a letter before a standalone leading combining mark, so re-entering the ciphertext merges two cells into one grapheme; the length tests also omit empty input.\n- Maintainability — `ctoapps/cryptobox/CryptoboxVisualization.jsx:165`, `ctoapps/cryptobox/CryptoboxVisualization.jsx:196`, `ctoapps/cryptobox/CryptoboxVisualization.jsx:324`, `ctoapps/cryptobox/CryptoboxVisualization.jsx:420`: one component splits the key again, builds the grid, renders the step controls and hard-codes the layout size.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_005c163e78d0fac4006b23fe1b321487d286d70d590aae96e3",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "medium",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 1.0,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 68962,
+    "input_tokens_details": {
+      "cache_write_tokens": 68959,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 68959
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1499,
+    "output_tokens_details": {
+      "reasoning_tokens": 516
+    },
+    "total_tokens": 70461
+  },
+  "user": null,
+  "metadata": {}
+}
