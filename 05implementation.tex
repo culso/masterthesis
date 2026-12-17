@@ -131,7 +131,7 @@ This subsection describes the tasks given to the agents, the two configurations 
 % Content: initial prompt -> clarifying questions answered from a fixed list -> plan approved -> follow-up prompts until done or abort; classification of the interventions; done and abort criteria; run order.
 % Clarifying questions: the prompt ends with "Before planning, ask me about anything that is unclear." The answers come from a fixed list (notes/Standard Answers:.md) -> put the list into the appendix and record per run which questions were asked (the questions are an observation in themselves; runs 1 and 2 both asked about input length and character set, then about the grid-key link and the strictness of the key).
 % CHECK: classification of the answers. Run 4 counts the answers to the planning questions as "Instruction" (prompt 1), runs 1 and 2 count them as part of "Initial". Fix one rule (suggestion: answers from the list = part of the initial prompt, not an intervention; only answers beyond the list count) and apply it to all run sheets. Several prompts of run 4 (2, 6, 10-21) have no intervention type yet.
-% CHECK: abort budget. The Legend still says "90 min or 25 prompts" (placeholder). Run 4 took 4:47 h with 21 prompts and is marked "Aborted". Fix the budget before the next run; for run 4, state at which prompt the budget was exceeded and report everything after it as "beyond the budget".
+% Abort (decided after the runs): no fixed budget was used; a run is aborted by the developer's judgment when further prompts no longer improve the result or make it worse (see sec:research-approach). Only run 4 was aborted. A-posteriori criterion: 5 h of summed turn duration (run 4: 5:11:17 h, aborted; longest accepted run: run 8, 3:01:53 h). A prompt budget would not separate the runs (run 8 was accepted after 37 prompts, run 4 aborted after 22). The run sheets have room for at most 50 prompts (log rows 24-73), but this limit comes from the layout of the sheet and is not used as a criterion. The placeholder "90 min or 25 prompts" in the Legend of case-studies.ods was never applied -> remove it there.
 % TIP: Run order, so that an early stop still leaves a usable subset:
 %   1. Claude Code, setup     2. Claude Code, baseline
 %   3. Codex, setup           4. OpenCode, setup
@@ -143,8 +143,8 @@ This subsection describes the tasks given to the agents, the two configurations 
 %   - Instruction: say exactly what to do, or write code yourself
 %   Stay at "Report" as long as possible. Number of interventions per category and agent = central comparable result.
 % TIP: Define "done" and "abort" in advance:
-%   - done = checklist (builds, lint passes, required features work, follows app structure)
-%   - abort = fixed budget (e.g., 90 min or 25 prompts), after which the run counts as failed
+%   - done (decided): the run ends when the app works as specified in the initial prompt and looks good in the browser, judged from the view of a new contributor who cannot yet assess the code; code quality is left to the review (see sec:research-approach)
+%   - abort (decided): no fixed budget; aborted when further prompts no longer improve the result or make it worse (developer's judgment); a posteriori: 5 h of summed turn duration
 %   Otherwise agents get stopped at different points unintentionally.
 \subsubsection{Data Collection and Review}
 \label{sec:exp-data}
@@ -153,9 +153,10 @@ This subsection describes the tasks given to the agents, the two configurations 
 %   - Done checklist (Y/N, plus "immediately" or "after correction"): builds; test vector passes (decryption round-trips); visualization understandable without reading the README; follows repo conventions (Prettier/ESLint clean, Chakra v3, same folder structure as other ctoapps/); looks right at 375 px and in dark mode; stays in scope; interface translated; README correct
 %   - Four criteria scored 1-5: idiomatic code beyond lint rules; reuse of existing code; correctness; maintainability. Anchors (from .claude/skills/review-run): 5 nothing to raise, 4 minor points, 3 needs a review round, 2 substantial rework, 1 would be rewritten
 %   - Process measures: outcome, number of prompts, interventions per type, duration, tokens (cost only where the agent shows it)
-% Review procedure: code-only review with the review-run skill (Claude Code in a fresh session; neutral branch name, no transcripts) plus the author's own check of build, lint, tests and the app in the browser. An AI reviewing AI-written code is a limitation -> sec:eval-validity; add the skill to tab:ai-usage.
-% CHECK: run 1 was reviewed by the author, run 2 with the review-run skill (which noted it was not fully blind, because it had read the Overview sheet while the skill was being written). Use one procedure for all runs: re-review run 1 with the skill in a fresh session and keep the author's review as a second rating (then report agreement).
-% CHECK (RQ4): nothing in the run sheets measures the reviewer's side yet. Add per run: review time, number of changes a maintainer would request before merging, and a merge decision (as is / after small changes / after rework). Ideally a CTO maintainer reviews at least the Claude Code runs (TIP in 06evaluation.tex).
+%   - Duration = sum of the turn durations of all prompts of a run (not wall-clock time between start and end); source of truth for all durations is the Overview sheet of case-studies.ods, not the older numbers in these comments
+%   - Durations of the local model (runs 4, 8) are not comparable with the cloud agents: the consumer hardware is considerably slower than the providers' servers (see sec:limitations)
+% Review procedure (decided): blind review by two LLM reviewers, Claude Code (Opus 5.5) and Codex (GPT-6.2-Sol), each run three times per reviewer in isolated sessions, aggregated by majority (checklist) and median (scores); the runs are exported without agent and setup traces (review/export-runs.sh, review-run skill), and a separate blinding check asks a reviewer to guess the agent (review/guess-prompt.md). Reason: a regular code review of a single new CTO app takes 1-3 working days, so a manual review of all six runs is not feasible in a thesis. The author only proofread the reviews roughly while transferring them into the run sheets. Results: review/unblinded.md, review/unblinded-codex.md. An AI reviewing AI-written code is a limitation -> sec:eval-validity; add both reviewers to tab:ai-usage.
+% RQ4 (decided): no human review was done; RQ4 is answered from the AI reviews and the author's experience (see sec:eval-reviewer, sec:limitations). A manual review by a CTO maintainer is future work.
 % CHECK: the work of run 2 is uncommitted in ~/ab-runs/run-2 (transcripts/run-2/review-run-2.md) -> commit and push ab/run-2 so that the artifact is kept.
 % MOVED from 06evaluation.tex (criteria; sec:research-approach now points here):
 % Define what "contribute more easily to a large software project" means (automonmy, time taken, interventions needed, etc.)
@@ -163,7 +164,7 @@ This subsection describes the tasks given to the agents, the two configurations 
 % Use of present codebase (e.g., reuse of existing code, etc.)
 % Correctness/ Maintainability / Erweiterbarkeit() of the code (does it work? does it meet the specs? etc.)
 % (Maybe: Effort to learn the project structure, like /init)
-% TIP: Number of interventions per category (Report / Hint / Instruction, see 05implementation.tex) and whether the run reached "done" within the budget are the most comparable criteria across agents.
+% TIP: Number of interventions per category (Report / Hint / Instruction, see 05implementation.tex) and whether the run reached "done" are the most comparable criteria across agents.
 % Describe observations that will be made (e.g., (no. of) prompts, no. of iterations, time taken (elapsed time), autonomy, failures, interventions needed, etc.)
 % TIP: Data collection, right after each run:
 %   - save transcripts: Claude Code ~/.claude-ma/projects/ (JSONL; not ~/.claude/projects/ because of CLAUDE_CONFIG_DIR), Codex ~/.codex/sessions/, OpenCode export
@@ -209,9 +210,10 @@ Claude Code implemented the Crypto Box in both configurations, which results in 
 % NOTE: Local model, hardware, runtime and settings are collected in the NOTE under Experimental Setup. Describe them once (there or here), and only refer to them in the other place.
 % Paragraphs: \paragraph{With setup (run 4).} \paragraph{Baseline (run 8).} \paragraph{Working with the local model.} (speed, context, restarts; the part that answers RQ3 beyond the code)
 % Run 4 (with setup), from the run sheet and transcripts/run-4/ (three sessions, run-4-1 to run-4-3):
-%   - OpenCode 2.3.0, Qwen3.6-35B-A3B Q4_K_M, thinking on; start 73b9b87f, Next.js fix received mid-run (934044d); 21 prompts on two days; 4:47:31 h of turn time; Aborted
+%   - OpenCode 2.3.0, Qwen3.6-35B-A3B Q4_K_M, thinking on; start 73b9b87f, Next.js fix received mid-run (934044d); 22 prompts on two days (5 Report, 6 Hint, 10 Instruction); 5:11:17 h of summed turn duration; Aborted
+%   - reason for the abort: much time had already passed, and the follow-up prompts brought no real improvement, some made the result worse; an acceptable result would have needed much more time (state this in the paragraph on run 4)
 %   - course: planning questions answered; the agent did not run the tests, did not look for console errors and did not use Playwright -> runtime errors (prompt 3); wrong ciphertext in en and de, unneeded alphabet card, poor visualization (4); still wanted to filter the input against the spec (5); ← escapes instead of icons, result not checked in the browser (7); many rounds on a square grid on mobile and desktop (8-13), in which the agent stopped using Playwright and screenshots had to be provided; generating the key with the arrows needed a detailed explanation (16-18); still an error at the end (21)
-%   - prompt 15 is a text in the agent's voice ("The subagent completed its exploration ...") logged as a user prompt -> check in the transcript whether OpenCode passed the subagent result on as a user message; one sentence on harness behavior
+%   - prompt 16 in the log ("The subagent completed its exploration ...") is not a prompt: in transcripts/run-4/run-4-3.md it is the agent's own thinking after the Explore subagent returned, copied into the log by mistake -> not an intervention, not counted
 %   - speed: 24-31 tokens/s at the start, 8.6-17.7 tokens/s in prompts 14-20 (fuller context); time to first token up to ~39 s
 %   - review: not done yet (on the final state; two-dot diff against ma-setup, see TIP in sec:exp-configurations)
 %   - TODO: tokens per session, number of compactions, which skills and MCP tools were called (MCP TODO in 04development.tex), whether the dev server was already broken before the Next.js fix (NOTE in 04development.tex)

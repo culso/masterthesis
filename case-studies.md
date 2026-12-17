@@ -20,4 +20,4 @@ Yellow cells are input fields. Grey cells are labels, and white cells hold formu
 
 - Fill in the log while the run is going on. Transcripts and git history are the full record, and the log is the quick index into them.
 - The Overview counts only the log rows 24–73. If a run needs more than 50 prompts, insert rows *inside* the log (not below it) so the formula ranges grow with it.
-- The abort budget in the Legend (90 min or 25 prompts) is a placeholder; adjust it before the first run and keep it fixed afterwards.
+- The abort budget in the Legend (90 min or 25 prompts) was never applied: runs were accepted or aborted by the developer's judgment (see Research Approach in `01introduction.tex`).
