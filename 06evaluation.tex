@@ -4,22 +4,23 @@
 %%%
 \section{Evaluation}
 \label{sec:evaluation}
-% OUTLINE (2026-12-10):
+% OUTLINE (2026-12-10, checked 2026-12-17):
 %   6.1 Overview of the Results -- one table with all 6 runs (from the Overview sheet of case-studies.ods) and the main patterns
 %   6.2 Effect of the Agent Setup -- setup vs. baseline per agent, cost of the setup (RQ1)
 %   6.3 Comparison of the Agents -- Claude Code vs. Codex vs. OpenCode on the Crypto Box (RQ2, RQ3)
-%   6.4 Recurring Problems -- problem categories across all runs, checked against the requirements R1-R6 of the setup
+%   6.4 Patterns Across the Runs (was: Recurring Problems) -- what all runs share (strengths and problems), what differs by agent or by configuration, problem categories, checked against the requirements R1-R7 of the setup
 %   6.5 The Reviewer's Perspective -- RQ4
 %   6.6 Answers to the Research Questions
 %   6.7 Threats to Validity
 % The evaluation criteria moved to sec:exp-data (05implementation.tex), because they were fixed before the runs. This section only applies them.
+% Sources of the prose (2026-12-17): Overview and run sheets of case-studies.ods (all numbers, aggregated reviews incl. the author's notes), review/unblinded.md and review/unblinded-codex.md (spread of the three reviews per reviewer, full comments), review/results*/ (single reviews), transcripts, git history of ~/ab-runs/run-N.
 
 %%%
 %%% Discussion section
 %%% Discuss the results, implications, limitations, etc.
 %%%
 
-This section evaluates the six cases described in \cref{sec:implementation}. After an overview of the results, it examines the effect of the agent setup, compares the three agents, and identifies the problems that recurred across the runs. It then considers the results from the perspective of a reviewer, answers the research questions, and discusses the threats to the validity of the findings.
+This section evaluates the six cases described in \cref{sec:implementation}. After an overview of the results, it examines the effect of the agent setup and compares the three agents. It then describes what the runs had in common and where they differed, considers the results from the perspective of a reviewer, answers the research questions, and discusses the threats to the validity of the findings.
 
 \subsection{Overview of the Results}
 \label{sec:eval-overview}
@@ -27,7 +28,46 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % All runs are done. Take every number (outcome, prompts, interventions, duration, tokens, scores) from the Overview sheet of case-studies.ods; older numbers in the % comments of 05implementation.tex may be stale.
 % Maybe one figure: interventions per run as stacked bars (Report / Hint / Instruction) -- only if it shows more than the table
 % NOTE (2026-12-17, from writing sec:implementation): plan confirmations ("Implement the plan", "Go on", "Yes", "Execute the plan") are counted as Instructions for Codex and OpenCode, while Claude Code approves its plan in a dialog that is not counted. Consider a second column "prompts without confirmations": run 3: 11 - 4 = 7; run 7: 19 - 2 = 17; run 4: 22 - 4 = 18; run 8: 37 - 2 = 35 (check the counts in the sheets). Otherwise the Instruction counts of Codex look inflated.
+%   CHECKED 2026-12-17 in the run sheets: confirmations run 3: 4 (prompts 3, 5, 7, 9), run 7: 2 (2, 12), run 4: 3 (3, 7, 21), run 8: 2 (2, 13). Run 4 is 22 - 3 = 19; the 18 above also excluded prompt 2 (answers to the questions, see the CHECK in sec:exp-protocol).
 % NOTE: diff size per run (git diff --shortstat against the start commit): run 1 10 files +1318; run 2 8 files +1358; run 3 10 files +966/-32; run 4 13 files +1636/-125 (incl. reformatted ctoapps.json and the Next.js update); run 7 8 files +909; run 8 9 files +1516.
+% NOTE: problem categories per run (counted 2026-12-17 in the logs, confirmations and the initial prompt have none):
+%   run 1: Convention 1, UI/Design 1 | run 2: none | run 3: UI/Design 5, Functionality 1 | run 7: Convention 8, UI/Design 5, Functionality 2, Build 1, Other 1
+%   run 4: UI/Design 8, Functionality 6, Build 1, Stuck 1, Other 1 | run 8: UI/Design 15, Functionality 8, Convention 5, Stuck 4, Build 1, Other 1
+%   Reuse: 0 in every run. Manual fix: 0 in every run.
+% FIGURE (idea): interventions per run as stacked horizontal bars (Report / Hint / Instruction, confirmations hatched), runs grouped by agent -> shows at a glance the step from Claude Code (2 prompts) to OpenCode (36 prompts). Alternative: problem categories per run as a small heat map (runs x categories).
+
+\Cref{tab:eval-overview} summarizes the six runs. Five of them reached an accepted result. Only run~4, the run of OpenCode with the setup, was aborted. The two cloud-based agents finished every run within 20~minutes of agent time and with between one and 19 prompts. OpenCode needed hours and between 22 and 37 prompts. In no run did the developer change the code by hand.
+
+\begin{table}[htbp]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{2.5pt}
+	\begin{tabular}{rlllrrrrrr}
+		\toprule
+		Run & Agent & Config. & Outcome & Prompts & Conf. & R/H/I & Duration & Tokens in/out & Score \\
+		\midrule
+		1 & Claude Code & Setup    & Done    & 3  & 0 & 1/1/0   & 10:40   & 283,744/56,966   & 4.25/3.50 \\
+		2 & Claude Code & Baseline & Done    & 1  & 0 & 0/0/0   & 13:51   & 156,176/54,501   & 4.25/3.25 \\
+		\addlinespace
+		3 & Codex       & Setup    & Done    & 11 & 4 & 1/1/8   & 12:55   & 277,000/38,850   & 3.50/3.50 \\
+		7 & Codex       & Baseline & Done    & 19 & 2 & 3/7/8   & 19:28   & 454,000/52,900   & 3.50/3.00 \\
+		\addlinespace
+		4 & OpenCode    & Setup    & Aborted & 22 & 3 & 5/6/10  & 5:11:17 & 856,769/282,424  & 2.50/2.50 \\
+		8 & OpenCode    & Baseline & Done    & 37 & 2 & 12/9/15 & 3:01:53 & 549,436/186,576  & 2.25/2.50 \\
+		\bottomrule
+	\end{tabular}
+	\caption[Overview of the six runs]{Overview of the six runs. \enquote{Prompts} includes the initial prompt. \enquote{Conf.} is the number of plan confirmations among them, such as \enquote{Implement the plan}, which are counted as instructions. R\,/\,H\,/\,I are the follow-up prompts of the types report, hint, and instruction. No manual fix was needed in any run. The duration is the summed duration of the agent's turns. The score is the average of the four criteria, given by the reviewer Claude and the reviewer Codex.}
+	\label{tab:eval-overview}
+\end{table}
+\todo{Run 4: the answers to the clarifying questions (prompt 2) are counted as an instruction here; adjust the table if the classification changes (CHECK in \cref{sec:exp-protocol}).}
+
+Four patterns stand out. First, the results follow the agents more clearly than the configurations. Both reviewers rank the runs of Claude Code at least as high as those of Codex, and both rank the runs of OpenCode lowest, in both configurations. The setup changed the course of the runs more than the quality of their results.
+
+Second, the number of prompts and the type of intervention grew together. Claude Code needed one report and one hint in total. With OpenCode, the developer had to give instructions, up to describing the layout of the grid cell by cell. The plan confirmations explain only a small part of the difference. Without them, the Codex runs needed seven and 17 prompts, and the OpenCode runs 19 and 35.
+
+Third, the cryptographic part was never the problem. The app built and the test vector passed in all six runs, according to the log and to both reviewers. The follow-up prompts concerned almost exclusively the user interface, its functions, and the conventions of the project. Across all runs, 34 prompts were assigned to the category of user interface and design, 17 to functionality, and 14 to conventions. Not a single prompt concerned missing reuse, a point to which \cref{sec:eval-themes} returns.
+
+Fourth, the two reviewers agreed on every item of the checklist for the two OpenCode runs, but only on three to six of the eight items for the runs of the cloud-based agents. They agreed on clearly flawed results and differed on good ones (\cref{sec:eval-reviewer}).
 
 \subsection{Effect of the Agent Setup}
 \label{sec:eval-setup-effect}
@@ -40,6 +80,7 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % TIP: With the fixed setup, this comparison is: baseline (no AGENTS.md, no skills) vs. AGENTS.md + Chakra UI skills, for each of the three agents. Interesting question: does the effect of the same AGENTS.md differ between agents?
 % Questions: Does the setup reduce interventions, raise the scores, change the cost (tokens, time)? Is the effect the same for all three agents? Did the agents actually use the setup (skills, MCP tools, browser)? A setup that is not used cannot have an effect.
 % Compare with Gloaguen et al. (context files raise cost, rarely success) and Lulla et al. (a focused AGENTS.md makes agents faster and cheaper): with the setup, run 1 used ~40% more tokens than run 2 for a similar result.
+%   CHECKED 2026-12-17: run 1 vs. run 2 = +82% input tokens (283,744 vs. 156,176), +5% output tokens (56,966 vs. 54,501), +62% in total. Codex run 3 vs. run 7 = -39% input, -27% output. Token numbers compared only within an agent (sources differ, see the CHECK in sec:exp-data).
 % Possible ceiling effect: if Claude Code with Opus 5.5 reaches "done" with a single prompt even without the setup, the setup can show up only in the cost and in details of the review (e.g., conventions). An effect is more likely to become visible with the weaker local model (runs 4 vs. 8).
 % Discussion point from 04development.tex: generic vendor knowledge (Chakra UI MCP server and skills) vs. project-specific knowledge (AGENTS.md, own skills) -- which of the two helped?
 % FINDINGS (2026-12-17, checked in the transcripts) on whether the setup was used:
@@ -49,6 +90,45 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 %   - Playwright: used in all three setup runs (run 1 for the full check of cto-app-check, run 3 25 calls with own test scripts, run 4 only in part of the run). Baseline: Claude Code (run 2) and Codex (run 7) wrote their own headless-Chromium scripts; OpenCode (run 8) had no browser and said so -> the author had to check every change and send screenshots. The browser tool seems to matter most for the weakest agent, but run 4 shows that having it is not enough if the agent stops using it.
 %   - Outdated Chakra v2 APIs (R4) occurred only in the baseline: run 8 (isDisabled, useColorModeValue). Missing German default plaintext occurred with and without setup (runs 1 and 7). Missing use of the GUI template and key cards: run 7 (baseline), not in run 3 (setup).
 %   - Codex: the setup clearly reduced convention prompts (run 3: 1 hint vs. run 7: 7 hints on template, key cards, icon, texts, readme) -> the clearest effect of the setup among the three agents.
+%   - Convention prompts (log category): setup runs 1 + 0 + 0 = 1, baseline runs 0 + 8 + 5 = 13. Informal "du" only in the baselines (runs 7 and 8), the formal "Sie" is a rule of AGENTS.md, cto-texts and cto-app-check.
+
+An effect of the setup presupposes that the agents used it. \Cref{tab:eval-setup-use} shows which parts of the setup the agents used in the three runs with the setup, as far as the transcripts show. The context file is read by all three agents at the start of a session. The three skills of the project for building, describing, and checking an app were used by all three agents. Claude Code and OpenCode loaded them through their skill tools, while Codex read the files with shell commands. All three agents also used the Playwright server to check the app in the browser, although OpenCode stopped doing so during its run. The generic parts of the setup were used much less. Only Codex and OpenCode read the skill \texttt{chakra-ui-builder}. The skill for converting code to Chakra~UI version~3 and the \ac{MCP} server of Chakra~UI were not used in any run. The setup therefore reached all three agents, as required by R5, but only through its project-specific parts and the browser tool.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\begin{tabular}{llll}
+		\toprule
+		Part of the setup & Claude Code (run 1) & Codex (run 3) & OpenCode (run 4) \\
+		\midrule
+		\texttt{new-cto-app}         & used & used & used \\
+		\texttt{cto-texts}           & used & used & used \\
+		\texttt{cto-app-check}       & used & used & used \\
+		\texttt{chakra-ui-builder}   & --   & used & used \\
+		\texttt{chakra-ui-refactor}  & --   & --   & -- \\
+		Chakra~UI \ac{MCP} server    & --   & --   & -- \\
+		Playwright \ac{MCP} server   & used & used & in part of the run \\
+		\midrule
+		Browser in the baseline      & own script (run 2) & own script (run 7) & none (run 8) \\
+		\bottomrule
+	\end{tabular}
+	\caption[Use of the setup]{Parts of the setup used in the three runs with the setup, according to the transcripts. The skill \texttt{session-log} is omitted, since it is only used on request. The last row shows how the agents checked the app in the browser without the setup.}
+	\label{tab:eval-setup-use}
+\end{table}
+
+The effect of the setup differed considerably between the agents.
+
+\paragraph{Claude Code.}
+For Claude Code, no benefit of the setup can be seen in the results. The baseline run was accepted after the initial prompt alone, while the run with the setup needed two more prompts. One of them reported a missing German default plaintext, a convention that the skill \texttt{cto-texts} covers. Both reviewers rated the two runs almost equally. The run with the setup was about three minutes shorter but used 82\,\% more input tokens, with a similar number of output tokens. Without the setup, Claude Code compensated for the missing knowledge with its own exploration of the repository by a subagent and with its own browser script. This points to a ceiling effect: on an app of this size, the strong model reaches an acceptable result even without the setup, so that the setup could only show up in the cost and in details of the review. The higher input cost matches the finding of \textcite{Gloaguen2026EvaluatingAA} that context files raise the cost without generally improving the success rate. The shorter duration matches the lower runtimes observed by \textcite{Lulla2026OnTI}.
+
+\paragraph{Codex.}
+Codex shows the clearest effect of the setup. Without it, Codex did not use the \ac{GUI} template of the project or the shared key cards, although it had read the documentation and similar apps. It also drew its own icon and wrote very short readmes. Eight prompts, four of them hints, concerned conventions. With the setup, Codex used the template and the shared components from the start, and no prompt concerned conventions. The remaining prompts dealt with the design of the visualization. The run with the setup needed eleven instead of 19 prompts and was shorter (12:55 versus 19:28~min). It also used 39\,\% fewer input tokens and 27\,\% fewer output tokens. In this case, the setup saved more cost through fewer correction rounds than it added through its own content. The reviews confirm the difference in reuse. Both reviewers gave the run with the setup a 4 for reuse and the baseline run a 3, since the baseline app manages its own state instead of using the hooks of the template. In addition, only the baseline app addresses the user informally in German and uses icons from another set than the rest of the project. Both are rules of the setup that the baseline did not know.
+
+\paragraph{OpenCode.}
+For OpenCode, the comparison does not show a positive effect. The run with the setup was aborted, and the baseline run was accepted, with low scores for both. However, this comparison is confounded with the order of the runs. Run~4 was the first run of the case studies, and run~8 the last. By then, the author had learned how to work with the local agent, for example by starting the development server in advance and by describing the grid precisely (\cref{sec:eval-validity}). A closer look at the logs shows a more differentiated picture. In run~4, no prompt concerned conventions, while run~8 needed five, on missing German translations, misspelled umlauts, an invented name in the readme, and its example. Outdated APIs of Chakra~UI version~2 appeared only in run~8. The setup thus seems to have covered the conventions for OpenCode as well. But the problems that dominated both runs, the layout of the grid, the functions of the visualization, and the lack of self-checking, lie outside what the setup addresses. The browser tool could have helped with the last point, but the agent stopped using it during run~4.
+
+\paragraph{Project-specific versus generic knowledge.}
+The setup combines project-specific knowledge, namely the context file and the project's own skills, with generic knowledge from the vendor of Chakra~UI (\cref{sec:development}). The runs suggest that the project-specific part carried the effect. The project's own skills were used in every run with the setup, and the conventions they describe, such as the template, the key cards, the icon, and the formal German address, were followed in the setup runs and missed in the baseline runs. The \ac{MCP} server of Chakra~UI, by contrast, was never called, although its descriptions occupied the context of every run with the setup. With regard to R6, this makes it the first candidate for removal (\cref{sec:conclusion}). Whether the Chakra~UI skill prevented outdated APIs cannot be decided, since such APIs appeared only once, in run~8.
 
 \subsection{Comparison of the Agents}
 \label{sec:eval-agents}
@@ -61,17 +141,104 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % NOTE: unrelated changes: Codex changed the website header in both runs (3, 7) and the shared useAlgorithm hook in run 3; OpenCode reformatted the whole ctoapps.json in run 4. Claude Code noticed a pre-existing 1 px overflow and deliberately left it (run 1).
 % NOTE: self-checking: Codex stopped running lint/format/tests in run 7 until reminded (prompt 15); OpenCode needed reminders in both runs (run 8, prompts 3 and 37). Claude Code ran tests and browser checks by itself in both runs.
 % NOTE: clarifying questions: all agents asked about the text length and the character set; Codex offered options with a recommendation and proposed a separate practice mode (run 3); Claude Code asked about the link between grid and key in both runs.
+%   CHECKED 2026-12-17 against sec:cs-*: Claude Code and Codex asked about short texts and the character set (run 7 not about the character set); OpenCode asked about the grid on mobile, the shift buttons and autoplay (run 4) and about the grid size, the default plaintext and the presentation of the steps (run 8). No agent asked what the visualization should show when decrypting (see sec:eval-themes).
 % RQ3, specific to the local model: speed (tokens/s dropped from ~28 to ~9-18 with a fuller context in run 4), context limit and compaction, reliability of tool calls, cost of the hardware vs. API cost, privacy and offline use as advantages
+% NOTE (author, 2026-12-17): run 2 looked so good that it was hard to believe it was basically a one-shot (with planning) -> one prompt and 14 minutes give a profound basis of a CTO app to build upon (RQ2).
 
 % Interestingly, the local model without the setup directly used the GUI template as well as the VisuCollapsible in contrast to Codex without the setup.
 
-\subsection{Recurring Problems}
+Since all six runs implement the same app, the agents can be compared directly. For OpenCode, however, every difference to the other agents can stem from the agent, from the local model, or from both (\cref{sec:limitations}). The following paragraphs compare the agents in five respects.
+
+\paragraph{Autonomy.}
+Claude Code worked most autonomously. Its baseline run was accepted after the initial prompt and its run with the setup after two further prompts, one of which was a question. The result of run~2 looked so complete to the author that it was hard to believe that it had been produced by a single prompt with a planning step. The reviews later showed that it was not free of flaws (\cref{sec:eval-reviewer}). Nevertheless, a single prompt and 14~minutes produced a working app that follows the structure of the project and is a solid basis for further work. Codex reached an accepted result in both runs as well, but needed more guidance. In the baseline run, most of it concerned conventions, and with the setup, details of the design. Part of the difference between the two cloud-based agents lies in their way of interacting: Codex presented a revised plan after most corrections and waited for a confirmation, which turned small corrections into two prompts. OpenCode needed the most guidance in both runs. The developer had to point out runtime errors, describe the expected layout in detail, and finally tell the agent which values the readme example should show.
+
+\paragraph{Self-checking.}
+The agents differed most clearly in whether they checked their own work. Claude Code wrote tests and checked the app in the browser in both runs on its own. In the baseline, which offered no browser tool, it wrote its own script for a headless browser. Codex also tested its app in the browser in both runs, with the Playwright server and with its own script. In run~7, however, it stopped running the linter, the formatter, and the tests until the author reminded it. OpenCode did not open the app after its first implementation in either run, so that it did not notice that the page did not load. In run~4, it used the browser tool only in part of the run, and in run~8, it had none and did not look for another way. The author therefore had to check every change in the browser. For a newcomer, this is the decisive difference: an agent that checks its own result saves the developer a round trip for every error.
+
+\paragraph{Clarifying questions and planning.}
+All agents asked questions before planning, as the initial prompt requested. Claude Code and Codex asked about texts that are shorter than the grid and about the characters that the grid accepts. Claude Code also asked in both runs how the interactive grid relates to the key. Codex offered several options for each question, each with a recommendation, and its first plan in run~3 proposed a separate practice mode that nobody had asked for. OpenCode asked about the presentation, such as the size of the grid and the display of the steps. No agent asked what the visualization should show when the user decrypts a text, although the reviews later criticized exactly this point in most runs (\cref{sec:eval-themes}).
+
+\paragraph{Changes outside the task.}
+Codex changed the header of the website in both runs, which is unrelated to the task, and had to undo it. In run~3, it also changed a hook of the shared \ac{GUI} template for this one app, which the reviewer Claude counted as out of scope. OpenCode reformatted every entry of the registry file in run~4. Claude Code changed nothing outside the app. In run~1, it even noticed a pre-existing overflow of one pixel and deliberately left it unchanged, since the existing Caesar app shows the same behavior.
+
+\paragraph{Quality of the results.}
+Both reviewers rank the agents in the same order, in both configurations: Claude Code first, Codex second or equal, and OpenCode last (\cref{tab:eval-overview}). The reviewer Claude gave the runs of Claude Code 4.25, those of Codex 3.5, and those of OpenCode 2.5 and 2.25. The reviewer Codex gave 3.5 and 3.25, 3.5 and 3.0, and 2.5 in both cases. The gap between the cloud-based agents and the local model is larger than the gap between Claude Code and Codex. In the terms of the score anchors, the results of the cloud-based agents need minor changes or one further review round, while those of OpenCode need substantial rework. Interestingly, OpenCode in the baseline used the \ac{GUI} template and the collapsible wrapper for the visualization from the start, which Codex in the baseline did not. A weaker model does not necessarily explore the repository worse.
+
+\paragraph{Time and the local model.}
+Durations can only be compared between Claude Code and Codex, since the local model runs on considerably slower hardware (\cref{sec:limitations}). Their runs took between 10:40 and 19:28~min of agent time. Claude Code spent most of it in one long first turn, while Codex wrote its first implementation faster (7:20 and 4:53~min) and spent the rest in many short correction rounds. The runs of OpenCode took three and five hours. Several properties of the local setup add to this. The generation slowed down from more than 20 to as few as about 9~tokens per second as the context filled up. After a compaction, the server needed up to several minutes before the first token. Long implementation turns took up to an hour. During that time, the developer can do something else, but every round of feedback becomes expensive, and with the number of rounds that OpenCode needed, the effort adds up. On the other hand, the local model caused no costs per token, and no code or data left the computer, which can matter for projects that cannot send their code to a cloud provider. The cryptographic part was correct in both runs of the local model. Its weaknesses lay in the user interface and in checking its own work.
+
+\subsection{Patterns Across the Runs}
 \label{sec:eval-themes}
 %%% themes spanning across all the comparisons, general answer to the research questions
 % Count the problem categories (Legend in case-studies.ods: Build/Type error, Convention, Reuse, Functionality, UI/Design, Agent stuck/looping, Other) over all runs.
+%   DONE 2026-12-17, counts in the NOTE of sec:eval-overview.
 % Check them against R1-R6 (sec:dev-starting-point) and the problems from the pilot sessions and user reports: did Chakra v2 APIs, missing reuse, missing German texts and untested narrow screens still occur, and with or without setup? E.g., run 1: German default text missing (Convention) despite the cto-texts skill; run 4: browser not used despite Playwright and cto-app-check.
 % Observations from notes/findings.md: Claude Code writes tests alongside new functions; plan mode involves the developer in design decisions -> compare the clarifying questions asked by the agents.
 % Revisit the Transferable Guidelines (commented out in 04development.tex, sec:dev-guidelines): mark which ones the results support; possibly move them to sec:conclusion.
+%   -> do this in sec:conclusion (07conclusion.tex), not here. Supported by the runs: "Start from what agents get wrong" (convention prompts only in the baselines), "Check what each agent actually loads" (transcripts showed which skills and tools were used), "Generic vendor knowledge needs a priority rule" (only weakly: the vendor MCP server was never used).
+% FINDINGS (2026-12-17) from the review blocks of the run sheets, items that are the same in every run or differ by agent / configuration:
+%   - same in every run: Builds Y, test vector Y (both reviewers); a remark on grid and output out of sync (grid replays encryption in decrypt mode in runs 1, 4, 8; padding faded only when encrypting in run 2 (run 2 does step backwards in decrypt mode, checked in the code); reset to step 0 in run 3; "output always final" in run 7); a maintainability remark on a large visualization component (about 390, 440, 350, 306, 546, 384 lines); a remark on Unicode (code points / UTF-16 instead of splitIntoGraphemes in runs 3, 7, 4, 8; merging graphemes on re-entry in runs 1, 2 by the reviewer Codex); reviewer Codex: readme N in all runs (mostly missing details such as the range of the random key length)
+%   - small touch targets of the shift buttons: runs 1, 2, 3, 7, 8 (nits for the reviewer Claude, N for the reviewer Codex)
+%   - only OpenCode: silent truncation of input over 100 characters, invalid moves pass the validation, grid logic duplicated in algorithm and visualization, hard-coded colors instead of semantic tokens, visualization and readme N by both reviewers, correctness 2 by both reviewers
+%   - only Codex: unrelated changes to the website header (both runs)
+%   - only in the baseline: own state instead of the template's hooks (run 7), icons from react-icons/lu (run 7), informal "du" (runs 7 and 8), Chakra v2 (run 8)
+% FIGURE (idea): screenshots of the six final apps side by side (2 x 3 grid, light mode, same input), e.g. transcripts/run-2/run-2-visu.png -> shows that all six apps implement the same idea very differently, and what "looks good" meant for the acceptance.
+
+Beyond the comparisons by agent and by configuration, some observations apply to all runs or to a clear group of them. This subsection collects them from the logs and the reviews, which are summarized in \cref{tab:eval-review}, and checks them against the requirements of the setup (\cref{sec:dev-starting-point}).
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{lcccccc}
+		\toprule
+		& \multicolumn{2}{c}{Claude Code} & \multicolumn{2}{c}{Codex} & \multicolumn{2}{c}{OpenCode} \\
+		\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+		& Setup & Baseline & Setup & Baseline & Setup & Baseline \\
+		Item & run 1 & run 2 & run 3 & run 7 & run 4 & run 8 \\
+		\midrule
+		Builds           & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y \\
+		Test vector      & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y \\
+		Visualization    & Y/N & Y/N & Y/N & Y/N & N/N & N/N \\
+		Conventions      & Y/N & Y/N & Y/Y & N/N & N/N & N/N \\
+		Layout           & Y/N$^\dagger$ & Y/N$^\dagger$ & Y/N$^\dagger$ & Y/N & N/N & N/N \\
+		Scope            & Y/Y & Y/Y & N/Y & Y/Y & N/N & Y/Y \\
+		Translation      & Y/Y & Y/Y & Y/N & N/N & Y/Y & N/N \\
+		Readme           & Y/N & Y/N & Y/N & N/N & N/N & N/N \\
+		Agreement        & 4/8 & 4/8 & 3/8 & 6/8 & 8/8 & 8/8 \\
+		\midrule
+		Idiomatic code   & 4/4 & 4/3 & 3/4 & 3/3 & 3/3 & 2/3 \\
+		Reuse            & 5/4 & 5/4 & 4/4 & 3/3 & 3/3 & 3/3 \\
+		Correctness      & 4/3 & 4/3 & 4/3 & 4/3 & 2/2 & 2/2 \\
+		Maintainability  & 4/3 & 4/3 & 3/3 & 4/3 & 2/2 & 2/2 \\
+		Average          & 4.25/3.50 & 4.25/3.25 & 3.50/3.50 & 3.50/3.00 & 2.50/2.50 & 2.25/2.50 \\
+		\bottomrule
+	\end{tabular}
+	\caption[Results of the reviews]{Results of the reviews, given as reviewer Claude\,/\,reviewer Codex. Each value is the majority (checklist) or the median (scores) of three reviews. \enquote{Builds} is taken from the log of the run. $^\dagger$\,The answer of the reviewer Codex rests mainly on the fixed colors of the app icon, which are the convention in \ac{CTO} (\cref{sec:eval-reviewer}).}
+	\label{tab:eval-review}
+\end{table}
+
+\paragraph{What all runs share.}
+Every app built, and its tests passed with the test vector of the task. Both reviewers traced the moves of the test vector by hand and confirmed the result in all six runs. The algorithm itself is simple, and all agents, including the local model, implemented it correctly. All other observations that apply to every run concern the parts around the algorithm:
+\begin{itemize}
+	\item \emph{Visualization and output out of sync.} In every run, the reviewers found a situation in which the grid does not show what the output shows. In three runs, the grid replays the encryption even when the user decrypts a text. In the others, padding is marked only when encrypting, the grid jumps back to the first step after a change of the input, or the user is not told that the output always shows the final state. The task asked for a visualization in which the user can step through the key, but did not say what it should show when decrypting, and no agent asked. The gap thus lies partly in the task itself.
+	\item \emph{Large visualization components.} Every app has a visualization component of about 300 to 550 lines that holds both the grid and the controls for stepping through the key. Both reviewers suggested splitting it in every run. No run received more than a 4 for maintainability.
+	\item \emph{Text as characters instead of graphemes.} In four runs, the text is split into code points or even UTF-16 units instead of graphemes, so that an emoji or a letter with a combining accent can be torn apart. \ac{CTO} provides a function for this, and the setup names it. Even so, run~4 with the setup split the text into single code units, and run~3 decided deliberately against the function. For runs 1 and 2, the reviewer Codex noted a related, subtler issue.
+	\item \emph{Small touch targets.} In five runs, the shift buttons around the grid are small on a narrow screen. The reviewer Claude counted this as a minor point, the reviewer Codex as a reason for answering no.
+\end{itemize}
+These points have something in common: none of them is visible when the app is used in the usual way in a desktop browser. They only appear on closer inspection, in unusual input, or on a phone. This is consistent with the acceptance criterion, which reflects what a newcomer can see (\cref{sec:research-approach}).
+
+\paragraph{What separates the agents.}
+Some problems occurred only with OpenCode. Its apps silently cut off input of more than 100 characters and accepted invalid moves without an error. The logic of the grid existed twice, in the algorithm and in the visualization, and the two disagreed. Colors were hard-coded instead of taken from the theme. Both reviewers therefore answered the items on the visualization and the readme with no and gave a 2 for correctness and maintainability in both runs. No such points were raised for the apps of the cloud-based agents, which received a 3 or 4 for correctness in all four runs. Changes to unrelated files, finally, were characteristic of Codex, which changed the header of the website in both runs.
+
+\paragraph{What separates the configurations.}
+The convention violations that the setup addresses occurred almost only in the baseline. Across the three runs with the setup, one prompt concerned conventions, compared with 13 across the three baseline runs. Only baseline apps addressed the user informally in German (runs~7 and~8), used icons from another set (run~7), managed their own state instead of using the template (run~7), or used APIs of Chakra~UI version~2 (run~8). The setup did not prevent every problem it addresses. In run~1, the German default plaintext was missing despite the skill \texttt{cto-texts}, and in run~4, the text was split into code units despite the convention in the context file.
+
+\paragraph{Missing reuse is invisible to the developer.}
+Missing reuse was a main motivation for the setup (R2). In the logs, however, no prompt in any run was assigned to the category of missing reuse. The reviews show that reuse was nevertheless incomplete in every run. They name, for example, the existing form field, the number input of the key cards, the helper for random numbers, and the closable hint, which the agents rebuilt or did not use. The author, in the role of a newcomer, did not notice these points, since the app worked and looked right. Missing reuse is thus a problem that a newcomer cannot see and an agent does not report. It only surfaces in the review. This makes it the clearest example of a problem that the agent-supported process moves from the contributor to the reviewer.
+
+\paragraph{Requirements of the setup.}
+Measured against the requirements from \cref{sec:dev-starting-point}, the results are mixed. R1 and R2 had their clearest effect with Codex, for which the setup made the eight prompts on conventions unnecessary and raised the reuse score. Reuse below the level of the template, however, remained incomplete in all runs. R3 was met partly: all agents with the setup checked the app in the browser and in both languages, but a missing German default text still slipped through once. For R4, the evidence is thin, since outdated APIs appeared only once, in the baseline. R5 is met, since all three agents found and used the skills. With regard to R6, the setup raised the input tokens of Claude Code and lowered those of Codex. One part of it, the \ac{MCP} server of Chakra~UI, cost context in every run without ever being used. R7 was not evaluated separately.
 
 \subsection{The Reviewer's Perspective}
 \label{sec:eval-reviewer}
@@ -102,6 +269,7 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 %   - The three reviews per run by the same reviewer are not independent judgments: same model, same prompt, checklist, conventions and nearly the same code. Their wording is therefore very similar across reviews and even across runs (e.g., "the registry SVG hard-codes its fills and strokes"; part of the vocabulary comes straight from the checklist). This is expectable and shows consistency, not copying.
 %   - The majority removes random errors: in run 3, review 3 of the reviewer Codex miscalculated the test vector (row 0 "WUJCKBRUHE" instead of "WUIJKBRUHE") and answered N; the other two reviews outvoted it.
 %   - The majority does not remove systematic errors: the icon point appeared in 18 of 18 Codex reviews. Only a second reviewer model or a human catches such errors -> argument for two different reviewer models (as done here) and for a human in the loop.
+%   - Counted 2026-12-17 in review/unblinded*.md: of 42 majority decisions per reviewer (7 checklist items x 6 runs, Builds excluded), the three reviews split in 1 (Claude) and 3 (Codex); of 24 scores per reviewer, 7 (Claude) and 5 (Codex) had a range, never more than one point.
 % NOTE: Y/N items force a threshold, and the two reviewers set it differently. The reviewer Codex is stricter: it answers N as soon as one small thing is off, while the reviewer Claude marks the same point as a nit and answers Y. Example: the ~26 px shift buttons in run 3 were seen by both (Claude: "Nit ... small touch targets", Y; Codex: N); the same pattern for the touch targets in runs 1, 2 and 7. This explains much of the low checklist agreement in runs 1-3 (together with the icon point above). For a human reviewer: the Y/N verdict alone says little, the comments carry the information.
 % NOTE: example of a correct but narrow AI comment: "Padding added to short ciphertext is unmarked" (reviewer Codex, 1/3 reviews in runs 1 and 2). Both apps mark padding (run 1 italic and gray, run 2 faded), but only in encrypt mode (run 1: textLength = CELL_COUNT when decrypting; run 2: isPadding = direction === "encrypt" && ...). In decrypt mode with a ciphertext shorter than 100 characters, the app pads the ciphertext but shows all cells as normal text. Technically right, but a real Crypto Box ciphertext always has 100 characters, so it only concerns hand-typed input, and the padding warning is still shown. -> example of a comment that a human reviewer has to weigh rather than simply accept or reject.
 % NOTE (author's view, 2026-12-17): run 2 was accepted after the initial prompt; it looked so good that it was hard to believe it was basically a one-shot (with planning). The reviews show that not everything was perfect, and the author had not noticed these points (e.g., small touch targets, missing README details, ...; take the concrete points from the run 2 sheet). Two conclusions: (1) for RQ4, the reviewer's work remains even when the result looks finished to the developer, and the AI reviews make this work visible; (2) for RQ2, it shows what cloud models can do: one prompt and 14 minutes give a profound basis of a CTO app to build upon.
@@ -110,6 +278,30 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % NOTE: the blinding check (review/guess-prompt.md) has not been run yet (no results in review/results*) -> run it or drop it from sec:exp-data.
 % Aspects: effort shifts from writing to reviewing; size of the diffs (lines per run); AI-assisted review (review-run skill) as help or risk; would a CTO maintainer merge the results?
 % psychological question: How does the motivation of a new developer change?
+% FIGURE (idea): dot plot of the 24 scores per reviewer (4 criteria x 6 runs), Claude vs. Codex side by side -> shows that the reviewers agree on the OpenCode runs and that Codex is about one point stricter on the cloud runs. Or a table of the within-reviewer spread (see NOTE above).
+
+When an agent writes the code, the effort of the human shifts from writing to reviewing (\cref{sec:research-questions}). As stated in \cref{sec:limitations}, no human review was carried out for comparison. This subsection therefore considers the reviewer's perspective from two sides: what the results of the agents would mean for a reviewer, and how far the AI reviewers could take over parts of the review.
+
+\paragraph{What the contributions demand from a reviewer.}
+Each run added between about 900 and 1,600 lines of code, tests, and texts in eight to 13 files. A contribution of this size is the normal case for a new \ac{CTO} app, for which a regular review takes one to three working days. Since the score anchors describe the effort of a maintainer, the scores estimate the review effort that each contribution would cause. The results of Claude Code and Codex lie between \enquote{minor points only} and \enquote{a further review round}, those of OpenCode at \enquote{substantial rework}. For a reviewer, the agent-supported process thus does not remove the review. With the cloud-based agents, it produces contributions that a reviewer can accept after one round of comments. With the local model, the reviewer would receive code with structural problems, such as logic that exists twice, that would require a larger revision.\todo{Your judgment as a \ac{CTO} developer: which of the six results would you merge after one review round, which would need substantial rework, and which would you rather rewrite?}
+
+The case of run~2 illustrates this. The author accepted it after the initial prompt, since it looked complete and worked in the browser. The reviews nevertheless found several points that the author had not noticed: a form field nested in another one, which disconnects a label from its input, padding that is marked only when encrypting although the legend promises it in general, small touch targets, a readme that does not mention the random key, and a visualization component of about 440 lines. None of these points would have stopped the app from being used, but each of them would have come up in a review. Even a result that looks finished to the contributor thus leaves work for the reviewer, and the AI reviews make this work visible. As described in \cref{sec:eval-themes}, missing reuse in particular is a problem that only the review reveals.
+
+\paragraph{What the AI reviewers found.}
+The AI reviews show that many points that a maintainer of \ac{CTO} would raise can be detected by an AI reviewer. They named, among others, existing components that were rebuilt instead of reused, state that bypasses the hooks of the template, a shared hook that was changed for a single app, a registry file that was reformatted as a whole, duplicated logic, missing handling of unusual input, and German texts that address the user informally. They also found errors that originated with the developer rather than the agent: in run~8, both reviewers flagged a move written as \texttt{1D} in the readme example, a notation that came from the author's own instruction. From the author's experience as a \ac{CTO} developer, this is work that a human reviewer no longer has to do from scratch, even if a careful reading of the code still follows. Whether the AI reviewers found all important points, however, cannot be judged without a human review. It can only be said that they found many.\todo{From your proofreading: roughly how many of the AI comments were correct and relevant, and how many were wrong or irrelevant? One example of each besides the icon.}
+
+\paragraph{Where the AI reviewers erred.}
+The reviewer must check every AI comment, since a wrong comment costs time instead of saving it. The reviews contain two kinds of such comments. The first kind is caused by the material of the review. The reviewer Codex answered the item on the layout and dark mode with no in all 18 of its reviews, partly or only because the app icon uses fixed colors. In \ac{CTO}, this is the convention: all existing app icons use fixed colors, since they do not change in dark mode. The rule that the reviewer applied came from the author's own checklist, which asks for colors in SVG graphics to come from the theme, without an exception for the app icon. The reviewer Codex applied the rule word for word, where a maintainer of the project would know the exception. Without this point, the item would have been answered with yes in runs~1 to~3, and the agreement of the reviewers would rise by one item in each of these runs. The scores are not affected, since no score comment mentions the icon. The verdicts were left unchanged in the run sheets and marked with a note. A second error in the material concerned the test vector. The task given to the reviewers contained two spaces in the test vector, which had been inserted only to break the line in the listing and were not part of the agents' prompt. The reviewer Claude therefore commented repeatedly that the tests had changed the test vector without a note. These comments were removed from the run sheets. The scores were left unchanged, since the comment was one of several minor points in each case and the item on the test vector was answered with yes in every run. Both cases show that an AI reviewer is only as good as the rules and the material it receives, and that it lacks the tacit knowledge of the project that tells a maintainer which rule applies where.
+
+The second kind are comments that are correct but narrow. The reviewer Codex noted in one of three reviews of runs~1 and~2 that padding is not marked when a short ciphertext is decrypted. This is true, but a real ciphertext of the Crypto Box always has 100 characters, so it only concerns text typed in by hand, for which the app still shows a warning. A human reviewer has to weigh such a comment rather than simply accept or reject it.
+
+\paragraph{Agreement and consistency of the reviewers.}
+Each reviewer was highly consistent with itself. Of the 42 checklist decisions per reviewer, the three reviews split in only one case for the reviewer Claude and in three cases for the reviewer Codex. Of the 24 scores, seven and five, respectively, differed between the three reviews, and never by more than one point. The wording of the three reviews was often almost identical, partly because the checklist provides the vocabulary. This consistency has a limitation. The majority over three reviews of the same model removes random errors. For example, one review of run~3 miscalculated the test vector and was outvoted by the other two. It does not remove systematic errors, as the icon point, which appeared in all 18 reviews of the reviewer Codex, shows. Such errors are only caught by a second model or by a human.
+
+Between the two reviewers, the agreement was lower. They agreed on all items for the two OpenCode runs, but only on three to six items for the runs of the cloud-based agents. They agree when the result is clearly flawed and differ when it is good. Much of the difference stems from the threshold of a yes-or-no item. The reviewer Codex answers no as soon as one detail is off, while the reviewer Claude records the same detail as a minor point and answers yes. The small shift buttons in run~3, for instance, were noted by both, but only the reviewer Codex answered no. Its scores were accordingly up to one point lower for the cloud-based agents. For a human reviewer who relies on such reviews, this means that the yes-or-no verdict alone says little, and that the comments carry the actual information.
+
+\paragraph{Consequences for the review process.}
+Taken together, an AI review can take over a first pass of the review: it reads the whole contribution, checks it against the conventions, and names concrete places with concrete reasons. It does not replace the human reviewer, who has to verify each comment, recognize where a rule does not apply, and judge what the AI reviewers did not find. Two reviewers from different vendors proved useful, since they erred in different ways. A manual review of the same contributions, which would show the actual review time, the requested changes, and the decision to merge, remains future work (\cref{sec:conclusion}).
 
 \subsection{Answers to the Research Questions}
 \label{sec:eval-rqs}
@@ -117,6 +309,20 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % One paragraph per RQ (RQ1-RQ4), each pointing back to the subsections above.
 % Was ist der Unterschied mit und ohne LLM zu entwickeln?
 %   -> decided: development without an agent is NOT part of the comparison (stated in sec:limitations). At most an informal remark from the author's practitioner view (first person allowed here), clearly marked as not measured.
+
+The findings of this section answer the research questions from \cref{sec:research-questions} as follows.
+
+\paragraph{RQ1: Can agents make it easier for a new contributor to work in a large project?}
+Within the limits of the study, yes, with qualifications. With a cloud-based agent, a contributor who does not know the codebase obtained a working app that follows the structure of the project within one to 19 prompts and less than 20~minutes of agent time (\cref{sec:eval-overview}). The setup made this easier where the agent did not find the conventions on its own. For Codex, it replaced the hints on the template, the shared components, the icon, and the texts, which a newcomer could not have given (\cref{sec:eval-setup-effect}). For Claude Code, the setup brought no measurable benefit on this app, and for OpenCode, the comparison is confounded with the order of the runs. Two qualifications apply. First, the contributor still has to judge the result in the browser, and with a weak agent, this means checking every change. Second, problems such as missing reuse and inconsistent behavior in unusual cases remain invisible to the contributor and move to the review (\cref{sec:eval-themes}). Whether working with an agent is faster than working without one was not measured (\cref{sec:limitations}).\todo{Optional: one or two sentences from your own practice (first person allowed, marked as not measured) on how long an app like this would take you without an agent.}
+
+\paragraph{RQ2: What is possible with cloud-based agents, and where are their limits?}
+Claude Code and Codex implemented a complete app with an interactive visualization, texts and readmes in two languages, a registry entry, an icon, and tests, in every run. They planned before writing code, asked useful questions, and checked their results in the browser, if necessary with their own scripts. Claude Code reached an acceptable result with a single prompt in the baseline. The limits lay in details that the agents did not notice or did not ask about: the behavior of the visualization when decrypting, the handling of graphemes, small touch targets, incomplete reuse below the level of the template, and large components. Codex also changed files outside the task and, without the setup, missed central conventions of the project (\cref{sec:eval-agents,sec:eval-themes}).
+
+\paragraph{RQ3: What is possible with offline agents, and where are their limits?}
+OpenCode with a local model on consumer hardware implemented the algorithm correctly, including the test vector, and produced an accepted app in one of its two runs. The cost of this was high. The runs took three and five hours of agent time and 22 and 37 prompts, and the results received the lowest scores. The limits lay less in the cryptography than in the user interface and in the agent's own checks. The first implementation did not load in either run, the agent did not notice this, and changes to the layout often needed several attempts or made the result worse. In addition, the generation slowed down as the context filled, and compactions caused waits of several minutes. The advantages are that no code leaves the computer and that no costs per token arise (\cref{sec:eval-agents}).
+
+\paragraph{RQ4: What is the effect on a reviewer?}
+The agent-supported process does not remove the review but changes its content. The contributions of the cloud-based agents would need minor changes or one further review round, those of the local model substantial rework (\cref{sec:eval-reviewer}). Some problems, above all missing reuse, are only found in the review. AI reviewers can take over a first pass of this review. They found many of the points a maintainer would raise and named them with concrete places. However, they also produced wrong comments that a human has to recognize, they applied rules without knowing the exceptions of the project, and the two reviewers set different thresholds for the same findings. The effect on a human reviewer can only be estimated from these AI reviews and the author's experience, since no human review was carried out.
 
 \subsection{Threats to Validity}
 \label{sec:eval-validity}
@@ -134,3 +340,18 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 %   - review artifact: the stray spaces in the test vector of the reviewers' spec (see sec:eval-reviewer)
 %   - review instrument: a rule of the author's checklist was too broad (hard-coded SVG colors, without an exception for the registry icon), which lowered the checklist results of the reviewer Codex in all runs; verdicts left unchanged, author's note added, effect quantified in sec:eval-reviewer. The checklists were not tried on an existing CTO app before the reviews (author, 2026-12-17) -> phrase it neutrally: a trial on an existing app could have revealed such flaws.
 %   - the scores rate the state in which a run was accepted, not the best result the agent could reach. That state is the joint product of the agent and the author's prompts, and it depends on when the author accepted the run. Had the author fixed every point, the scores would measure the author's knowledge of CTO, not the agent. The acceptance from a newcomer's view (sec:exp-protocol) is meant to keep this in line: the remaining review points are roughly what a maintainer would still find in a newcomer's contribution. More prompting did not close the gap anyway: run 8 had the most prompts (37) and still the lowest scores. Some review points even stem from the author's prompts (run 8, "1D").
+%   - self-preference (checked 2026-12-17): both reviewers rank the agents in the same order; the reviewer Codex rated Codex equal to (setup) or lower than (baseline) Claude Code -> no sign of self-preference for Codex; for the reviewer Claude it cannot be excluded, but its ranking agrees with the reviewer Codex.
+
+The limitations of the study design are described in \cref{sec:limitations}. This subsection discusses the threats that the runs themselves revealed, following the scheme of \textcite{Runeson2009GuidelinesFC}.
+
+\paragraph{Construct validity.}
+The measures stand in for what the research questions ask about. The number of prompts depends on the interaction style of an agent, since Codex and OpenCode ask for a written confirmation of their plans and Claude Code does not. \Cref{tab:eval-overview} therefore lists the confirmations separately. The scores rate the state in which a run was accepted, not the best result an agent could reach. That state is the joint product of the agent and the developer's prompts, and it depends on when the developer accepted the run. Had the author corrected every point, the scores would measure the author's knowledge of \ac{CTO} rather than the agent. The acceptance from a newcomer's point of view is meant to prevent this: the remaining points are roughly what a maintainer would still find in a newcomer's contribution. More prompting did not close the gap anyway, since run~8 had the most prompts and still the lowest scores. Some review points even stem from the developer's prompts, such as the notation \texttt{1D} in run~8. The review instrument itself had flaws. One rule of the checklist was too broad, and the task given to the reviewers contained two spaces in the test vector that the agents' prompt did not contain (\cref{sec:eval-reviewer}). The checklists were not tried on an existing \ac{CTO} app before the reviews. Such a trial could have revealed these flaws. Finally, the description of the conventions given to the reviewers was derived from the rules of the setup. Baseline runs were thus judged against rules they had never seen. This is intended, since the conventions apply to every contribution, but it favors the runs with the setup in items such as the conventions.
+
+\paragraph{Internal validity.}
+Several factors other than the agent and the configuration differ between the runs. Run~4 was the first run of all and run~8 the last. In between, the author learned how to work with the local agent, for example by starting the development server in advance and by describing the layout cell by cell. The comparison of the two OpenCode runs is therefore confounded with their order. Run~4 also extended over three sessions on several days, received the update of Next.js during the run, and started with a slightly different configuration of the model server (\cref{sec:exp-agents}). The agents asked different questions and thus received different parts of the list of answers. The newcomer is simulated by the author, who knows the codebase and built the setup. This knowledge may have shaped the hints and the decision when to accept or abort a run. The acceptance and the abort were judgments of the developer, and the limit of five hours was derived after the runs. The point at which run~4 was aborted is therefore somewhat arbitrary. Finally, the author's view of RQ4 is not independent of the AI reviews, since the author read them while transferring them into the run sheets.
+
+\paragraph{External validity.}
+All cases implement one app in one project, and the app is small enough for a strong model to solve it without the setup. The ceiling effect observed for Claude Code may disappear for larger or less typical apps, and the effect for Codex may differ as well. The results reflect the versions of the agents and models at the time of the runs. The local model ran on one particular consumer computer, and faster hardware would change at least the durations.\todo{Depends on the contamination check in \cref{sec:exp-tasks}: if implementations of the Crypto Box are public, mention here that the models may have seen them.}
+
+\paragraph{Reliability.}
+Each case was run once, and the agents behave non-deterministically, so a repetition may lead to a different result. The reviews are more reliable in this respect, since each reviewer was highly consistent across its three sessions, but the two reviewers differed in their thresholds (\cref{sec:eval-reviewer}). Both reviewers are also agents under study, which raises the question of self-preference. The results give no sign of it. Both reviewers rank the agents in the same order, and the reviewer Codex rated the runs of Codex equal to or lower than those of Claude Code. For the reviewer Claude, a self-preference cannot be excluded, but its ranking agrees with that of the reviewer Codex.\todo{Blinding check: if it is run, report here whether the reviewers could guess the agent; otherwise drop it from \cref{sec:exp-data}.} The author only read the reviews for plausibility and did not repeat them. To make the procedure traceable, the transcripts, run sheets, review material, and scripts are kept together with the code of every run.
