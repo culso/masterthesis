@@ -320,34 +320,12 @@
 %%%%%
 %%%%% Software
 %%%%%
-@software{ClaudeCode,
-  author       = {{Anthropic}},
-  title        = {Claude Code},
-  version      = {2.1.x},
-  url          = {https://docs.claude.com/en/docs/claude-code/overview},
-  urldate      = {2026-09-24},
-  year         = {2026},
-}
 @software{Gerganov2026LlamaCpp,
   author       = {Gerganov, Georgi and others},
   title        = {llama.cpp: {LLM} Inference in {C}/{C++}},
   url          = {https://github.com/ggml-org/llama.cpp},
   urldate      = {2026-12-08},
   year         = {2026},
-}
-@software{OpenAiCodex,
-  author       = {{OpenAI}},
-  title        = {codex: Lightweight coding agent that runs in your terminal},
-  url          = {https://github.com/openai/codex},
-  urldate      = {2026-12-08},
-  year         = {2026}
-}
-@software{OpenCode,
-  author       = {{Anomaly}},
-  title        = {opencode: The open source coding agent.},
-  url          = {https://github.com/anomalyco/opencode},
-  urldate      = {2026-12-08},
-  year         = {2026}
 }
 % Reasoning settings (cited in sec:exp-agents); added 2026-12-17 from the arXiv numbers in the planning notes -- check authors and venues (Gema et al. also appeared in TMLR)
 @article{Yang2025Qwen3TR,
@@ -485,6 +463,13 @@
 %%%%%
 %%%%% Other
 %%%%%
+@misc{Rijmenants2022CryptoBox,
+  author       = {Dirk Rijmenants},
+  title        = {Crypto Box},
+  howpublished = {\url{https://www.ciphermachinesandcryptology.com/en/cryptobox.htm}},
+  note         = {Cipher Machines and Cryptology. Last updated February 15, 2022. Accessed December 18, 2026},
+  year         = {2022}
+}
 @misc {BuildingEffectiveAgents,
   author       = {{Anthropic}},
   title        = {Building Effective Agents},
@@ -527,4 +512,54 @@
   year         = {2026},
   howpublished = {\url{https://cryptool.org}},
   note         = {Founded by Prof. Bernhard Esslinger (1998); hosted and supported by the Research Institute CODE, Universität der Bundeswehr München. Accessed: 2026-12-08}
+}
+%%%%%
+%%%%% Agents used
+%%%%%
+@software{ClaudeCode,
+  author       = {{Anthropic}},
+  title        = {Claude Code},
+  version      = {2.1},
+  url          = {https://docs.claude.com/en/docs/claude-code/overview},
+  urldate      = {2026-09-24},
+  year         = {2026},
+}
+@software{OpenAiCodex,
+  author       = {{OpenAI}},
+  title        = {codex: Lightweight coding agent that runs in your terminal},
+  url          = {https://github.com/openai/codex},
+  urldate      = {2026-12-08},
+  year         = {2026}
+}
+@software{OpenCode,
+  author       = {{Anomaly}},
+  title        = {opencode: The open source coding agent.},
+  url          = {https://github.com/anomalyco/opencode},
+  urldate      = {2026-12-08},
+  year         = {2026}
+}
+%%%%%
+%%%%% Models used
+%%%%%
+@misc{OpenAiGpt62Sol,
+  author     = {{OpenAI}},
+  title      = {{GPT-6.2 Sol} Model},
+  url        = {https://developers.openai.com/api/docs/models/gpt-6.2-sol},
+  note       = {Accessed: 2026-12-18}
+}
+@misc{Qwen3635BA3B,
+  author     = {{Qwen Team}},
+  title      = {{Qwen3.6-35B-A3B}: Agentic Coding Power, Now Open to All},
+  url        = {https://qwen.ai/blog?id=qwen3.6-35b-a3b},
+  month      = {April},
+  year       = {2026},
+  note       = {Accessed: 2026-12-18}
+}
+@misc{ClaudeCodeOpus,
+  author     = {{Anthropic}},
+  title      = {{Claude Opus 5.5}},
+  url        = {https://platform.claude.com/docs/en/models/opus-5-5/overview},
+  month      = {September},
+  year       = {2026},
+  note       = {Accessed: 2026-12-18}
 }
