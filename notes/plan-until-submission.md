@@ -25,7 +25,7 @@
   - guidelines in chapter 7
   - merging the setup into CTO
 - [ ] Formal setup (see the section "Formal points" below): Chicago style, et al. in the bibliography, a short AI-usage table
-- [ ] Check the formal requirements of the Prüfungsordnung or examination office: number of printed copies, binding, signed declaration, contents and format of the digital copy (USB stick, PDF/A?)
+- [x] Check the formal requirements of the Prüfungsordnung or examination office: number of printed copies, binding, signed declaration, contents and format of the digital copy (USB stick, PDF/A?) (Max 120 S., 2 Exemplare)
 
 ### Saturday: apply
 
@@ -71,7 +71,7 @@
   - Current setting in main.tex: `maxbibnames=99` (all authors).
   - Change it to e.g. `maxbibnames=4, minbibnames=1` (4 or fewer authors: all names; more: first author + et al.), or `maxbibnames=3`.
   - If biblatex-chicago is used, set the same options there. Chicago itself would list up to 10 authors, so this is a deliberate deviation for brevity.
-- [ ] **Keep the "Use of AI" table (tab:ai-usage in main.tex) as short as possible.** There is no rule for it in the Prüfungsordnung yet. Suggested content:
+- [x] **Keep the "Use of AI" table (tab:ai-usage in main.tex) as short as possible.** There is no rule for it in the Prüfungsordnung yet. Suggested content:
   - one row per tool actually used: Claude Code for writing and research support, and the two reviewers of the blind review (Claude Code with Opus 5.5, Codex with GPT-6.2-Sol);
   - a single short purpose per row;
   - drop the placeholder rows (ChatGPT, DeepL, "further tools") unless they were used.

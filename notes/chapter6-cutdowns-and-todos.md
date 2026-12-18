@@ -122,7 +122,7 @@ Chapter 5:
 - [x] Qwen3.6-35B-A3B model card: verify the parameters and license, and cite it. Also check whether it recommends `preserve_thinking` for agentic use.
 - [ ] Verify the architecture of the layers without full attention (KV cache paragraph).
 - [ ] Appendix: llama-server command and opencode.jsonc.
-- [ ] Source of the token numbers per agent (Claude Code: difference of usage counters; Codex: rounded status line; OpenCode: sum of sessions). Are cached tokens counted the same way?
+- [ ] Source of the token numbers per agent (Claude Code)
 - [ ] Questions to the agents missing from the logs (run 7: "Explain to me the 'Use result as input' button", run 8: "Do you have capabilities to see the website"): count them as prompts or not?
 - [x] Number of compactions in run 4.
 - [x] tab:agent-versions: context window of Claude Code (1M vs. 400k), GPT-6.2-Sol (tbd), Qwen version (tbd).
@@ -161,5 +161,5 @@ Chapter 7 (prose written 2026-12-18, ~1,800 words):
 
 - [x] Chapter 7 prose (written 2026-12-18).
 - [ ] Abstract and Kurzzusammenfassung: drafts written 2026-12-18 in main.tex (one page each, no \ac commands). Revise both together once chapter 6 is final.
-- [ ] tab:ai-usage in main.tex: add both reviewers (Claude Code/Opus 5.5 and Codex/GPT-6.2-Sol for the blind review) and fill in the remaining \todo cells.
+- [x] tab:ai-usage in main.tex: removed
 - [x] Commit chapter 6 (uncommitted since 47ccc5c).
