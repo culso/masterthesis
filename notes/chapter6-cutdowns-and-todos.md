@@ -3,15 +3,15 @@
 Chapter 6 currently has ~6,800 words (detex, tables included), the largest chapter.
 Words per subsection:
 
-| Subsection | Words |
-|---|---|
-| 6.1 Overview of the Results | ~570 |
-| 6.2 Effect of the Agent Setup | ~1,050 |
-| 6.3 Comparison of the Agents | ~1,000 |
-| 6.4 Patterns Across the Runs | ~1,270 |
-| 6.5 The Reviewer's Perspective | ~1,400 |
-| 6.6 Answers to the Research Questions | ~660 |
-| 6.7 Threats to Validity | ~790 |
+| Subsection                            | Words  |
+| ------------------------------------- | ------ |
+| 6.1 Overview of the Results           | ~570   |
+| 6.2 Effect of the Agent Setup         | ~1,050 |
+| 6.3 Comparison of the Agents          | ~1,000 |
+| 6.4 Patterns Across the Runs          | ~1,270 |
+| 6.5 The Reviewer's Perspective        | ~1,400 |
+| 6.6 Answers to the Research Questions | ~660   |
+| 6.7 Threats to Validity               | ~790   |
 
 A realistic target is ~5,000 words. The cuts below add up to about 1,500–1,900 words.
 Most of the length comes from repetition across subsections, not from content that can go entirely.
@@ -26,7 +26,7 @@ The agent and configuration differences are described twice: once in 6.2/6.3, an
   Move the one or two facts that 6.2/6.3 don't have yet into them:
   - OpenCode: silent truncation, invalid moves, duplicated grid logic → 6.3 "Quality of the results".
   - 13 vs. 1 convention prompts, "du" and icons only in the baseline → 6.2 "Codex" / "OpenCode".
-  Then drop the two "What separates ..." paragraphs. Possibly rename 6.4 to "Common Patterns".
+    Then drop the two "What separates ..." paragraphs. Possibly rename 6.4 to "Common Patterns".
 - **Option B:** merge 6.2 and 6.3 into one subsection, "Comparison by Agent and Configuration". Harder, since RQ1 vs. RQ2/3 map nicely onto 6.2 vs. 6.3.
 
 ### 6.1 Overview of the Results (~150 words)
@@ -105,6 +105,7 @@ In order of usefulness (also left as `% FIGURE` comments in 06evaluation.tex):
 ### Answers only you can give (thesis text)
 
 Chapter 6:
+
 - [ ] 6.5: which of the six results would you merge after one review round, which need substantial rework, which would you rewrite? (CTO developer judgment)
 - [ ] 6.5: from your proofreading, roughly how many AI comments were correct/relevant vs. wrong/irrelevant? One example of each besides the icon.
 - [ ] 6.6 (optional): one or two sentences from your practice (first person allowed, marked as not measured): how long would an app like this take you without an agent?
@@ -113,22 +114,24 @@ Chapter 6:
 - [ ] 6.7 / 5.2.5: blinding check (review/guess-prompt.md): run it, or drop the sentence in sec:exp-data and the todo in 6.7.
 
 Chapter 5:
+
 - [ ] Cite the Crypto Box source website (ciphermachinesandcryptology.com) as a bib entry.
 - [ ] Contamination check: are Crypto Box implementations public (GitHub, other CrypTool versions)?
-- [ ] Codex: subscription or API key?
-- [ ] Did OpenCode start in its plan agent?
-- [ ] Qwen3.6-35B-A3B model card: verify the parameters and license, and cite it. Also check whether it recommends `preserve_thinking` for agentic use.
+- [x] Codex: subscription or API key?
+- [x] Did OpenCode start in its plan agent?
+- [x] Qwen3.6-35B-A3B model card: verify the parameters and license, and cite it. Also check whether it recommends `preserve_thinking` for agentic use.
 - [ ] Verify the architecture of the layers without full attention (KV cache paragraph).
 - [ ] Appendix: llama-server command and opencode.jsonc.
 - [ ] Source of the token numbers per agent (Claude Code: difference of usage counters; Codex: rounded status line; OpenCode: sum of sessions). Are cached tokens counted the same way?
 - [ ] Questions to the agents missing from the logs (run 7: "Explain to me the 'Use result as input' button", run 8: "Do you have capabilities to see the website"): count them as prompts or not?
 - [ ] Number of compactions in run 4.
-- [ ] tab:agent-versions: context window of Claude Code (1M vs. 400k), GPT-6.2-Sol (tbd), Qwen version (tbd).
+- [x] tab:agent-versions: context window of Claude Code (1M vs. 400k), GPT-6.2-Sol (tbd), Qwen version (tbd).
 - [ ] Optional: what /skills and /mcp listed at the start of runs 1 and 2.
 - [ ] Optional: source of the sampling parameters (OpenCode or GGUF defaults).
 - [ ] Re-read the sentence "To make room for it, ..." in sec:exp-agents ("it" may wrongly refer to the encoder).
 
 Chapter 4 (open \todo items that the runs can now answer):
+
 - [ ] l. 196 / 206: your words on the vendor skills and on generic vs. project-specific knowledge. The runs answer it: the Chakra MCP was never called, chakra-ui-builder was read by Codex and OpenCode only, the own skills were used by all (see 6.2).
 - [ ] l. 212: token overhead of the two MCP servers per agent (from the transcripts).
 - [ ] l. 243: confirm auto-memory off and no connectors at the start of run 1.
@@ -148,6 +151,7 @@ Chapter 4 (open \todo items that the runs can now answer):
 - [ ] Which figures to make (section 2).
 
 Chapter 7 (prose written 2026-12-18, ~1,800 words):
+
 - [ ] Check the eight transferable guidelines (6 from 04development.tex, checked against the runs, plus 2 new ones: browser/self-check and planning for the review). Then delete the commented-out block in 04development.tex (sec:dev-guidelines).
 - [ ] Recommendations: do you plan to merge the setup into the CTO main branch, and are the docs/ corrections already merged?
 - [ ] Read the closing remark: it is the most opinionated paragraph of the thesis.

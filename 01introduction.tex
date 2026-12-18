@@ -51,16 +51,13 @@ The unit of analysis is a single case, defined as one agent implementing one \ac
 
 \begin{table}
 \centering
-	\begin{tabular}{llr}
+	\begin{tabular}{@{}llllr@{}}
 	\toprule
-	Agent/Model & Version & Context Window \\
+	Agent & Version & Model & Inference & Context window \\
 	\midrule
-	\textbf{Claude Code} & (2.1.337) & \multirow{2}{*}{1,000,000} \\
-	Claude Opus & 5.5 & \\
-	\textbf{Codex} & 0.177.1 & \multirow{2}{*}{tbd} \\
-	GPT & 6.2-sol & \\
-	\textbf{OpenCode} & 2.3.0 & \multirow{2}{*}{131,072} \\
-	Qwen3.6 35B A3B & tbd & \\
+	Claude Code & 2.1.337 & Claude Opus 5.5 & Cloud & 1,000,000 \\
+	Codex & 0.177.1 & GPT 6.2-sol & Cloud & 1,050,000 \\
+	OpenCode & 2.3.0 & Qwen3.6 35B A3B (Q4\_K\_M) & Local & 131,072 \\
 	\bottomrule
 	\end{tabular}
 	\caption{Versions of the agents and models used in this thesis.}
