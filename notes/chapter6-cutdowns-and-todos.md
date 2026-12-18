@@ -124,11 +124,12 @@ Chapter 5:
 - [ ] Appendix: llama-server command and opencode.jsonc.
 - [ ] Source of the token numbers per agent (Claude Code: difference of usage counters; Codex: rounded status line; OpenCode: sum of sessions). Are cached tokens counted the same way?
 - [ ] Questions to the agents missing from the logs (run 7: "Explain to me the 'Use result as input' button", run 8: "Do you have capabilities to see the website"): count them as prompts or not?
-- [ ] Number of compactions in run 4.
+- [x] Number of compactions in run 4.
 - [x] tab:agent-versions: context window of Claude Code (1M vs. 400k), GPT-6.2-Sol (tbd), Qwen version (tbd).
 - [ ] Optional: what /skills and /mcp listed at the start of runs 1 and 2.
 - [ ] Optional: source of the sampling parameters (OpenCode or GGUF defaults).
 - [ ] Re-read the sentence "To make room for it, ..." in sec:exp-agents ("it" may wrongly refer to the encoder).
+- [ ] Icon figure (resources/icons.pdf): one figure with six subfigures (`\usepackage{subcaption}`), 2 x 3 grid, rows = baseline/setup, columns = agents, subcaptions like "Claude Code, baseline", shared caption stating the layout. Not the combined image (no labels, Inkscape font) and not six separate figures (six figure numbers). Needs six separate icon files: preferably the original SVG from each run branch converted to PDF (`rsvg-convert -f pdf`), otherwise cut icons.pdf into six. Check which icon belongs to which run.
 
 Chapter 4 (open \todo items that the runs can now answer):
 
@@ -140,14 +141,14 @@ Chapter 4 (open \todo items that the runs can now answer):
 
 ### Spreadsheet (case-studies.ods)
 
-- [ ] Run 8 sheet: "Branch (blind review)" says ab/run-7 → ab/run-8. "Local model details" shows run 4's start command → final command (with --mmproj, --n-cpu-moe 30, without preserve_thinking).
-- [ ] Legend: remove the abort placeholder "Budget reached (e.g. 90 min or 25 prompts)". Also update "Done: All items of the done checklist Y", which contradicts the acceptance criterion (app works and looks good from a newcomer's view).
+- [x] Run 8 sheet: "Branch (blind review)" says ab/run-7 → ab/run-8. "Local model details" shows run 4's start command → final command (with --mmproj, --n-cpu-moe 30, without preserve_thinking).
+- [x] Legend: remove the abort placeholder "Budget reached (e.g. 90 min or 25 prompts)". Also update "Done: All items of the done checklist Y", which contradicts the acceptance criterion (app works and looks good from a newcomer's view).
 - [x] Test-vector phrases in the Correctness comments of runs 1–3: already removed (checked 2026-12-17).
 
 ### Decisions
 
 - [ ] appendix.tex: keep the invisible break points in the test vector (current state, committed in 47ccc5c) or go back to the spaces? export-runs.sh strips the break markers either way.
-- [ ] Which cutdowns from section 1 to apply (Option A for 6.4?).
+- [x] Which cutdowns from section 1 to apply (Option A for 6.4?).
 - [ ] Which figures to make (section 2).
 
 Chapter 7 (prose written 2026-12-18, ~1,800 words):
@@ -161,4 +162,4 @@ Chapter 7 (prose written 2026-12-18, ~1,800 words):
 - [x] Chapter 7 prose (written 2026-12-18).
 - [ ] Abstract and Kurzzusammenfassung: drafts written 2026-12-18 in main.tex (one page each, no \ac commands). Revise both together once chapter 6 is final.
 - [ ] tab:ai-usage in main.tex: add both reviewers (Claude Code/Opus 5.5 and Codex/GPT-6.2-Sol for the blind review) and fill in the remaining \todo cells.
-- [ ] Commit chapter 6 (uncommitted since 47ccc5c).
+- [x] Commit chapter 6 (uncommitted since 47ccc5c).

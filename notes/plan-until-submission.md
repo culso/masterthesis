@@ -10,14 +10,15 @@
 
 ### Friday (today): todos and decisions
 
-- [ ] Quick factual todos (Codex subscription or API key, OpenCode plan agent, context windows, Qwen model card, compactions in run 4, token sources, questions missing from the logs). ~2–3 h
-- [ ] Spreadsheet fixes (run 8 branch and command; Legend: abort budget and "Done" definition)
-- [ ] Decisions:
-  - chapter 6 cuts (Option A for 6.4 or not)
-  - which figures, if any
-  - blinding check: run it or drop it
-  - run 4, prompt 2 classification
-  - appendix line breaks: break points or spaces
+- [x] Quick factual todos (Codex subscription or API key, OpenCode plan agent, context windows, Qwen model card, compactions in run 4, token sources, questions missing from the logs). ~2–3 h
+- [ ] token sources for claude
+- [x] Spreadsheet fixes (run 8 branch and command; Legend: abort budget and "Done" definition)
+- [x] Decisions:
+  - chapter 6 cuts (Option A for 6.4 or not) (Probably not)
+  - which figures, if any (maybe icons + screenshots of the apps, i/o token usages, dot plot of the scores)
+  - blinding check: run it or drop it (run it)
+  - run 4, prompt 2 classification (prompt 2 deleted)
+  - appendix line breaks: break points or spaces (compare how it looked before)
 - [ ] Judgment todos, where already clear:
   - which results you would merge
   - share of correct AI comments
@@ -82,7 +83,7 @@ Suggested contents, each folder with a short README.txt:
 
 1. **Thesis**
    - `thesis.pdf`, identical to the printed version (PDF/A if required)
-   - the LaTeX sources: *.tex, references.bib, resources/, build.sh, no build artifacts
+   - the LaTeX sources: \*.tex, references.bib, resources/, build.sh, no build artifacts
 2. **Case study data**
    - case-studies.ods plus a PDF or CSV export of every sheet (readable without LibreOffice)
    - transcripts/ for the six runs (run-1 … run-4, run-7, run-8), the pilot sessions (trial-run-with-OpenCode.md, qwen-useCtoContext.md) and the dry run
@@ -96,6 +97,7 @@ Suggested contents, each folder with a short README.txt:
 6. **Optional: cited web sources** saved as PDFs, if the examination office or the supervisor expects it.
 
 Leave out, or check before copying:
+
 - Credentials and personal configuration: ~/.claude-ma/.credentials.json, API keys, ~/.claude memory, shell history.
 - `notes/userReports.md`: reports of other CTO developers. Leave it out or anonymize it, since they did not agree to publication.
 - node_modules, build artifacts, the scratch files of the review export.
