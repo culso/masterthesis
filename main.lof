@@ -12,4 +12,11 @@
 \contentsline {figure}{\numberline {5}{\ignorespaces The implementation of the visualization by OpenCode using Qwen3.6 35B A3B with the setup and without (baseline).}}{58}{figure.caption.90}%
 \contentsline {subfigure}{\numberline {(a)}{\ignorespaces {OpenCode with setup}}}{58}{subfigure.5.1}%
 \contentsline {subfigure}{\numberline {(b)}{\ignorespaces {OpenCode with baseline}}}{58}{subfigure.5.2}%
+\contentsline {figure}{\numberline {6}{\ignorespaces An overview of the designs of the icon for the Crypto Box app }}{64}{figure.caption.100}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Claude Code - setup}}}{64}{subfigure.6.1}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Codex - setup}}}{64}{subfigure.6.2}%
+\contentsline {subfigure}{\numberline {(c)}{\ignorespaces {OpenCode - setup}}}{64}{subfigure.6.3}%
+\contentsline {subfigure}{\numberline {(d)}{\ignorespaces {Claude Code - baseline}}}{64}{subfigure.6.4}%
+\contentsline {subfigure}{\numberline {(e)}{\ignorespaces {Codex - baseline}}}{64}{subfigure.6.5}%
+\contentsline {subfigure}{\numberline {(f)}{\ignorespaces {OpenCode - baseline}}}{64}{subfigure.6.6}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

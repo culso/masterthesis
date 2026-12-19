@@ -127,6 +127,23 @@ Codex shows the clearest effect of the setup. Without it, Codex did not use the 
 \paragraph{OpenCode.}
 For OpenCode, the comparison does not show a positive effect. The run with the setup was aborted, and the baseline run was accepted, with low scores for both. However, this comparison is confounded with the order of the runs. Run~4 was the first run of the case studies, and run~8 the last. By then, the author had learned how to work with the local agent, for example by starting the development server in advance and by describing the grid precisely (\cref{sec:eval-validity}). A closer look at the logs shows a more differentiated picture. In run~4, no prompt concerned conventions, while run~8 needed five, on missing German translations, misspelled umlauts, an invented name in the readme, and its example. Outdated APIs of Chakra~UI version~2 appeared only in run~8. The setup thus seems to have covered the conventions for OpenCode as well. But the problems that dominated both runs, the layout of the grid, the functions of the visualization, and the lack of self-checking, lie outside what the setup addresses. The browser tool could have helped with the last point, but the agent stopped using it during run~4.
 
+\begin{figure}
+	\centering
+	\subfloat[Claude Code - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-1-icon.pdf}}}
+	\hfill
+	\subfloat[Codex - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-3-icon.pdf}}}
+	\hfill
+	\subfloat[OpenCode - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-4-icon.pdf}}}
+	\\
+	\subfloat[Claude Code - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-2-icon.pdf}}}
+	\hfill
+	\subfloat[Codex - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon.pdf}}}
+	\hfill
+	\subfloat[OpenCode - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon.pdf}}}
+	\caption{An overview of the designs of the icon for the Crypto Box app }
+	\label{fig:effect-icons}
+\end{figure}
+
 \paragraph{Project-specific versus generic knowledge.}
 The setup combines project-specific knowledge, namely the context file and the project's own skills, with generic knowledge from the vendor of Chakra~UI (\cref{sec:development}). The runs suggest that the project-specific part carried the effect. The project's own skills were used in every run with the setup, and the conventions they describe, such as the template, the key cards, the icon, and the formal German address, were followed in the setup runs and missed in the baseline runs. The \ac{MCP} server of Chakra~UI, by contrast, was never called, although its descriptions occupied the context of every run with the setup. With regard to R6, this makes it the first candidate for removal (\cref{sec:conclusion}). Whether the Chakra~UI skill prevented outdated APIs cannot be decided, since such APIs appeared only once, in run~8.
 
