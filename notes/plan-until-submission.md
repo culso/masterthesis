@@ -11,20 +11,20 @@
 ### Friday (today): todos and decisions
 
 - [x] Quick factual todos (Codex subscription or API key, OpenCode plan agent, context windows, Qwen model card, compactions in run 4, token sources, questions missing from the logs). ~2–3 h
-- [ ] token sources for claude
+- [x] token sources for claude
 - [x] Spreadsheet fixes (run 8 branch and command; Legend: abort budget and "Done" definition)
 - [x] Decisions:
   - chapter 6 cuts (Option A for 6.4 or not) (Probably not)
   - which figures, if any (maybe icons + screenshots of the apps, i/o token usages, dot plot of the scores)
-  - blinding check: run it or drop it (run it)
+  - blinding check: run it or drop it (dropped)
   - run 4, prompt 2 classification (prompt 2 deleted)
   - appendix line breaks: break points or spaces (compare how it looked before)
 - [ ] Judgment todos, where already clear:
-  - which results you would merge
+  - which results you would merge (done)
   - share of correct AI comments
   - guidelines in chapter 7
   - merging the setup into CTO
-- [ ] Formal setup (see the section "Formal points" below): Chicago style, et al. in the bibliography, a short AI-usage table
+- [x] Formal setup (see the section "Formal points" below): Chicago style, et al. in the bibliography, a short AI-usage table
 - [x] Check the formal requirements of the Prüfungsordnung or examination office: number of printed copies, binding, signed declaration, contents and format of the digital copy (USB stick, PDF/A?) (Max 120 S., 2 Exemplare)
 
 ### Saturday: apply
@@ -33,7 +33,7 @@
 - [x] Make the chosen figure(s), at most the screenshot grid if time is short
 - [x] Fill in the AI-usage table and the declaration in main.tex
 - [ ] Remaining verify/cite todos in chapters 2–3 (7 items) and the chapter 4 todos that the runs now answer
-- [ ] Commit
+- [x] Commit
 
 ### Sunday: read
 
