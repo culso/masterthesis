@@ -1,6 +1,15 @@
 \babel@toc {english}{}\relax 
 \babel@toc {german}{}\relax 
 \babel@toc {english}{}\relax 
-\contentsline {figure}{\numberline {1}{\ignorespaces The Transformer architecture}}{15}{figure.1}%
-\contentsline {figure}{\numberline {2}{\ignorespaces The Monoalphabetic Substitution app in CrypTool-Online}}{33}{figure.2}%
+\contentsline {figure}{\numberline {1}{\ignorespaces The Transformer architecture}}{15}{figure.caption.7}%
+\contentsline {figure}{\numberline {2}{\ignorespaces The Monoalphabetic Substitution app in CrypTool-Online}}{33}{figure.caption.45}%
+\contentsline {figure}{\numberline {3}{\ignorespaces The implementation of the visualization by Claude Code with the setup and without (baseline).}}{53}{figure.caption.82}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Claude Code with setup}}}{53}{subfigure.3.1}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Claude Code with baseline}}}{53}{subfigure.3.2}%
+\contentsline {figure}{\numberline {4}{\ignorespaces The implementation of the visualization by Codex with the setup and without (baseline).}}{55}{figure.caption.86}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Codex with setup}}}{55}{subfigure.4.1}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Codex with baseline}}}{55}{subfigure.4.2}%
+\contentsline {figure}{\numberline {5}{\ignorespaces The implementation of the visualization by OpenCode using Qwen3.6 35B A3B with the setup and without (baseline).}}{58}{figure.caption.90}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {OpenCode with setup}}}{58}{subfigure.5.1}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {OpenCode with baseline}}}{58}{subfigure.5.2}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

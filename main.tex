@@ -4,9 +4,9 @@
 	english,
 	listof=totoc,
 	bibliography=totoc,
-	parskip,
 %	numbers=endperiod
 ]{scrartcl}
+\KOMAoptions{parskip}				% Set here, not as a class option, so that caption/subfig do not read it
 
 \usepackage{geometry}
 \usepackage[english]{babel}
@@ -20,6 +20,7 @@
 \setlength{\abovetopsep}{1ex}
 
 \usepackage{graphicx}
+\usepackage{subfig}
 \usepackage{xcolor}
 \usepackage[utf8]{inputenc}		% Input encoding
 \usepackage{csquotes}					% Quotations
