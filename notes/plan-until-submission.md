@@ -29,7 +29,7 @@
 
 ### Saturday: apply
 
-- [ ] Apply the chosen chapter 6 cuts
+- [x] Apply the chosen chapter 6 cuts
 - [ ] Make the chosen figure(s), at most the screenshot grid if time is short
 - [ ] Fill in the AI-usage table and the declaration in main.tex
 - [ ] Remaining verify/cite todos in chapters 2–3 (7 items) and the chapter 4 todos that the runs now answer
