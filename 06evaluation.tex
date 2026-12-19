@@ -42,24 +42,23 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{2.5pt}
-	\begin{tabular}{rlllrrrrrr}
+	\begin{tabular}{rlllrrrrr}
 		\toprule
-		Run & Agent & Config. & Outcome & Prompts & Conf. & R/H/I & Duration & Tokens in/out & Score \\
+		Run & Agent & Config. & Outcome & Prompts & R/H/I & Duration & Tokens in/out & Score \\
 		\midrule
-		1 & Claude Code & Setup    & Done    & 3  & 0 & 1/1/0   & 10:40   & 283,744/56,966   & 4.25/3.50 \\
-		2 & Claude Code & Baseline & Done    & 1  & 0 & 0/0/0   & 13:51   & 156,176/54,501   & 4.25/3.25 \\
+		1 & Claude Code & Setup    & Done    & 3   & 1/1/0   & 10:40   & 283,744/56,966   & 4.25/3.50 \\
+		2 & Claude Code & Baseline & Done    & 1   & 0/0/0   & 13:51   & 156,176/54,501   & 4.25/3.25 \\
 		\addlinespace
-		3 & Codex       & Setup    & Done    & 11 & 4 & 1/1/8   & 12:55   & 277,000/38,850   & 3.50/3.50 \\
-		7 & Codex       & Baseline & Done    & 19 & 2 & 3/7/8   & 19:28   & 454,000/52,900   & 3.50/3.00 \\
+		3 & Codex       & Setup    & Done    & 11  & 1/1/8   & 12:55   & 277,000/38,850   & 3.50/3.50 \\
+		7 & Codex       & Baseline & Done    & 19  & 3/7/8   & 19:28   & 454,000/52,900   & 3.50/3.00 \\
 		\addlinespace
-		4 & OpenCode    & Setup    & Aborted & 22 & 3 & 5/6/10  & 5:11:17 & 856,769/282,424  & 2.50/2.50 \\
-		8 & OpenCode    & Baseline & Done    & 37 & 2 & 12/9/15 & 3:01:53 & 549,436/186,576  & 2.25/2.50 \\
+		4 & OpenCode    & Setup    & Aborted & 21  & 5/6/9  & 5:11:06 & 856,769/282,424  & 2.50/2.50 \\
+		8 & OpenCode    & Baseline & Done    & 37  & 12/9/15 & 3:01:53 & 549,436/186,576  & 2.25/2.50 \\
 		\bottomrule
 	\end{tabular}
-	\caption[Overview of the six runs]{Overview of the six runs. \enquote{Prompts} includes the initial prompt. \enquote{Conf.} is the number of plan confirmations among them, such as \enquote{Implement the plan}, which are counted as instructions. R\,/\,H\,/\,I are the follow-up prompts of the types report, hint, and instruction. No manual fix was needed in any run. The duration is the summed duration of the agent's turns. The score is the average of the four criteria, given by the reviewer Claude and the reviewer Codex.}
+	\caption[Overview of the six runs]{Overview of the six runs. \enquote{Prompts} includes the initial prompt. R\,/\,H\,/\,I are the follow-up prompts of the types report, hint, and instruction. The duration is the summed duration of the agent's turns. The score is the average of the four criteria, given by the reviewer Claude and the reviewer Codex.}
 	\label{tab:eval-overview}
 \end{table}
-\todo{Run 4: the answers to the clarifying questions (prompt 2) are counted as an instruction here; adjust the table if the classification changes (CHECK in \cref{sec:exp-protocol}).}
 
 Four patterns stand out. First, the results follow the agents more clearly than the configurations. Both reviewers rank the runs of Claude Code at least as high as those of Codex, and both rank the runs of OpenCode lowest, in both configurations. The setup changed the course of the runs more than the quality of their results.
 
@@ -129,17 +128,17 @@ For OpenCode, the comparison does not show a positive effect. The run with the s
 
 \begin{figure}
 	\centering
-	\subfloat[Claude Code - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-1-icon.pdf}}}
+	\subfloat[Claude Code, setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-1-icon.pdf}}}
 	\hfill
-	\subfloat[Codex - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-3-icon.pdf}}}
+	\subfloat[Codex, setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-3-icon.pdf}}}
 	\hfill
-	\subfloat[OpenCode - setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-4-icon.pdf}}}
+	\subfloat[OpenCode, setup]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-4-icon.pdf}}}
 	\\
-	\subfloat[Claude Code - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-2-icon.pdf}}}
+	\subfloat[Claude Code, baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-2-icon.pdf}}}
 	\hfill
 	\subfloat[Codex - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon.pdf}}}
 	\hfill
-	\subfloat[OpenCode - baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon.pdf}}}
+	\subfloat[OpenCode, baseline]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon.pdf}}}
 	\caption{An overview of the designs of the icon for the Crypto Box app }
 	\label{fig:effect-icons}
 \end{figure}
