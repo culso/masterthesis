@@ -30,8 +30,8 @@
 ### Saturday: apply
 
 - [x] Apply the chosen chapter 6 cuts
-- [ ] Make the chosen figure(s), at most the screenshot grid if time is short
-- [ ] Fill in the AI-usage table and the declaration in main.tex
+- [x] Make the chosen figure(s), at most the screenshot grid if time is short
+- [x] Fill in the AI-usage table and the declaration in main.tex
 - [ ] Remaining verify/cite todos in chapters 2–3 (7 items) and the chapter 4 todos that the runs now answer
 - [ ] Commit
 
@@ -64,10 +64,10 @@
 
 ## Formal points (from the author, 2026-12-18)
 
-- [ ] **Chicago Manual of Style for consistency.** Decide what this covers:
+- [x] **Chicago Manual of Style for consistency.** Decide what this covers:
   - (a) **Citation style:** switch biblatex from `style=numeric` to biblatex-chicago (`\usepackage[authordate,backend=biber]{biblatex-chicago}` or the notes style). Numeric citations [12] become author-date (Gloaguen et al. 2026). Check `\cite` and `\textcite` throughout and the look of the bibliography. Do this early (Friday or Saturday), since it changes the layout of every page with citations.
   - (b) **Editorial style:** serial comma (already used), headline-style capitalization of headings (already used), numbers, hyphenation, quotation marks. Check it during Sunday's read.
-- [ ] **"et al." in the bibliography for more than 3–4 authors.**
+- [x] **"et al." in the bibliography for more than 3–4 authors.**
   - Current setting in main.tex: `maxbibnames=99` (all authors).
   - Change it to e.g. `maxbibnames=4, minbibnames=1` (4 or fewer authors: all names; more: first author + et al.), or `maxbibnames=3`.
   - If biblatex-chicago is used, set the same options there. Chicago itself would list up to 10 authors, so this is a deliberate deviation for brevity.
