@@ -261,23 +261,3 @@ The file skeletons in the skill \texttt{new-cto-app} pass Prettier, ESLint, and 
 The setup is stored in the branch \texttt{ma-setup}. Its final commit is \texttt{73b9b87f}. The baseline is stored in the branch \texttt{ma-base}. It differs from the original main branch in that \texttt{AGENTS.md} and \texttt{CLAUDE.md} are removed and in that it contains the same corrections to \texttt{docs/} as the setup (\cref{sec:dev-agents-md}). Both branches are based on the same commit, \texttt{6ed00c72}. Each run starts from a fresh clone of one of them (\cref{sec:implementation}).
 
 After the branches had been frozen, two changes were made. First, a security advisory for Next.js~16.4.2 caused the development server to refuse to start, so the agents could no longer check their apps in the browser. Both branches therefore received one identical commit that only raises Next.js to version~16.4.5 (\texttt{ma-setup} \texttt{2775e65b}, \texttt{ma-base} \texttt{61e7869a}). Second, the corrections to \texttt{docs/} were added to the baseline (commit \texttt{2dd0f1aa}). Both changes were made before the first run in the baseline configuration. Only the first run had already started on \texttt{73b9b87f} and received the same update during the run. All other runs with the setup start from \texttt{2775e65b}, and all runs in the baseline configuration start from \texttt{2dd0f1aa}. The agent configuration itself, that is, the context file, the skills, and the tools, remained unchanged.
-
-\begin{comment}
-	
-
-\subsection{Transferable Guidelines}
-\label{sec:dev-guidelines}
-% TIP: Separate the CTO-specific content from the transferable lessons. Revisit after the case studies; maybe move to the conclusion.
-
-Large parts of the setup are specific to \ac{CTO}. The way it was built, however, can be applied to other large projects. This subsection summarizes the lessons from its development. They are preliminary, since the case studies have yet to show which parts of the setup actually help.
-\begin{enumerate}
-	\item \emph{Start from what agents get wrong.} Most rules of the setup describe behavior that developers had to correct again and again in real sessions. Rules for problems that never occurred only cost context.
-	\item \emph{Keep the core short and put the most important rules first.} Procedures belong into skills, which the agent loads only when needed.
-	\item \emph{Name exact commands and their traps.} A command that exits successfully although tests fail, or a linter that treats warnings as errors, costs an agent several iterations if nobody mentions it.
-	\item \emph{Make reuse measurable.} A catalogue of shared parts with usage counts shows the agent which solution is established.
-	\item \emph{Fix the documentation instead of working around it.} A list of known errors in the context file is a temporary solution. Correcting the documentation helps both agents and humans.
-	\item \emph{Generic vendor knowledge needs a priority rule.} Skills and tools of a library vendor do not know the project's customizations. The context file has to state which source wins in case of conflict.
-	\item \emph{Check what each agent actually loads.} Agents read different files and also load content from the user's home directory. Only the transcript shows which instructions and skills were really in the context.
-\end{enumerate}
-\todo{Your words: add or remove guidelines after the case studies, and mark which ones the results support.}
-\end{comment}

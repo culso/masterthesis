@@ -122,11 +122,11 @@ A model and a harness together form a complete agent. Both parts can come from t
 	\centering
 	\begin{tabular}{llll}
 		\toprule
-		Agent & Developer & License & Models \\
+		Agent & Developer & Models \\
 		\midrule
-		Claude Code & Anthropic & proprietary & Claude models (Anthropic) \\
-		Codex & OpenAI & Apache~2.0 & GPT models (OpenAI) \\
-		OpenCode & community project & MIT & any provider, incl.\ local models \\
+		Claude Code & Anthropic & Claude models (Anthropic) \\
+		Codex & OpenAI & GPT models (OpenAI); other providers configurable \\
+		OpenCode & community project & any provider, incl.\ local models \\
 		\bottomrule
 	\end{tabular}
 	\caption{The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref{tab:agent-versions}.}
@@ -134,10 +134,10 @@ A model and a harness together form a complete agent. Both parts can come from t
 \end{table}
 
 \paragraph{Claude Code.}
-Claude Code is the coding agent of Anthropic~\cite{ClaudeCode}. It runs in the terminal and is also available as an extension for code editors and as a desktop application. It works only with Anthropic's Claude models and is used either with a subscription or with billing per token. Claude Code reads its context file from \texttt{CLAUDE.md}. It supports all the configuration mechanisms described in \cref{sec:found-config}.
+Claude Code is the coding agent of Anthropic~\cite{ClaudeCode}. It runs in the terminal and is also available as an extension for code editors and as a desktop application. It works with Anthropic's Claude models and is used either with a subscription or with billing per token. While it is technically possible to use other models, this is not officially supported~\cite{AnthropicGateway2026}. Claude Code reads its context file from \texttt{CLAUDE.md}. It supports all the configuration mechanisms described in \cref{sec:found-config}.
 
 \paragraph{Codex.}
-Codex is the coding agent of OpenAI.\footnote{The name was used earlier for an OpenAI model trained on code, which powered the first version of GitHub Copilot~\cite{Chen2021EvaluatingLL}. In this thesis, Codex refers to the agent only.} It is also available in the terminal, in code editors, and as a cloud service, and it uses OpenAI's GPT models. Its command-line version is open source~\cite{OpenAiCodex}. Codex reads its context file from \texttt{AGENTS.md}.
+Codex is the coding agent of OpenAI.\footnote{The name was used earlier for an OpenAI model trained on code, which powered the first version of GitHub Copilot~\cite{Chen2021EvaluatingLL}. In this thesis, Codex refers to the agent only.} It is also available in the terminal, in code editors, and as a cloud service, and it uses OpenAI's GPT models. In contrast to Claude Code, there is official support for using other models~\cite{OpenAIAdvancConfig}. Its command-line version is open source~\cite{OpenAiCodex}. Codex reads its context file from \texttt{AGENTS.md}.
 
 \paragraph{OpenCode.}
 OpenCode is an open-source coding agent that runs in the terminal~\cite{OpenCode}. Unlike the other two agents, it is not tied to a model vendor. It can be connected to the \acp{API} of many providers and to any server that offers an \ac{API} compatible with that of OpenAI, including a local runtime such as llama.cpp (\cref{sec:found-local-llms}). In this thesis, it is therefore used with a local model. Like Codex, it reads \texttt{AGENTS.md}. Since OpenCode is the only agent with a local model, a difference between OpenCode and the other agents cannot be attributed to either the harness or the model alone (\cref{sec:limitations}).
