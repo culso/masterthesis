@@ -112,16 +112,16 @@ As described in \cref{sec:found-llm-basics}, the amount of reasoning before an a
 \paragraph{The local model.}
 OpenCode runs with Qwen3.6 35B A3B, an open-weight \ac{MoE} model with about 35~billion parameters in total, of which about 3~billion are active per token~\cite{Qwen3635BA3B}. As an \ac{MoE} model, it allows the expert offloading described in \cref{sec:found-local-llms}. Dense models of comparable quality, such as Devstral Small~2 with 24~billion parameters, do not fit into the memory of the \ac{GPU} together with a usable context, even when quantized. The model is quantized to Q4\_K\_M, which results in a file of about 19.7\,GB. It runs with llama.cpp~\cite{Gerganov2026LlamaCpp}, built from source at a fixed commit, on the computer on which all work for this thesis was done. The terminal command to launch the local server can be seen in \cref{lst:llama}. This computer has a six-core AMD Ryzen~5 2600 processor, 48\,GB of system memory, and an NVIDIA RTX~3060 \ac{GPU} with 12\,GB of memory. The server of llama.cpp provides the model through an \ac{API} that is compatible with that of OpenAI. OpenCode is connected to it through a provider in its global configuration, which lies outside the repository and is therefore the same in both configurations.
 
-\begin{lstlisting}[float, language=bash, numbers=none, caption={The command used to launch the llama server to use the local model.}, label={lst:llama}]
+\begin{lstlisting}[float, language=bash, numbers=none, caption={[Launch command of the local model]The command used to launch the llama.cpp server with the local model.}, label={lst:llama}]
 M=~/.lmstudio/models/lmstudio-community/qwen/qwen3.6-35b-a3b
 llama-server \
-	-m $M/Qwen3.6-35B-A3B-Q4_K_M.gguf \ # the model itself
-	--mmproj M/mmproj-Qwen3.6-35B-A3B-BF16.gguf \ # vision encoder (VE) 
-	--no-mmproj-offload \ # keep the VE on the CPU
-	--n-gpu-layers 99 \ # offload layers to GPU
-	--n-cpu-moe 30 \ # keep 30 MoE layers in RAM
-	--ctx-size 131072 \ # context window size
-	--jinja \ # enables the usage of the opencode chat template
+	-m $M/Qwen3.6-35B-A3B-Q4_K_M.gguf \            # the model itself
+	--mmproj $M/mmproj-Qwen3.6-35B-A3B-BF16.gguf \ # vision encoder (VE)
+	--no-mmproj-offload \                          # keep VE on CPU
+	--n-gpu-layers 99 \                            # offload layers to CPU
+	--n-cpu-moe 30 \                               # keep 30 MoE layers in RAM
+	--ctx-size 131072 \                            # 128k context window
+	--jinja \                                      # apply the chat template for Qwen
 	--port 8080 \
 	--reasoning on
 \end{lstlisting}

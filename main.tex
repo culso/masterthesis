@@ -62,7 +62,7 @@
     moredelim=[l][\color{mdlink}]{http},				% Bare URLs (colours to end of line)
     morecomment=[s]{<!--}{-->},						% HTML comments
     morestring=[b]",									% "Quoted strings"
-    commentstyle=\color{mdmuted}\itshape,
+    commentstyle=\color{mdmuted},
     stringstyle=\color{mdstring},
     showstringspaces=false,
     % listings cannot handle multi-byte UTF-8 characters itself
@@ -73,6 +73,7 @@
 }
 \lstset{
     basicstyle=\ttfamily\footnotesize\linespread{0.9}\selectfont,	% Tighter line height
+    commentstyle=\color{mdmuted},
     columns=flexible,
     keepspaces=true,
     upquote=true,
@@ -82,6 +83,7 @@
     numbers=left,
     numberstyle=\scriptsize\color{gray},
     numbersep=6pt,
+    tabsize=4,
 }
 
 % Visible TODO marker in the PDF: \todo{text}. Remove or empty the definition for the final version.
