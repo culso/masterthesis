@@ -22,6 +22,13 @@
 \usepackage{graphicx}
 \usepackage{subfig}
 \usepackage{xcolor}
+\usepackage{pgfplots}					% Plots (scores dot plot)
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc,shapes.geometric}
+\pgfplotsset{compat=1.18}
+\definecolor{revcodex}{HTML}{257DE0}	% Reviewer Codex in plots
+\definecolor{revclaude}{HTML}{F47230}	% Reviewer Claude Codex in plots
+\definecolor{axisgray}{HTML}{9C9C9C}	% Axes and grid in plots
 \usepackage[utf8]{inputenc}		% Input encoding
 \usepackage{csquotes}					% Quotations
 \usepackage{varioref}					% References like "Figure 2 on the next page"

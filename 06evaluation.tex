@@ -200,7 +200,7 @@ Durations can only be compared between Claude Code and Codex, since the local mo
 %   - only in the baseline: own state instead of the template's hooks (run 7), icons from react-icons/lu (run 7), informal "du" (runs 7 and 8), Chakra v2 (run 8)
 % FIGURE (idea): screenshots of the six final apps side by side (2 x 3 grid, light mode, same input), e.g. transcripts/run-2/run-2-visu.png -> shows that all six apps implement the same idea very differently, and what "looks good" meant for the acceptance.
 
-Beyond the comparisons by agent and by configuration, some observations apply to all runs or to a clear group of them. This subsection collects them from the logs and the reviews, which are summarized in \cref{tab:eval-review}, and checks them against the requirements of the setup (\cref{sec:dev-starting-point}).
+Beyond the comparisons by agent and by configuration, some observations apply to all runs or to a clear group of them. This subsection collects them from the logs and the reviews, which are summarized in \cref{tab:eval-review,fig:eval-scores}, and checks them against the requirements of the setup (\cref{sec:dev-starting-point}).
 
 \begin{table}[t]
 	\centering
@@ -221,18 +221,20 @@ Beyond the comparisons by agent and by configuration, some observations apply to
 		Scope            & Y/Y & Y/Y & N/Y & Y/Y & N/N & Y/Y \\
 		Translation      & Y/Y & Y/Y & Y/N & N/N & Y/Y & N/N \\
 		Readme           & Y/N & Y/N & Y/N & N/N & N/N & N/N \\
-		Agreement        & 4/8 & 4/8 & 3/8 & 6/8 & 8/8 & 8/8 \\
 		\midrule
-		Idiomatic code   & 4/4 & 4/3 & 3/4 & 3/3 & 3/3 & 2/3 \\
-		Reuse            & 5/4 & 5/4 & 4/4 & 3/3 & 3/3 & 3/3 \\
-		Correctness      & 4/3 & 4/3 & 4/3 & 4/3 & 2/2 & 2/2 \\
-		Maintainability  & 4/3 & 4/3 & 3/3 & 4/3 & 2/2 & 2/2 \\
-		Average          & 4.25/3.50 & 4.25/3.25 & 3.50/3.50 & 3.50/3.00 & 2.50/2.50 & 2.25/2.50 \\
+		Agreement        & 4/8 & 4/8 & 3/8 & 6/8 & 8/8 & 8/8 \\
 		\bottomrule
 	\end{tabular}
-	\caption[Results of the reviews]{Results of the reviews, given as reviewer Claude\,/\,reviewer Codex. Each value is the majority (checklist) or the median (scores) of three reviews. \enquote{Builds} is taken from the log of the run. $^\dagger$\,The answer of the reviewer Codex rests mainly on the fixed colors of the app icon, which are the convention in \ac{CTO} (\cref{sec:eval-reviewer}).}
+	\caption[Checklist results of the reviews]{Checklist results of the reviews, given as reviewer Claude\,/\,reviewer Codex. Each value is the majority of three reviews. \enquote{Builds} is taken from the log of the run. The scores are shown in \cref{fig:eval-scores}. $^\dagger$\,The answer of the reviewer Codex rests mainly on the fixed colors of the app icon, which are the convention in \ac{CTO} (\cref{sec:eval-reviewer}).}
 	\label{tab:eval-review}
 \end{table}
+
+\begin{figure}[t]
+	\centering
+	\input{resources/figures/scores-dotplot.tex}
+	\caption[Scores of the two reviewers]{Scores of the six runs by the reviewer Claude and the reviewer Codex. Each mark is the median of three reviews on a scale from 1 to 5. The average is the mean of the four criteria. The two marks of a run are offset vertically only so that equal scores remain visible.}
+	\label{fig:eval-scores}
+\end{figure}
 
 \paragraph{What all runs share.}
 Every app built, and its tests passed with the test vector of the task. Both reviewers traced the moves of the test vector by hand and confirmed the result in all six runs. The algorithm itself is simple, and all agents, including the local model, implemented it correctly. All other observations that apply to every run concern the parts around the algorithm:
@@ -293,7 +295,6 @@ Measured against the requirements from \cref{sec:dev-starting-point}, the result
 % NOTE: the reviewers' conventions file (review/conventions.md) is derived from the rules of the setup's AGENTS.md. Baseline runs are therefore judged against rules they never saw. This is intended (the conventions apply to every contribution), but it favors the setup runs in items such as "Follows repo conventions".
 % Aspects: effort shifts from writing to reviewing; size of the diffs (lines per run); AI-assisted review (review-run skill) as help or risk; would a CTO maintainer merge the results?
 % psychological question: How does the motivation of a new developer change?
-% FIGURE (idea): dot plot of the 24 scores per reviewer (4 criteria x 6 runs), Claude vs. Codex side by side -> shows that the reviewers agree on the OpenCode runs and that Codex is about one point stricter on the cloud runs. Or a table of the within-reviewer spread (see NOTE above).
 
 When an agent writes the code, the effort of the human shifts from writing to reviewing (\cref{sec:research-questions}). As stated in \cref{sec:limitations}, no human review was carried out for comparison. This subsection therefore considers the reviewer's perspective from two sides: what the results of the agents would mean for a reviewer, and how far the AI reviewers could take over parts of the review.
 
@@ -317,7 +318,7 @@ The second kind are comments that are correct but narrow. The reviewer Codex not
 \paragraph{Agreement and consistency of the reviewers.}
 Each reviewer was highly consistent with itself. Of the 42 checklist decisions per reviewer, the three reviews split in only one case for the reviewer Claude and in three cases for the reviewer Codex. Of the 24 scores, seven and five, respectively, differed between the three reviews, and never by more than one point. The wording of the three reviews was often almost identical, partly because the checklist provides the vocabulary. This consistency has a limitation. The majority over three reviews of the same model removes random errors. For example, one review of run~3 miscalculated the test vector and was outvoted by the other two. It does not remove systematic errors, as the icon point, which appeared in all 18 reviews of the reviewer Codex, shows. Such errors are only caught by a second model or by a human.
 
-Between the two reviewers, the agreement was lower. They agreed on all items for the two OpenCode runs, but only on three to six items for the runs of the cloud-based agents. They agree when the result is clearly flawed and differ when it is good. Much of the difference stems from the threshold of a yes-or-no item. The reviewer Codex answers no as soon as one detail is off, while the reviewer Claude records the same detail as a minor point and answers yes. The small shift buttons in run~3, for instance, were noted by both, but only the reviewer Codex answered no. Its scores were accordingly up to one point lower for the cloud-based agents. For a human reviewer who relies on such reviews, this means that the yes-or-no verdict alone says little, and that the comments carry the actual information.
+Between the two reviewers, the agreement was lower. They agreed on all items for the two OpenCode runs, but only on three to six items for the runs of the cloud-based agents. They agree when the result is clearly flawed and differ when it is good. Much of the difference stems from the threshold of a yes-or-no item. The reviewer Codex answers no as soon as one detail is off, while the reviewer Claude records the same detail as a minor point and answers yes. The small shift buttons in run~3, for instance, were noted by both, but only the reviewer Codex answered no. Its scores were accordingly up to one point lower for the cloud-based agents (\cref{fig:eval-scores}). For a human reviewer who relies on such reviews, this means that the yes-or-no verdict alone says little, and that the comments carry the actual information.
 
 \paragraph{Consequences for the review process.}
 Taken together, an AI review can take over a first pass of the review: it reads the whole contribution, checks it against the conventions, and names concrete places with concrete reasons. It does not replace the human reviewer, who has to verify each comment, recognize where a rule does not apply, and judge what the AI reviewers did not find. Two reviewers from different vendors proved useful, since they erred in different ways. A manual review of the same contributions, which would show the actual review time, the requested changes, and the decision to merge, remains future work (\cref{sec:conclusion}).

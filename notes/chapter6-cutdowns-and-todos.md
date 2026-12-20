@@ -97,7 +97,7 @@ In order of usefulness (also left as `% FIGURE` comments in 06evaluation.tex):
 1. **Screenshots of the six final apps side by side** (2 x 3 grid, same input, light mode). Shows how differently the six apps implement the same idea and what "looks good" meant for acceptance. Source: run branches in ~/ab-runs/run-N; transcripts/run-2/run-2-visu.png exists. Fits 6.4 (or 5.x, see the optional TODO in 05implementation.tex).
 2. **Tokens/s and time to first token over the prompts of runs 4 and 8** (line plot, compactions marked). Shows the slowdown with a fuller context and the waits of several minutes after compaction (RQ3). Data: last column of the OpenCode run sheets ("27.9 tok/s · 1.4s ttft"). Fits 6.3 "Time and the local model".
 3. **Interventions per run as stacked horizontal bars** (Report / Hint / Instruction, confirmations hatched, grouped by agent). Shows the step from Claude Code (2 follow-up prompts) to OpenCode (36). Fits 6.1. Alternative: problem categories per run as a small heat map (runs x categories, counts in the NOTE of 6.1).
-4. **Dot plot of the scores** (4 criteria x 6 runs, reviewer Claude vs. Codex side by side). Shows that the reviewers agree on OpenCode and that Codex is about one point stricter on the cloud runs. Fits 6.5. Could replace the score half of Table 10.
+4. **Dot plot of the scores** (4 criteria x 6 runs, reviewer Claude vs. Codex side by side). Shows that the reviewers agree on OpenCode and that Codex is about one point stricter on the cloud runs. Done: Figure 9 (resources/figures/scores-dotplot.tex), placed after Table 10 in 6.4, which now holds only the checklist; referenced from 6.4 and 6.5.
 5. **Prompts vs. average score per run** (scatter, 6 points). Shows that more prompting did not lead to a better result (run 8: most prompts, lowest score). Fits 6.7 Construct validity or 6.1. Probably the weakest, since there are only 6 points.
 
 ## 3. Todos
@@ -106,12 +106,12 @@ In order of usefulness (also left as `% FIGURE` comments in 06evaluation.tex):
 
 Chapter 6:
 
-- [ ] 6.5: which of the six results would you merge after one review round, which need substantial rework, which would you rewrite? (CTO developer judgment)
+- [x] 6.5: which of the six results would you merge after one review round, which need substantial rework, which would you rewrite? (CTO developer judgment)
 - [ ] 6.5: from your proofreading, roughly how many AI comments were correct/relevant vs. wrong/irrelevant? One example of each besides the icon.
-- [ ] 6.6 (optional): one or two sentences from your practice (first person allowed, marked as not measured): how long would an app like this take you without an agent?
-- [ ] 6.1 / 5.5: classification of run 4, prompt 2 (answers to the questions counted as an Instruction). Keep it and state the exception, or change it → adjust Table 8 ("Conf." and R/H/I of run 4).
-- [ ] 6.7: contamination check (see chapter 5).
-- [ ] 6.7 / 5.2.5: blinding check (review/guess-prompt.md): run it, or drop the sentence in sec:exp-data and the todo in 6.7.
+- [x] 6.6 (optional): one or two sentences from your practice (first person allowed, marked as not measured): how long would an app like this take you without an agent?
+- [x] 6.1 / 5.5: classification of run 4, prompt 2 (answers to the questions counted as an Instruction). Keep it and state the exception, or change it → adjust Table 8 ("Conf." and R/H/I of run 4).
+- [x] 6.7: contamination check (see chapter 5).
+- [x] 6.7 / 5.2.5: blinding check (review/guess-prompt.md): run it, or drop the sentence in sec:exp-data and the todo in 6.7.
 
 Chapter 5:
 
@@ -133,11 +133,11 @@ Chapter 5:
 
 Chapter 4 (open \todo items that the runs can now answer):
 
-- [ ] l. 196 / 206: your words on the vendor skills and on generic vs. project-specific knowledge. The runs answer it: the Chakra MCP was never called, chakra-ui-builder was read by Codex and OpenCode only, the own skills were used by all (see 6.2).
-- [ ] l. 212: token overhead of the two MCP servers per agent (from the transcripts).
-- [ ] l. 243: confirm auto-memory off and no connectors at the start of run 1.
-- [ ] l. 268: update the list "once the runs show what works" → Codex loaded the skills (via shell), and the browser check ran in all setup runs.
-- [ ] l. 287: Transferable Guidelines: mark the ones the results support, possibly move them to chapter 7 (see the comment in sec:eval-themes).
+- [x] l. 196 / 206: your words on the vendor skills and on generic vs. project-specific knowledge. The runs answer it: the Chakra MCP was never called, chakra-ui-builder was read by Codex and OpenCode only, the own skills were used by all (see 6.2).
+- [x] l. 212: token overhead of the two MCP servers per agent (from the transcripts).
+- [x] l. 243: confirm auto-memory off and no connectors at the start of run 1.
+- [x] l. 268: update the list "once the runs show what works" → Codex loaded the skills (via shell), and the browser check ran in all setup runs.
+- [x] l. 287: Transferable Guidelines: mark the ones the results support, possibly move them to chapter 7 (see the comment in sec:eval-themes).
 
 ### Spreadsheet (case-studies.ods)
 

@@ -1,0 +1,68 @@
+% Dot plot of the review scores (4 criteria + average x 6 runs, reviewer Claude vs. reviewer Codex).
+% Values: tab:eval-review in 06evaluation.tex (median of three reviews, from review/unblinded*.md).
+% Needs in the preamble: pgfplots (groupplots), tikz libraries calc and shapes.geometric, colors revclaude, revcodex, axisgray.
+\begin{tikzpicture}
+	% y positions (top to bottom): agent header, then its two runs
+	% 0.6 = Claude Code, 1.3 = run 1, 2.2 = run 2 | 3.2 = Codex, 3.9 = run 3, 4.8 = run 7 | 5.8 = OpenCode, 6.5 = run 4, 7.4 = run 8
+	\pgfplotsset{
+		scoreplot/.style={
+			scale only axis, width=2.1cm, height=5.6cm,
+			xmin=0.6, xmax=5.4, ymin=0.2, ymax=7.9, y dir=reverse,
+			xtick={1,2,3,4,5}, ytick=\empty,
+			tick label style={font=\footnotesize},
+			title style={font=\footnotesize, yshift=-3pt, text height=1.6ex, text depth=0.4ex},
+			axis line style={axisgray}, tick style={axisgray},
+			xmajorgrids, grid style={axisgray!35, line width=0.3pt},
+			clip=false,
+		},
+		claude/.style={only marks, mark=*, mark size=2.3pt, color=revclaude,
+			mark options={draw=white, line width=0.6pt}},
+		codex/.style={only marks, mark=diamond*, mark size=3pt, color=revcodex,
+			mark options={draw=white, line width=0.6pt}},
+	}
+	\begin{groupplot}[
+		group style={group size=5 by 1, horizontal sep=0.45cm},
+		scoreplot,
+	]
+	% Helper: Claude dot (slightly above), Codex diamond (slightly below)
+	\newcommand{\scoreRun}[3]{% y, Claude, Codex
+		\addplot[claude] coordinates {(#2,#1-0.13)};
+		\addplot[codex]  coordinates {(#3,#1+0.13)};
+	}
+	% Labels left of the first panel; x in axis units (4.8 units = 2.1cm, so -4.95 is about 2.4cm left of the axis)
+	\newcommand{\scoreLabels}{%
+		\node[anchor=west, font=\footnotesize\bfseries] at (axis cs:-4.95,0.6) {Claude Code};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,1.3) {setup (1)};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,2.2) {baseline (2)};
+		\node[anchor=west, font=\footnotesize\bfseries] at (axis cs:-4.95,3.2) {Codex};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,3.9) {setup (3)};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,4.8) {baseline (7)};
+		\node[anchor=west, font=\footnotesize\bfseries] at (axis cs:-4.95,5.8) {OpenCode};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,6.5) {setup (4)};
+		\node[anchor=west, font=\footnotesize] at (axis cs:-4.5,7.4) {baseline (8)};
+	}
+
+	\nextgroupplot[title={Idiomatic code}]
+	\scoreLabels
+	\scoreRun{1.3}{4}{4} \scoreRun{2.2}{4}{3} \scoreRun{3.9}{3}{4} \scoreRun{4.8}{3}{3} \scoreRun{6.5}{3}{3} \scoreRun{7.4}{2}{3}
+
+	\nextgroupplot[title={Reuse}]
+	\scoreRun{1.3}{5}{4} \scoreRun{2.2}{5}{4} \scoreRun{3.9}{4}{4} \scoreRun{4.8}{3}{3} \scoreRun{6.5}{3}{3} \scoreRun{7.4}{3}{3}
+
+	\nextgroupplot[title={Correctness}]
+	\scoreRun{1.3}{4}{3} \scoreRun{2.2}{4}{3} \scoreRun{3.9}{4}{3} \scoreRun{4.8}{4}{3} \scoreRun{6.5}{2}{2} \scoreRun{7.4}{2}{2}
+
+	\nextgroupplot[title={Maintainability}]
+	\scoreRun{1.3}{4}{3} \scoreRun{2.2}{4}{3} \scoreRun{3.9}{3}{3} \scoreRun{4.8}{4}{3} \scoreRun{6.5}{2}{2} \scoreRun{7.4}{2}{2}
+
+	\nextgroupplot[title={\textbf{Average}}, axis background/.style={fill=axisgray!10}]
+	\scoreRun{1.3}{4.25}{3.50} \scoreRun{2.2}{4.25}{3.25} \scoreRun{3.9}{3.50}{3.50} \scoreRun{4.8}{3.50}{3.00} \scoreRun{6.5}{2.50}{2.50} \scoreRun{7.4}{2.25}{2.50}
+	\end{groupplot}
+
+	% Legend below the panels
+	\node[anchor=north, font=\footnotesize] at ($(group c3r1.south)+(0,-0.55cm)$) {%
+		\tikz\node[circle, fill=revclaude, draw=white, inner sep=2.1pt]{};\ Reviewer Claude
+		\qquad
+		\tikz\node[diamond, fill=revcodex, draw=white, inner sep=2.1pt]{};\ Reviewer Codex
+	};
+\end{tikzpicture}
