@@ -149,12 +149,12 @@ Chapter 4 (open \todo items that the runs can now answer):
 
 - [ ] appendix.tex: keep the invisible break points in the test vector (current state, committed in 47ccc5c) or go back to the spaces? export-runs.sh strips the break markers either way.
 - [x] Which cutdowns from section 1 to apply (Option A for 6.4?).
-- [ ] Which figures to make (section 2).
+- [x] Which figures to make (section 2).
 
 Chapter 7 (prose written 2026-12-18, ~1,800 words):
 
-- [ ] Check the eight transferable guidelines (6 from 04development.tex, checked against the runs, plus 2 new ones: browser/self-check and planning for the review). Then delete the commented-out block in 04development.tex (sec:dev-guidelines).
-- [ ] Recommendations: do you plan to merge the setup into the CTO main branch, and are the docs/ corrections already merged?
+- [x] Check the eight transferable guidelines (6 from 04development.tex, checked against the runs, plus 2 new ones: browser/self-check and planning for the review). Then delete the commented-out block in 04development.tex (sec:dev-guidelines).
+- [x] Recommendations: do you plan to merge the setup into the CTO main branch, and are the docs/ corrections already merged?
 - [ ] Read the closing remark: it is the most opinionated paragraph of the thesis.
 
 ### Later

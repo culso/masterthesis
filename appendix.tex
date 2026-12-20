@@ -5,7 +5,7 @@
 % The following prompt was given to all agents in both configurations at the start of each run (\cref{sec:exp-tasks}).
 
 % The test vector has invisible break points (escapechar §) so that the long strings can wrap; the printed strings contain no spaces, as in the prompt given to the agents.
-\begin{lstlisting}[language=Markdown,escapechar=§]
+\begin{lstlisting}[language=Markdown]
 ### Prompt for Box Cipher
 Build a CTO app for the Crypto Box cipher (slug cryptobox).
 
@@ -24,9 +24,9 @@ https://www.ciphermachinesandcryptology.com/en/cryptobox.htm
 - Decryption is done by applying the moves in reverse order, with the opposite direction, then reading the characters out row by row.
 
 ### Test vector
-Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK§\allowbreak§QUARTZJUDGEMYVOWXXXX"
+Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK QUARTZJUDGEMYVOWXXXX"
 Key = "3R GU 0L 0L AD BU 0L 4R HU 4L"
-Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK§\allowbreak§IMARTZXXDGQQYVOWCTXX"
+Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK IMARTZXXDGQQYVOWCTXX"
 
 ### Must have
 - encryption and decryption
