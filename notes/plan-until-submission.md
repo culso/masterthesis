@@ -32,7 +32,7 @@
 - [x] Apply the chosen chapter 6 cuts
 - [x] Make the chosen figure(s), at most the screenshot grid if time is short
 - [x] Fill in the AI-usage table and the declaration in main.tex
-- [ ] Remaining verify/cite todos in chapters 2–3 (7 items) and the chapter 4 todos that the runs now answer
+- [x] Remaining verify/cite todos in chapters 2–3 (7 items) and the chapter 4 todos that the runs now answer
 - [x] Commit
 
 ### Sunday: read

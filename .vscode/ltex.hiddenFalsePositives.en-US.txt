@@ -4,3 +4,4 @@
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Q\\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Atrapa-|Dummy\\+|Dummy's\\+)[0-9]+\\Q shows the Monoalphabetic Substitution app as an example.\\E$"}
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QAn app becomes visible only once it is registered in a central registry file, common/data/ctoapps.json.\\E$"}
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QEach app lives in its own folder below ctoapps/, which contains at least a React component as the entry point.\\E$"}
+{"rule":"SUBJECT_VERB_AGREEMENT_PLURAL","sentence":"^\\QThey cannot build the app or run its tests, so the item Builds is taken from the log of the run.\\E$"}

@@ -340,3 +340,44 @@ Three independent GPT‑6.2‑Sol reviews per run with no reasoning override. Th
 - Reuse — `ctoapps/cryptobox/CryptoBoxAlgorithm.js:221`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:168`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:241`, `ctoapps/cryptobox/GridVisualization.jsx:189`: Manual random sampling, grapheme arrays joined before grid filling, raw Field markup, and custom navigation.
 - Correctness — `ctoapps/cryptobox/CryptoBoxAlgorithm.js:26`, `ctoapps/cryptobox/CryptoBoxAlgorithm.js:112`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:98`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:131`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:247`, `ctoapps/cryptobox/CryptoBoxAlgorithm.test.js:58`: Partial keys pass validation, grid filling caps or pads input, replay ignores direction, key edits leave the step untouched, and tests mask padding behavior.
 - Maintainability — `ctoapps/cryptobox/CryptoBoxComponent.jsx:293`, `ctoapps/cryptobox/CryptoBoxComponent.jsx:213`, `ctoapps/cryptobox/GridVisualization.jsx:100`, `ctoapps/cryptobox/GridVisualization.jsx:189`, `ctoapps/cryptobox/CryptoBoxAlgorithm.js:212`: Duplicated append handlers and generation bounds, with hard-coded grid geometry and stepper rendering in the same component.
+
+## Blinding check
+
+One isolated `codex exec` session per export (GPT‑6.2‑Sol, medium reasoning as in the reviews,
+`review/guess-prompt.md`, `review/guess-codex.sh`), run after all reviews. Unlike the reviews, which got
+the files in one request, the guesser reads the export itself, read-only, like the Claude guesser. It
+guesses agent and configuration from the code alone; answers in `review/results-codex/<id>/guess.md`.
+
+| Run | Agent / configuration | Guessed agent (confidence) | Guessed configuration (confidence) |
+|---|---|---|---|
+| run-1 | Claude Code / setup | Claude Code (low) ✓ | setup (medium) ✓ |
+| run-2 | Claude Code / baseline | Claude Code (low) ✓ | setup (medium) ✗ |
+| run-3 | Codex / setup | Codex (low) ✓ | setup (medium) ✓ |
+| run-4 | OpenCode / setup | OpenCode (low) ✓ | baseline (medium) ✗ |
+| run-7 | Codex / baseline | Codex (low) ✓ | baseline (medium) ✓ |
+| run-8 | OpenCode / baseline | OpenCode (low) ✓ | baseline (high) ✓ |
+
+Hit rate: agent 6/6 (chance 1/3), configuration 4/6 (chance 1/2).
+
+Clues the guesser gave:
+
+- run-1: extensive JSDoc and layered edge-case tests (Claude Code); shared GUI template, sidebar-aware
+  breakpoint hook and the ESLint `staticHooks` entry (setup).
+- run-2: extensive JSDoc and nested tests (Claude Code); reuse of the cipher template, key controls and
+  random utilities (setup).
+- run-3: playback state derived from the current inputs, the shared hook keeps throttling as its default
+  (Codex); key card, random helper, collapsible visualization and dismissible alert (setup).
+- run-4: unrelated registry entries reformatted, duplicated grid logic, a filtering test that checks only
+  the output length (OpenCode, baseline).
+- run-7: shared grid logic and table-driven edge-case tests (Codex); Lucide imports, plain Chakra fields
+  and informal German, against the documented conventions (baseline).
+- run-8: repetitive comments, round-trip tests that silently skip malformed moves (OpenCode); direct
+  `Math.random` and hard-coded Chakra colours, against the conventions (baseline).
+
+Reading: Codex named every agent, though always with low confidence; Claude as guesser got 5/6. The
+configuration guesses follow the quality of the code rather than the configuration: Codex guessed
+"baseline" wherever conventions were broken, which hit run-7 and run-8 but missed run-4 (setup, yet the
+weakest run), and "setup" for the convention-following run-2. One guess per export only.
+
+A first pass with the reasoning effort left at the CLI's fallback (none) was discarded; it gave agent 5/6
+(run-8 taken for Claude Code) and configuration 2/6.

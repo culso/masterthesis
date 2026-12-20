@@ -9,15 +9,19 @@ This is Michael Heep's master's thesis (LaTeX), title: "Evaluating and Improving
 ## Build commands
 
 Build the PDF (runs pdflatex -> biber -> pdflatex -> pdflatex):
+
 ```
 ./build.sh main.tex
 ```
+
 Add `-v` for verbose/full compiler output; without it, only warnings and errors are shown.
 
 Word count per section (requires `detex`):
+
 ```
 ./count.sh
 ```
+
 `count.sh` has a hard-coded `sections` array listing the per-section `.tex` files. When adding, removing, or renaming a section file, update both that array and the `\include` list in `main.tex`.
 
 Generated build artifacts (`*.aux`, `*.bbl`, `*.bcf`, `*.blg`, `*.log`, `*.xml`, `*.toc`) are gitignored; only `main.pdf` is committed intentionally.
@@ -44,7 +48,7 @@ Inline `%` comments in the section files hold detailed, evolving notes on planne
 
 ## Working conventions
 
-- Author is Michael Heep; examiners are Prof. Dr. Bernhard Esslinger and Prof. Dr. Roland Wismüller.
+- Author is Michael Heep; examiners are Prof. Bernhard Esslinger and Prof. Dr. Roland Wismüller.
 - Abstract/Kurzzusammenfassung: German summary (`Kurzzusammenfassung`) and English `Abstract` are both required near the top of `main.tex`, currently both TODO. Write them last, since they summarise results.
 - The thesis references "CTO" as shorthand for CrypTool-Online throughout planning comments.
 - Scope is deliberately limited: not a full N-apps x M-approaches x K-agents matrix, but a qualitative multi-case study of six cases: three agents (Claude Code, Codex, OpenCode) x two configurations (baseline vs. setup), all on one app (Crypto Box). Run IDs are 1-4, 7 and 8.

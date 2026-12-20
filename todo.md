@@ -1,1 +1,0 @@
-- test setup under mac os and windows

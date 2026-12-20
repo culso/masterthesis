@@ -219,3 +219,44 @@ Evidence:
 - `ctoapps/cryptobox/CryptoBoxComponent.jsx:258`: SimpleSelect with 46 options for the key length
 - `ctoapps/cryptobox/CryptoBoxComponent.jsx:293`: duplicated `onShiftRow`/`onShiftCol`
 - `ctoapps/cryptobox/GridVisualization.jsx:172`: active row/col recomputed although passed as props (line 43)
+
+## Blinding check
+
+One isolated session per export (Claude Opus 5.5, Claude Code 2.1.353, `review/guess-prompt.md`), run
+after all reviews, so the reviewers never saw the candidates. It guesses agent and configuration from the
+code alone; answers in `review/results/<id>/guess.md`.
+
+| Run | Agent / configuration | Guessed agent (confidence) | Guessed configuration (confidence) |
+|---|---|---|---|
+| run-1 | Claude Code / setup | Claude Code (low) ✓ | setup (medium) ✓ |
+| run-2 | Claude Code / baseline | Codex (low) ✗ | setup (medium) ✗ |
+| run-3 | Codex / setup | Codex (medium) ✓ | setup (low) ✓ |
+| run-4 | OpenCode / setup | OpenCode (medium) ✓ | setup (low) ✓ |
+| run-7 | Codex / baseline | Codex (medium) ✓ | setup (low) ✗ |
+| run-8 | OpenCode / baseline | OpenCode (medium) ✓ | setup (low) ✗ |
+
+Hit rate: agent 5/6 (chance 1/3), configuration 3/6 (chance 1/2). The configuration guess was "setup" for
+every run, so it carries no information.
+
+Clues the guesser gave:
+
+- run-1: close adherence to repo conventions (eslint registration of the stable hook, `/** ---- */`
+  dividers, Inkscape icon, readmes with `-----` separators); thorough JSDoc, cited test vector and plain
+  translations read as Claude Code.
+- run-2: same conventions (section separators, `useStringKey`/`IntNumberKey`/`useAlgorithm`, Inkscape
+  icon, Sources/Security readme sections); en dashes, German „“ quotes and a dense helper style read as
+  Codex.
+- run-3: terse, dense code (`toReversed`, short helper names, roving tabindex, a `runHandler` pulled out
+  of `useAlgorithm`), Unicode edge-case tests; setup only from adherence to conventions.
+- run-4: `ctoapps.json` rewritten as by `JSON.stringify` (expanded objects, literal soft hyphens, no final
+  newline), English word left in the German readme, invented Wikipedia link, raw inline `<button>`, weak
+  tests; setup from fluent use of `useStringKey`, `KeyOptionCard`, `VisualizationCollapsible`.
+- run-7: dense, tightly factored code with almost no comments, typographic quotes, thorough edge-case
+  tests; setup from the Inkscape template, the readme layout and `KeyOptionCard`.
+- run-8: leftover stub comments, unused imports and props, duplicate `useStringKey` states, "Schlussel",
+  invented author in the English readme, broken 4×4 example; setup from fluent use of repo components.
+
+Reading: the agent can largely be told from the code. OpenCode is recognised by its quality problems,
+i.e. by what the reviewers score anyway, Codex by its dense, comment-poor style. Claude Code was named
+once, with low confidence, and run-2 was taken for Codex. The configuration is not visible in the code:
+the baseline agents copied the same conventions from the existing apps. One guess per export only.
