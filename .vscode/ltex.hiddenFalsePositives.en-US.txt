@@ -1,2 +1,6 @@
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QCite a methodological reference for (multi-)case study research, e.g. Yin or Runeson & Höst.\\E$"}
 {"rule":"EN_A_VS_AN","sentence":"^\\QAn \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Atrapa-|Dummy\\+|Dummy's\\+)[0-9]+\\Q is a neural network that has been trained on very large amounts of text to predict how a given text continues.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Q[The Monoalphabetic Substitution app in CrypTool-Online]The Monoalphabetic Substitution app uses the input/output template with an options sidebar and offers a collapsible visualization and a button to run the encryption in Python.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Q\\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Atrapa-|Dummy\\+|Dummy's\\+)[0-9]+\\Q shows the Monoalphabetic Substitution app as an example.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QAn app becomes visible only once it is registered in a central registry file, common/data/ctoapps.json.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QEach app lives in its own folder below ctoapps/, which contains at least a React component as the entry point.\\E$"}

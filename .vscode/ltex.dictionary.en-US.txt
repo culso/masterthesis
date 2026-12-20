@@ -2,3 +2,6 @@ unconfigured
 CrypTool
 Pyodide
 readme
+readmes
+CrypTool-Online
+json
