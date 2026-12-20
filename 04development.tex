@@ -69,14 +69,14 @@ The analysis was complemented by two further sources. The first are my own earli
 
 \paragraph{Requirements for the agent setup.}
 From this analysis, the following requirements for the agent setup are derived:
-\begin{enumerate}
-	\item[\textbf{R1}] \emph{Make the implicit knowledge explicit.} The setup has to state what an agent cannot reliably infer from the code: how an app is wired into the website, which conventions apply, and where reusable parts can be found.
-	\item[\textbf{R2}] \emph{Prioritize reuse.} The agent has to be steered towards the existing template, components, and helper functions before it writes new code.
-	\item[\textbf{R3}] \emph{Include the recurring checks.} Bilingual texts, narrow screens, dark mode, readmes, and the registry entry have to be checked as part of every app. The developer should not have to request these checks each time.
-	\item[\textbf{R4}] \emph{Correct the outdated knowledge.} The setup has to resolve conflicts between the code, the documentation, and the generic knowledge of the model. This applies in particular to Chakra~UI version~3 and the project's own theme.
-	\item[\textbf{R5}] \emph{Work with all three agents.} Claude Code, Codex, and OpenCode read their instructions, skills, and tool configurations from different places. The same content has to reach all of them without being maintained in several copies.
-	\item[\textbf{R6}] \emph{Keep the context small.} The setup must not add more to the context of the agent than necessary, since context files do not generally improve the success rate of agents but raise their costs~\cite{Gloaguen2026EvaluatingAA}. This requirement is particularly important for the locally hosted model with its limited context window.
-	\item[\textbf{R7}] \emph{Support contributors who are new to the project.} The setup has to help an agent explain its decisions briefly and account for the contributor's limited familiarity with the codebase.
+\begin{enumerate}[label=\textbf{R\arabic*}, ref=R\arabic*, leftmargin=*]
+	\item \label{req:implicit} \emph{Make the implicit knowledge explicit.} The setup has to state what an agent cannot reliably infer from the code: how an app is wired into the website, which conventions apply, and where reusable parts can be found.
+	\item \label{req:reuse} \emph{Prioritize reuse.} The agent has to be steered towards the existing template, components, and helper functions before it writes new code.
+	\item \label{req:checks} \emph{Include the recurring checks.} Bilingual texts, narrow screens, dark mode, readmes, and the registry entry have to be checked as part of every app. The developer should not have to request these checks each time.
+	\item \label{req:knowledge} \emph{Correct the outdated knowledge.} The setup has to resolve conflicts between the code, the documentation, and the generic knowledge of the model. This applies in particular to Chakra~UI version~3 and the project's own theme.
+	\item \label{req:works} \emph{Work with all three agents.} Claude Code, Codex, and OpenCode read their instructions, skills, and tool configurations from different places. The same content has to reach all of them without being maintained in several copies.
+	\item \label{req:smallctx} \emph{Keep the context small.} The setup must not add more to the context of the agent than necessary, since context files do not generally improve the success rate of agents but raise their costs~\cite{Gloaguen2026EvaluatingAA}. This requirement is particularly important for the locally hosted model with its limited context window.
+	\item \label{req:support} \emph{Support contributors who are new to the project.} The setup has to help an agent explain its decisions briefly and account for the contributor's limited familiarity with the codebase.
 \end{enumerate}
 The following subsection describes the design principles with which the setup meets these requirements.
 

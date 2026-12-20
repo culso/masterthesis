@@ -31,11 +31,11 @@ A second, older problem exists independently of so called \ac{AI} tooling. A dev
 
 The overarching goal of this thesis is to understand whether, and under which conditions, \ac{LLM}-based agents make it easier for a new contributor to work productively in a large existing software project. This goal is broken down into the following research questions:
 
-\begin{enumerate}
-	\item[\textbf{RQ1}] Can \ac{LLM}-based agents make it easier for a new contributor to work in a large software project such as \acl{CTO}?
-	\item[\textbf{RQ2}] What is possible with current cloud-based \ac{LLM} agents in this context, and what are their limitations?
-	\item[\textbf{RQ3}] What is possible with current offline \ac{LLM} agents in this context, and what are their limitations?
-	\item[\textbf{RQ4}] What is the effect on a reviewer once such an agent-supported process is applied?
+\begin{enumerate}[label=\textbf{RQ\arabic*}, ref=RQ\arabic*, leftmargin=*]
+	\item \label{rq:newcomer} Can \ac{LLM}-based agents make it easier for a new contributor to work in a large software project such as \acl{CTO}?
+	\item \label{rq:cloud} What is possible with current cloud-based \ac{LLM} agents in this context, and what are their limitations?
+	\item \label{rq:offline} What is possible with current offline \ac{LLM} agents in this context, and what are their limitations?
+	\item \label{rq:reviewer} What is the effect on a reviewer once such an agent-supported process is applied?
 \end{enumerate}
 
 RQ1 is the core question of this thesis and is answered through the case studies. RQ2 and RQ3 refine it with regard to the available technology: They motivate the selection of agents and define what has to be observed during the experiments, namely where an agent succeeds autonomously, where it gets stuck, and where it needs intervention. RQ4 addresses a consequence that is easily overlooked: When an agent writes the code, the human effort shifts from writing to reviewing. Whether this shift is a net benefit for the project can only be judged if the reviewer's perspective is evaluated as well.
@@ -75,10 +75,22 @@ With regard to the research questions, RQ1 is answered by the case studies as a 
 % Not all LLMs can be investigated, but a selection of them (e.g., Claude Code, Codex, OpenCode, Antigravity)
 % Not all approaches can be investigated, but a selection of them (e.g., with/without tools, with/without skills, etc.)
 % Not all apps can be implemented: only one app (Crypto Box)
-% TIP: Add: possible training-data contamination if the task's app (or a similar implementation) is publicly available.
 % TIP: Add: setup developed and all runs done on Linux only; Windows (git symlinks for .claude/skills -> Claude Code may not find the skills) out of scope, see sec:dev-three-agents. E.g.: "The setup was developed and used on Linux only. Other operating systems, such as Windows, were not tested."
 
-The scope of this thesis is deliberately limited in several respects. Not all available agents can be covered. Instead, three agents are selected: Claude Code and Codex as representatives of cloud-based agents, and OpenCode as an open-source agent that can be run with a locally hosted model. Likewise, only two configurations are compared, the unconfigured agent and the agent with the developed setup. Development without an agent is not part of the comparison, so the answer to RQ1 rests on how well the agents work in the project, not on a measured comparison with working without one. Since the setup is evaluated as a whole, the individual effects of the context file, the skills, and the tools cannot be separated. In addition, only a single \ac{CTO} app is implemented. All comparisons therefore rest on one task, and the results may differ for apps of other complexity. Each case is run only once. Since agents behave non-deterministically, a repeated run with the same agent and configuration may lead to a different result. Because OpenCode is the only agent that uses a local model, differences between OpenCode and the other agents cannot be attributed to either the agent or the model alone. In addition, the local model runs on consumer hardware that is considerably slower than the servers of the cloud providers, so the duration of the OpenCode runs cannot be compared with that of the other agents. Furthermore, the author both develops the agent setup and evaluates the cases, which may bias the assessment. The blind review reduces this bias but cannot remove it entirely, since the author also defined the evaluation criteria. In addition, the results are reviewed only by AI reviewers. No manual review by a \ac{CTO} maintainer is carried out for comparison, so RQ4 can only be answered from the AI reviews and the author's experience as a developer of \ac{CTO}, not from the observed effort of a human reviewer. The results are therefore illustrative rather than statistically generalizable. Moreover, both the agents and the underlying models evolve rapidly. Consequently, the observations reflect the versions available at the time of writing and may not hold for future releases.
+The scope of this thesis is deliberately limited in several aspects:
+
+\begin{enumerate}[label=\textbf{L\arabic*}, ref=L\arabic*, leftmargin=*, widest=10]
+	\item \label{lim:agents} \emph{Selection of agents.} Not all available agents can be covered. Instead, three agents are selected: Claude Code and Codex as representatives of cloud-based agents, and OpenCode as an open-source agent that can be run with a locally hosted model.
+	\item \label{lim:configs} \emph{Two configurations.} Only two configurations are compared, the unconfigured agent and the agent with the developed setup. Development without an agent is not part of the comparison, so the answer to RQ1 rests on how well the agents work in the project, not on a measured comparison with working without one.
+	\item \label{lim:setup-whole} \emph{Setup as a whole.} Since the setup is evaluated as a whole, the individual effects of the context file, the skills, and the tools cannot be separated.
+	\item \label{lim:one-app} \emph{One app.} Only a single \ac{CTO} app is implemented. All comparisons therefore rest on one task, and the results may differ for apps of other complexity.
+	\item \label{lim:one-run} \emph{One run per case.} Each case is run only once. Since agents behave non-deterministically, a repeated run with the same agent and configuration may lead to a different result.
+	\item \label{lim:local-model} \emph{Agent and model coupled.} Because OpenCode is the only agent that uses a local model, differences between OpenCode and the other agents cannot be attributed to either the agent or the model alone.
+	\item \label{lim:hardware} \emph{Consumer hardware.} The local model runs on consumer hardware that is considerably slower than the servers of the cloud providers, so the duration of the OpenCode runs cannot be compared with that of the other agents.
+	\item \label{lim:author} \emph{Role of the author.} The author both develops the agent setup and evaluates the cases, which may bias the assessment. The blind review reduces this bias but cannot remove it entirely, since the author also defined the evaluation criteria.
+	\item \label{lim:ai-review} \emph{AI reviewers only.} The results are reviewed only by AI reviewers. No manual review by a \ac{CTO} maintainer is carried out for comparison, so RQ4 can only be answered from the AI reviews and the author's experience as a developer of \ac{CTO}, not from the observed effort of a human reviewer.
+	\item \label{lim:versions} \emph{Versions.} Both the agents and the underlying models evolve rapidly. Consequently, the observations reflect the versions available at the time of writing and may not hold for future releases.
+\end{enumerate}
 
 \subsection{Structure}
 \label{sec:structure}
