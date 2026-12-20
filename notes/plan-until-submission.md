@@ -19,7 +19,7 @@
   - blinding check: run it or drop it (dropped)
   - run 4, prompt 2 classification (prompt 2 deleted)
   - appendix line breaks: break points or spaces (compare how it looked before)
-- [ ] Judgment todos, where already clear:
+- [x] Judgment todos, where already clear:
   - which results you would merge (done)
   - share of correct AI comments
   - guidelines in chapter 7

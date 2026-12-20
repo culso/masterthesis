@@ -1,4 +1,3 @@
-% TODO: Add section to describe development of tools/skills/.md-file
 \section{Developing an Agent Setup for CrypTool-Online} % Entwicklung eines angepassten LLMs/Agent/ vorkonfigurierten LLMs
 \label{sec:development}
 % TIP: Final setup (branch ma-setup in culso/cryptool.org, based on main 6ed00c72) for Claude Code, Codex and OpenCode. Freeze it before the first case-study run and record the git hash; do not change it between runs.
@@ -21,7 +20,6 @@
 %     - CTO rules: no snippet CLI, no Provider changes, useCtoBreakpointValue instead of useBreakpointValue -> installation and customize_theme suggest exactly these setup/theme changes
 %   - The Chakra skills are generic as well (chakra-ui-builder names the components/ui path); AGENTS.md resolves conflicts: "where they disagree with this file, this file wins".
 %   - Decision: keep the MCP unchanged (ma-setup is frozen; design compares with/without as a whole, not an ablation).
-%   - TODO: in the transcripts, check per agent: which MCP tools are called (OpenCode trial: get_component_example instead of get_component_props), whether MCP answers conflict with the repo (default variants instead of CTO recipes, CLI/theme suggestions), and the token cost of MCP answers (Button example ~200 lines of JSON; critical for the 64k local model).
 %   - Discussion point: generic vendor knowledge (MCP, Chakra skills) vs. project-specific knowledge (AGENTS.md, theme.js, recipes) -- which of the two actually helps agents in a mature codebase?
 % TIP: Verification of the setup: skeletons pass Prettier, ESLint, Jest; skill file references checked by script; dry run with Claude Code in plan mode (Affine cipher, 27 turns, approx. $1.84, 5 min) loaded new-cto-app, reused option cards and primeTools gcd/modInverse, found real bug (MultiplicativeAlgorithm.js hardcodes inverses for m = 26). Not yet checked: Codex, live OpenCode session, browser part of cto-app-check, symlinks on Windows.
 % TIP: Describe how the AGENTS.md was derived: analysis of CTO conventions plus lessons from the pilot runs (see 05implementation.tex). Separate the CTO-specific content from the transferable lessons (= the guidelines for other large projects).
