@@ -115,21 +115,21 @@ Chapter 6:
 
 Chapter 5:
 
-- [ ] Cite the Crypto Box source website (ciphermachinesandcryptology.com) as a bib entry.
-- [ ] Contamination check: are Crypto Box implementations public (GitHub, other CrypTool versions)?
+- [x] Cite the Crypto Box source website (ciphermachinesandcryptology.com) as a bib entry.
+- [x] Contamination check: are Crypto Box implementations public (GitHub, other CrypTool versions)?
 - [x] Codex: subscription or API key?
 - [x] Did OpenCode start in its plan agent?
 - [x] Qwen3.6-35B-A3B model card: verify the parameters and license, and cite it. Also check whether it recommends `preserve_thinking` for agentic use.
 - [ ] Verify the architecture of the layers without full attention (KV cache paragraph).
-- [ ] Appendix: llama-server command and opencode.jsonc.
-- [ ] Source of the token numbers per agent (Claude Code)
-- [ ] Questions to the agents missing from the logs (run 7: "Explain to me the 'Use result as input' button", run 8: "Do you have capabilities to see the website"): count them as prompts or not?
+- [x] Appendix: llama-server command and opencode.jsonc.
+- [x] Source of the token numbers per agent (Claude Code)
+- [x] Questions to the agents missing from the logs (run 7: "Explain to me the 'Use result as input' button", run 8: "Do you have capabilities to see the website"): count them as prompts or not?
 - [x] Number of compactions in run 4.
 - [x] tab:agent-versions: context window of Claude Code (1M vs. 400k), GPT-6.2-Sol (tbd), Qwen version (tbd).
-- [ ] Optional: what /skills and /mcp listed at the start of runs 1 and 2.
-- [ ] Optional: source of the sampling parameters (OpenCode or GGUF defaults).
-- [ ] Re-read the sentence "To make room for it, ..." in sec:exp-agents ("it" may wrongly refer to the encoder).
-- [ ] Icon figure (resources/icons.pdf): one figure with six subfigures (`\usepackage{subcaption}`), 2 x 3 grid, rows = baseline/setup, columns = agents, subcaptions like "Claude Code, baseline", shared caption stating the layout. Not the combined image (no labels, Inkscape font) and not six separate figures (six figure numbers). Needs six separate icon files: preferably the original SVG from each run branch converted to PDF (`rsvg-convert -f pdf`), otherwise cut icons.pdf into six. Check which icon belongs to which run.
+- [x] Optional: what /skills and /mcp listed at the start of runs 1 and 2.
+- [x] Optional: source of the sampling parameters (OpenCode or GGUF defaults).
+- [x] Re-read the sentence "To make room for it, ..." in sec:exp-agents ("it" may wrongly refer to the encoder).
+- [x] Icon figure (resources/icons.pdf): one figure with six subfigures (`\usepackage{subcaption}`), 2 x 3 grid, rows = baseline/setup, columns = agents, subcaptions like "Claude Code, baseline", shared caption stating the layout. Not the combined image (no labels, Inkscape font) and not six separate figures (six figure numbers). Needs six separate icon files: preferably the original SVG from each run branch converted to PDF (`rsvg-convert -f pdf`), otherwise cut icons.pdf into six. Check which icon belongs to which run.
 
 Chapter 4 (open \todo items that the runs can now answer):
 

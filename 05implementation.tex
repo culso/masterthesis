@@ -51,7 +51,7 @@ This subsection describes the task given to the agents, the two configurations a
 %   - Why this app: not in the repo, small enough for one session, but needs a visualization, texts in two languages and a responsive layout, i.e. exactly the conventions the setup addresses (R1-R4 in sec:dev-starting-point)
 % FIXED 2026-12-17: the test vector in appendix.tex had two stray spaces ("BLACK QUARTZ", "BJUCK IMARTZ") that were not in the prompt the agents received (notes/prompts.md, all transcripts). review/export-runs.sh copies the spec from appendix.tex, so the reviewers saw the wrong vector -> their comment "test vector changed without a note" / "drops the spec's stray space" is an artifact (see note in sec:eval-reviewer).
 
-All six cases implement the same app, the Crypto Box~\cite{Rijmenants2022CryptoBox}. It is a transposition cipher. The plaintext is written row by row into a square grid of $10 \times 10$ cells. The key is a sequence of moves. Each move shifts one row to the left or right, or one column up or down, by one cell. A move is written as the identifier of the row (0--9) or column (A--J), followed by its direction, for example \texttt{3R} or \texttt{GU}. After all moves have been applied, the ciphertext is read out row by row. Decryption applies the opposite moves in reverse order.
+All six cases implement the same app, Crypto Box~\cite{Rijmenants2022CryptoBox}. It is a transposition cipher. The plaintext is written row by row into a square grid of $10 \times 10$ cells. The key is a sequence of moves. Each move shifts one row to the left or right, or one column up or down, by one cell. A move is written as the identifier of the row (0--9) or column (A--J), followed by its direction, for example \texttt{3R} or \texttt{GU}. After all moves have been applied, the ciphertext is read out row by row. Decryption applies the opposite moves in reverse order.
 
 The app was chosen for three reasons. First, it does not yet exist in \ac{CTO}. Second, its algorithm is simple enough for a single session, so the effort lies less in the cryptography than in fitting the app into the project. Third, it nevertheless requires everything that makes a \ac{CTO} app more than an algorithm: an interactive visualization, texts in English and German, readmes, a registry entry, an icon, and a layout that works on narrow screens and in dark mode. These are exactly the conventions that the agent setup addresses (R1--R4 in \cref{sec:dev-starting-point}). The main difficulty lies in the visualization. The user should be able to step through the key and to shift rows and columns with buttons around the grid, which in turn changes the key.
 
@@ -205,7 +205,7 @@ As described in \cref{sec:research-approach}, the review is carried out by two \
 % Facts: run 1 used the skills new-cto-app, cto-texts and cto-app-check and the Playwright MCP server; it did not use the Chakra UI skills or the Chakra UI MCP server (no call in the transcript). Run 2: Explore subagent (58 s), headless Chromium driven via the Chrome DevTools Protocol by a self-written script. Diffs: run 1 10 files, +1318; run 2 8 files, +1358 (git diff against the start commit).
 % For sec:eval-setup-effect, not here: on this app the baseline is not worse than the setup (fewer prompts, same score by both reviewers' standards, fewer input tokens, but 3 min longer) -> possible ceiling effect of a strong model on a small app.
 
-Claude Code implemented the Crypto Box in both configurations, which results in two runs. Both runs used version~2.1.337 with Claude Opus~5.5 at medium effort. The resulting visualizations of both runs can be seen in \cref{fig:cs-claude-visu}.
+Claude Code implemented Crypto Box in both configurations, which results in two runs. Both runs used version~2.1.337 with Claude Opus~5.5 at medium effort. The resulting visualizations of both runs can be seen in \cref{fig:cs-claude-visu}.
 
 \begin{figure}
 	\centering
@@ -239,7 +239,7 @@ Both runs reached an accepted result. The baseline run needed no follow-up promp
 % Facts: run 3 read SKILL.md of new-cto-app, chakra-ui-builder, cto-texts and cto-app-check plus the reuse catalogue with shell commands (Codex has no separate skill tool); 25 Playwright MCP calls (17 browser_run_code_unsafe, 6 browser_close, 2 browser_evaluate); no Chakra UI MCP call. Run 7: wrote a Python script with headless Chromium (/tmp/run7-cryptobox-browser.py); ran npm test 10x, npm run lint 6x. Diffs: run 3 10 files, +966/-32 (incl. common/features/cto-gui-template/useAlgorithm.js); run 7 8 files, +909.
 % Background: report of a CTO developer with Codex and GPT 5.5 on the M-209 app (notes/userReports.md) -> may be used for comparison in sec:eval-agents
 
-Codex implemented the Crypto Box in both configurations with version~0.177.1 and GPT-6.2-Sol at medium reasoning effort. Unlike Claude Code, Codex presented a revised plan after most corrections and waited for a written confirmation. As described in \cref{sec:exp-protocol}, these confirmations are counted as instructions.
+Codex implemented Crypto Box in both configurations with version~0.177.1 and GPT-6.2-Sol at medium reasoning effort. Unlike Claude Code, Codex presented a revised plan after most corrections and waited for a written confirmation. As described in \cref{sec:exp-protocol}, these confirmations are counted as instructions.
 
 \begin{figure}
 	\centering
@@ -284,7 +284,7 @@ Both runs reached an accepted result. The baseline run needed 19 prompts, the ru
 % Facts run 8: no browser tool, no own browser script; when asked, the agent answered that it could not see the website (transcript); screenshots pasted by the author (prompts 16, 25, 26, 28), which the model could read through the vision encoder. Compactions in prompts 3, 18, 30 and 36 (run sheet). Diff: 9 files, +1516 (incl. the Next.js AGENTS.md).
 % TODO: number of compactions in run 4.
 
-OpenCode implemented the Crypto Box in both configurations with version~2.3.0 and Qwen3.6 as the local model, as described in \cref{sec:exp-agents}. Since the model generates text much more slowly than the cloud-based models, both runs took hours rather than minutes. Their durations can only be compared with each other (\cref{sec:limitations}).
+OpenCode implemented Crypto Box in both configurations with version~2.3.0 and Qwen3.6 as the local model, as described in \cref{sec:exp-agents}. Since the model generates text much more slowly than the cloud-based models, both runs took hours rather than minutes. Their durations can only be compared with each other (\cref{sec:limitations}).
 
 \begin{figure}
 	\centering
