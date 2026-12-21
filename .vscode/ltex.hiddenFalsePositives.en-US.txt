@@ -5,3 +5,4 @@
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QAn app becomes visible only once it is registered in a central registry file, common/data/ctoapps.json.\\E$"}
 {"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QEach app lives in its own folder below ctoapps/, which contains at least a React component as the entry point.\\E$"}
 {"rule":"SUBJECT_VERB_AGREEMENT_PLURAL","sentence":"^\\QThey cannot build the app or run its tests, so the item Builds is taken from the log of the run.\\E$"}
+{"rule":"PCT_SINGULAR_NOUN_PLURAL_VERB_AGREEMENT","sentence":"^\\QThe metadata include the agent version, the model and its settings, the start commit, and the hash of the context file.\\E$"}
