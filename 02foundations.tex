@@ -121,16 +121,16 @@ A model and a harness together form a complete agent. Both parts can come from t
 
 \begin{table}[htbp]
 	\centering
-	\begin{tabular}{llll}
+	\begin{tabular}{llp{0.45\textwidth}}
 		\toprule
 		Agent & Developer & Models \\
 		\midrule
 		Claude Code & Anthropic & Claude models (Anthropic) \\
 		Codex & OpenAI & GPT models (OpenAI); other providers configurable \\
-		OpenCode & community project & any provider, incl.\ local models \\
+		OpenCode & Community project & Any provider, incl.\ local models \\
 		\bottomrule
 	\end{tabular}
-	\caption{The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref{tab:agent-versions}.}
+	\caption[The three coding agents studied]{The three coding agents studied in this thesis. Codex and OpenCode are open source. The versions and models used are listed in \cref{tab:agent-versions}.}
 	\label{tab:coding-agents}
 \end{table}
 
@@ -188,24 +188,24 @@ The agents offer further configuration mechanisms~\cite{Galster2026ConfiguringAA
 
 \begin{table}[htbp]
 	\centering
-	\begin{tabular}{p{0.2\textwidth}p{0.32\textwidth}p{0.21\textwidth}l}
+	\begin{tabular}{p{0.2\textwidth}p{0.33\textwidth}p{0.21\textwidth}l}
 		\toprule
 		Mechanism & Enters the context & Context cost & Setup \\
 		\midrule
-		Context file & always, at the start of the session & full content & \cref{sec:dev-agents-md} \\
+		Context file & Always, at the start of the session & Full content & \cref{sec:dev-agents-md} \\
 		\addlinespace
-		Skill & name and description at the start, content on demand & small until used & \cref{sec:dev-skills} \\
+		Skill & Name and description at the start, content on demand & Small until used & \cref{sec:dev-skills} \\
 		\addlinespace
-		\ac{MCP} server & tool descriptions at the start, results when called & descriptions and results & \cref{sec:dev-tools} \\
+		\ac{MCP} server & Tool descriptions at the start, results when called & Descriptions and results & \cref{sec:dev-tools} \\
 		\addlinespace
-		Hook & not at all, run by the harness & none, unless the output is returned & -- \\
+		Hook & Not at all, run by the harness & None, unless the output is returned & -- \\
 		\addlinespace
-		Subagent & in its own, separate context & short result only & -- \\
+		Subagent & In its own, separate context & Short result only & -- \\
 		\addlinespace
-		Memory & at the start of the session & full content & -- (off) \\
+		Memory & At the start of the session & Full content & -- (off) \\
 		\bottomrule
 	\end{tabular}
-	\caption{Configuration mechanisms of coding agents, when their content enters the context, and whether the agent setup of this thesis uses them.}
+	\caption[Configuration mechanisms of coding agents]{Configuration mechanisms of coding agents, when their content enters the context, and whether the agent setup of this thesis uses them.}
 	\label{tab:config-mechanisms}
 \end{table}
 

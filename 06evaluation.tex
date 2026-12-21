@@ -27,8 +27,7 @@ This section evaluates the six cases described in \cref{sec:implementation}. Aft
 % Table: run, agent, app, configuration, outcome, prompts, interventions (Report / Hint / Instruction / Manual fix), duration, tokens, checklist (immediately / after correction), average score -> generate from the Overview sheet once all runs are done
 % All runs are done. Take every number (outcome, prompts, interventions, duration, tokens, scores) from the Overview sheet of case-studies.ods; older numbers in the % comments of 05implementation.tex may be stale.
 % Maybe one figure: interventions per run as stacked bars (Report / Hint / Instruction) -- only if it shows more than the table
-% NOTE (2026-12-17, from writing sec:implementation): plan confirmations ("Implement the plan", "Go on", "Yes", "Execute the plan") are counted as Instructions for Codex and OpenCode, while Claude Code approves its plan in a dialog that is not counted. Consider a second column "prompts without confirmations": run 3: 11 - 4 = 7; run 7: 19 - 2 = 17; run 4: 22 - 4 = 18; run 8: 37 - 2 = 35 (check the counts in the sheets). Otherwise the Instruction counts of Codex look inflated.
-%   CHECKED 2026-12-17 in the run sheets: confirmations run 3: 4 (prompts 3, 5, 7, 9), run 7: 2 (2, 12), run 4: 3 (3, 7, 21), run 8: 2 (2, 13). Run 4 is 22 - 3 = 19; the 18 above also excluded prompt 2 (answers to the questions, see the CHECK in sec:exp-protocol).
+% NOTE (2026-12-17, from writing sec:implementation): plan confirmations ("Implement the plan", "Go on", "Yes", "Execute the plan") are counted as Instructions for Codex and OpenCode, while Claude Code approves its plan in a dialog that is not counted.
 % NOTE: diff size per run (git diff --shortstat against the start commit): run 1 10 files +1318; run 2 8 files +1358; run 3 10 files +966/-32; run 4 13 files +1636/-125 (incl. reformatted ctoapps.json and the Next.js update); run 7 8 files +909; run 8 9 files +1516.
 % NOTE: problem categories per run (counted 2026-12-17 in the logs, confirmations and the initial prompt have none):
 %   run 1: Convention 1, UI/Design 1 | run 2: none | run 3: UI/Design 5, Functionality 1 | run 7: Convention 8, UI/Design 5, Functionality 2, Build 1, Other 1
@@ -100,15 +99,15 @@ An effect of the setup assumes that the agents used it. \Cref{tab:eval-setup-use
 		\toprule
 		Part of the setup & Claude Code (run 1) & Codex (run 3) & OpenCode (run 4) \\
 		\midrule
-		\texttt{new-cto-app}         & used & used & used \\
-		\texttt{cto-texts}           & used & used & used \\
-		\texttt{cto-app-check}       & used & used & used \\
-		\texttt{chakra-ui-builder}   & --   & used & used \\
+		\texttt{new-cto-app}         & Used & Used & Used \\
+		\texttt{cto-texts}           & Used & Used & Used \\
+		\texttt{cto-app-check}       & Used & Used & Used \\
+		\texttt{chakra-ui-builder}   & --   & Used & Used \\
 		\texttt{chakra-ui-refactor}  & --   & --   & -- \\
 		Chakra~UI \ac{MCP} server    & --   & --   & -- \\
-		Playwright \ac{MCP} server   & used & used & in part of the run \\
+		Playwright \ac{MCP} server   & Used & Used & In part of the run \\
 		\midrule
-		Browser in the baseline      & own script (run 2) & own script (run 7) & none (run 8) \\
+		Browser in the baseline      & Own script (run 2) & Own script (run 7) & None (run 8) \\
 		\bottomrule
 	\end{tabular}
 	\caption[Use of the setup]{Parts of the setup used in the three runs with the setup, according to the transcripts. The skill \texttt{session-log} is omitted, since it is only used on request. The last row shows how the agents checked the app in the browser without the setup.}
@@ -211,7 +210,7 @@ Beyond the comparisons by agent and by configuration, some observations apply to
 		& \multicolumn{2}{c}{Claude Code} & \multicolumn{2}{c}{Codex} & \multicolumn{2}{c}{OpenCode} \\
 		\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 		& Setup & Baseline & Setup & Baseline & Setup & Baseline \\
-		Item & run 1 & run 2 & run 3 & run 7 & run 4 & run 8 \\
+		Item & Run 1 & Run 2 & Run 3 & Run 7 & Run 4 & Run 8 \\
 		\midrule
 		Builds           & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y \\
 		Test vector      & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y & Y/Y \\
