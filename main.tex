@@ -85,6 +85,12 @@
     numbersep=6pt,
     tabsize=4,
 }
+% Line break inside a long string in a listing: prints an arrow, adds no space
+\makeatletter
+\newcommand{\lstwrap}{\discretionary
+    {\hbox{\textcolor{gray}{$\hookleftarrow$}}}%
+    {\llap{\lsthk@EveryLine\kern\lst@breakcurrindent\kern-\@totalleftmargin}}{}}
+\makeatother
 
 % Visible TODO marker in the PDF: \todo{text}. Remove or empty the definition for the final version.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}

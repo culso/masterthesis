@@ -5,7 +5,11 @@
 % The following prompt was given to all agents in both configurations at the start of each run (\cref{sec:exp-tasks}).
 
 % The test vector has invisible break points (escapechar §) so that the long strings can wrap; the printed strings contain no spaces, as in the prompt given to the agents.
-\begin{lstlisting}[language=Markdown]
+
+The following prompt was given to all agents. The arrow ($\hookleftarrow$) marks a line break. The plaintext and the ciphertext are both continuous strings without spaces.
+
+
+\begin{lstlisting}[language=Markdown, escapechar=§]
 ### Prompt for Box Cipher
 Build a CTO app for the Crypto Box cipher (slug cryptobox).
 
@@ -24,9 +28,9 @@ https://www.ciphermachinesandcryptology.com/en/cryptobox.htm
 - Decryption is done by applying the moves in reverse order, with the opposite direction, then reading the characters out row by row.
 
 ### Test vector
-Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK QUARTZJUDGEMYVOWXXXX"
+Plaintext = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOGPACKMYBOXWITHFIVEDOZENLIQUORJUGSSPHINXOFBLACK§\lstwrap§QUARTZJUDGEMYVOWXXXX"
 Key = "3R GU 0L 0L AD BU 0L 4R HU 4L"
-Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK IMARTZXXDGQQYVOWCTXX"
+Ciphertext = "WUIJKBRUHEEONFOXHEMPOZVERTPALASBYDOGTNCKMEOXWILHFIYODOZESSIQVNRJUGLAPHUUXOFBJUCK§\lstwrap§IMARTZXXDGQQYVOWCTXX"
 
 ### Must have
 - encryption and decryption
@@ -57,16 +61,18 @@ The clarifying questions of the agents were answered with the following list, wh
 	\item \emph{Category.} The app belongs to the category of historical encryption.
 \end{itemize}
 
+\newpage
+
 \section{Context File / AGENTS.md}
+
+The following listing shows the context file of the setup as it was at the start of the runs. The block at the top is provided by Next.js, whose development server may replace it with a newer text.
 
 \begin{lstlisting}[language=Markdown]
 <!-- BEGIN:nextjs-agent-rules -->
 
-## This is NOT the Next.js you know
+# Next.js: ALWAYS read docs before coding
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+Before any Next.js work, find and read the relevant doc in `node_modules/next/dist/docs/`. Your training data is outdated — the docs are the source of truth.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -186,5 +192,4 @@ The Chakra skills are generic. Where they disagree with this file, this file win
 CLI, don't change the Provider setup and don't add `"use client"` to Pages Router code.
 
 Setup notes and prompting tips for developers are in `.agents/README.md`.
-
 \end{lstlisting}
