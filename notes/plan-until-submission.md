@@ -39,12 +39,12 @@
 
 - [ ] Careful read of chapters 5, 6 and 7, the appendix and both abstracts, start to finish. **Only mark changes; don't fix while reading.**
 - [ ] Afternoon: skim chapters 1–4 for consistency with 5–7 (numbers, run IDs, agent versions, references to the setup)
-- [ ] Revise the abstracts once chapter 6 is final
+- [x] Revise the abstracts once chapter 6 is final
 
 ### Monday: fix and freeze
 
-- [ ] Apply all marked changes
-- [ ] Final checks:
+- [x] Apply all marked changes
+- [x] Final checks:
   - no `\todo` left; empty or remove the `\todo` definition in main.tex
   - no "??" and no undefined references or citations
   - overfull boxes
