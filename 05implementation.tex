@@ -232,7 +232,7 @@ Both runs reached an accepted result. The baseline run needed no follow-up promp
 % Facts: run 3 read SKILL.md of new-cto-app, chakra-ui-builder, cto-texts and cto-app-check plus the reuse catalogue with shell commands (Codex has no separate skill tool); 25 Playwright MCP calls (17 browser_run_code_unsafe, 6 browser_close, 2 browser_evaluate); no Chakra UI MCP call. Run 7: wrote a Python script with headless Chromium (/tmp/run7-cryptobox-browser.py); ran npm test 10x, npm run lint 6x. Diffs: run 3 10 files, +966/-32 (incl. common/features/cto-gui-template/useAlgorithm.js); run 7 8 files, +909.
 % Background: report of a CTO developer with Codex and GPT 5.5 on the M-209 app (notes/userReports.md) -> may be used for comparison in sec:eval-agents
 
-Codex implemented Crypto Box in both configurations with version~0.177.1 and GPT-6.2-Sol at medium reasoning effort. Unlike Claude Code, Codex presented a revised plan after most corrections and waited for a written confirmation. As described in \cref{sec:exp-protocol}, these confirmations are counted as instructions.
+Codex implemented Crypto Box in both configurations with version~0.177.1 and GPT-6.2-Sol at medium reasoning effort. Unlike Claude Code, Codex waited for a written confirmation after presenting a plan. In the baseline run, this happened only once, for the plan of the initial prompt. In the run with the setup, the developer also used the plan mode for larger changes, so that four plans were confirmed in total. As described in \cref{sec:exp-protocol}, these confirmations are counted as instructions.
 
 \begin{figure}
 	\centering
