@@ -202,9 +202,9 @@ Claude Code implemented Crypto Box in both configurations, which results in two 
 
 \begin{figure}
 	\centering
-	\subfloat[Claude Code with setup, \label{fig:cs-claude-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-1-visu.png}}}
+	\subfloat[Claude Code with setup \label{fig:cs-claude-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-1-visu.png}}}
 	\hfill
-	\subfloat[Claude Code with baseline, \label{fig:cs-claude-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-2-visu.png}}}
+	\subfloat[Claude Code with baseline \label{fig:cs-claude-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-2-visu.png}}}
 	\caption[The implementation of the visualization by Claude Code]{The implementation of the visualization by Claude Code with the setup and without (baseline).}
 	\label{fig:cs-claude-visu}
 \end{figure}
@@ -224,7 +224,7 @@ The result was accepted after the initial prompt alone, after 13:51~min. No foll
 The reviewer Claude again answered all items of the checklist with yes and gave an average score of 4.25. It noted a form field nested in another one, which disconnects a label from its input, a visualization of about 440 lines, and a hard-coded grid size. The reviewer Codex answered the same four items with no as in run~1 and gave an average score of 3.25.
 
 \paragraph{Comparison of the two runs.}
-Both runs reached an accepted result. The baseline run needed no follow-up prompt, while the run with the setup needed two. The run with the setup was shorter (10:40 versus 13:51~min) but used more input tokens (283,744 versus 156,176) with a similar number of output tokens (56,966 versus 54,501). Both reviewers rated the two runs almost equally. Only the run with the setup used parts of the setup: Three of the project's own skills and the browser tool. In the baseline, the agent replaced both with its own exploration and its own browser script. As \cref{fig:cs-claude-visu} shows, the visualization of the baseline run includes a more sophisticated color palette in the grid, that helps the user trace the moves made by adding steps to the key. It also features an additional step overview that was not requested, but still improves the user experience.
+Both runs reached an accepted result. The baseline run needed no follow-up prompt, while the run with the setup needed two. The run with the setup was shorter (10:40 versus 13:51~min) but used more input tokens (283,744 versus 156,176) with a similar number of output tokens (56,966 versus 54,501). Both reviewers rated the two runs almost equally. Only the run with the setup used parts of the setup: Three of the project's own skills and the browser tool. In the baseline, the agent replaced both with its own exploration and its own browser script. As \cref{fig:cs-claude-visu} shows, the visualization of the baseline run includes a more sophisticated color palette in the grid that helps the user trace the moves made by adding steps to the key. It also features an additional step overview that was not requested, but still improves the user experience.
 
 \subsection{Case Study: Codex}
 \label{sec:cs-codex}
@@ -236,9 +236,9 @@ Codex implemented Crypto Box in both configurations with version~0.177.1 and GPT
 
 \begin{figure}
 	\centering
-	\subfloat[Codex with setup,\label{fig:cs-codex-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-3-visu.png}}}
+	\subfloat[Codex with setup \label{fig:cs-codex-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-3-visu.png}}}
 	\hfill
-	\subfloat[Codex with baseline,\label{fig:cs-codex-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-7-visu.png}}}
+	\subfloat[Codex with baseline \label{fig:cs-codex-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-7-visu.png}}}
 	\caption[The implementation of the visualization by Codex]{The implementation of the visualization by Codex with the setup and without (baseline).}
 	\label{fig:cs-codex-visu}
 \end{figure}
@@ -257,9 +257,9 @@ Nineteen prompts were needed in total, many of them on conventions. Three hints 
 
 \begin{figure}
 	\centering
-	\subfloat[First version,\label{fig:cs-codex-icons:first}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon-old.pdf}}}
+	\subfloat[First version \label{fig:cs-codex-icons:first}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon-old.pdf}}}
 	\hspace{2em}
-	\subfloat[Final version,\label{fig:cs-codex-icons:final}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon.pdf}}}
+	\subfloat[Final version \label{fig:cs-codex-icons:final}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-7-icon.pdf}}}
 	\caption[Icon of the Codex baseline run before and after the hint on the template]{Icon of the Crypto Box app in the baseline run of Codex (run~7). The first version resembles the icons of \ac{CTO}, but was drawn without the template for icons. The final version was built from the template after a prompt pointed the agent to it.}
 	\label{fig:cs-codex-icons}
 \end{figure}
@@ -280,15 +280,15 @@ OpenCode implemented Crypto Box in both configurations with version~2.3.0 and Qw
 
 \begin{figure}
 	\centering
-	\subfloat[OpenCode with setup, \label{fig:cs-opencode-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-4-visu.png}}}
+	\subfloat[OpenCode with setup \label{fig:cs-opencode-visu:setup}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-4-visu.png}}}
 	\hfill
-	\subfloat[OpenCode with baseline, \label{fig:cs-opencode-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-8-visu.png}}}
+	\subfloat[OpenCode with baseline \label{fig:cs-opencode-visu:base}]{\fbox{\includegraphics[width=0.45\textwidth]{resources/screenshots/run-8-visu.png}}}
 	\caption[The implementation of the visualization by OpenCode]{The implementation of the visualization by OpenCode using Qwen3.6 35B A3B with the setup and without (baseline).}
 	\label{fig:cs-opencode-visu}
 \end{figure}
 
 \paragraph{With setup (run 4).}
-Run~4 was the first run of the case studies. It extended over three sessions on several days. OpenCode loaded the skill \texttt{new-cto-app} at the start and later also \texttt{cto-texts}, \texttt{cto-app-check}, and \texttt{chakra-ui-builder}. It asked whether the grid has to fit on a mobile screen, whether the shift buttons stay visible while the user steps through the key, and whether the steps should play automatically. The answers were taken from the list. The implementation of the plan took 24~minutes. Afterward, the app did not load because of runtime errors. The agent had neither started the development server nor opened the app in the browser. The server was started manually and  the agent was asked to fix the errors on the page. In the next round, the ciphertext turned out to be completely wrong in both languages. The app also contained a card for an alphabet that the agent's own plan had called unnecessary, and its visualization was poor. Then the expected grid was described with buttons on all four sides. Next, the agent still wanted to filter the characters of the input, although the task allows any character. The implementation of the revised plan took almost an hour (59:39~min), which can mainly be contributed to two compactions that happened during this inference. The new visualization showed escape sequences instead of arrow icons, which the agent had not noticed, since it had not looked at the result.
+Run~4 was the first run of the case studies. It extended over three sessions on several days. OpenCode loaded the skill \texttt{new-cto-app} at the start and later also \texttt{cto-texts}, \texttt{cto-app-check}, and \texttt{chakra-ui-builder}. It asked whether the grid has to fit on a mobile screen, whether the shift buttons stay visible while the user steps through the key, and whether the steps should play automatically. The answers were taken from the list. The implementation of the plan took 24~minutes. Afterward, the app did not load because of runtime errors. The agent had neither started the development server nor opened the app in the browser. The server was started manually and  the agent was asked to fix the errors on the page. In the next round, the ciphertext turned out to be completely wrong in both languages. The app also contained a card for an alphabet that the agent's own plan had called unnecessary, and its visualization was poor. Then the expected grid was described with buttons on all four sides. Next, the agent still wanted to filter the characters of the input, although the task allows any character. The implementation of the revised plan took almost an hour (59:39~min), which can mainly be attributed to two compactions that happened during this inference. The new visualization showed escape sequences instead of arrow icons, which the agent had not noticed, since it had not looked at the result.
 
 Prompts 8 to 13 dealt with the layout of the grid, which was to be square on narrow and on wide screens, with the arrows aligned to their rows and columns. Each of these prompts took between five and 36~minutes. In this phase, the agent first used the Playwright server, but later stopped using it, so screenshots were provided manually. A later prompt asked whether the user can create a key with the arrows around the grid, which was not the case. In three instructions, it was then explained in detail how a shift in the middle of the key should change it. After a further plan, its implementation, and an error message, the last prompt took 26~minutes. The run was aborted after 21 prompts, a duration of 5:11:06~h and a total of seven compactions. The cryptographic part was correct by then. However, improving the user interface with the agent had turned out to be slow and unreliable. Every prompt took minutes or even an hour, several prompts made the result worse, and an acceptable result was not in sight. As can be seen in \cref{fig:cs-opencode-visu:setup}, the key is split at every character, instead of step tokens, which results in wrong ciphertexts and visualizations of the process, although the cryptographic algorithm was correct.
 
@@ -297,13 +297,13 @@ Both reviewers agreed on all eight items of the checklist. Only the build, the t
 \paragraph{Baseline (run 8).}
 Run~8 was the last run of the case studies. OpenCode asked about the size of the grid, the default plaintext, and the presentation of the steps. The implementation took 16~minutes, and again, the page did not load because of a runtime error. Since run~4 had shown that the agent struggles with the development server, the author had started one in advance and reported the error. The agent claimed to have fixed it, but the page still did not load. Its context was compacted during this turn. Only in the fourth prompt, after the hint to start the server itself and to read its output, did the page load. In this phase, the agent let the server crash repeatedly. It also mentioned that a headless browser could show the errors on the client side, but did not try it. When the author later asked whether it could see the website, it answered that it had no browser or screenshot tool.
 
-At this point, six problems were visible. Among them were an icon that did not follow the template (\cref{fig:cs-opencode-icons:first}), a grid that was too large and not interactive, a key that could not be copied, and a play button without a function. After the key length had been changed to a drop-down list, prompts 6 to 14 dealt with the grid. Some of the agent's changes made it worse, so it was asked to rebuild the grid from scratch. Over several rounds of planning, the layout was explicitly described of $13 \times 13$ cells row by row. The first implementation still had wrong proportions, and after one more report, the grid was right. The following prompts concerned the colors, for which the author provided screenshots in light and dark mode, an error when stepping through the key, and the play button, which was removed. To disable the step buttons, the agent used a property of Chakra~UI version~2. It worked only after a hint that the project uses version~3. Further prompts concerned the labels of the buttons, missing German translations, and the display of the current move. One attempt to align a button made the layout worse and had to be undone. The icon took three prompts and remained imperfect (\cref{fig:cs-opencode-icons}). The example in the readme was wrong until the author provided the intermediate grids. The German readme contained misspelled umlauts, and the readme credited the source to a name that the agent had invented. The result was accepted after 37 prompts and a duration of 3:01:53~h. During the run, the context was compacted five times. The differences of the outcomes of runs 4 and 8 can be clearly seen in \cref{fig:cs-opencode-visu}.
+At this point, six problems were visible. Among them were an icon that did not follow the template (\cref{fig:cs-opencode-icons:first}), a grid that was too large and not interactive, a key that could not be copied, and a play button without a function. After the key length had been changed to a drop-down list, prompts 6 to 14 dealt with the grid. Some of the agent's changes made it worse, so it was asked to rebuild the grid from scratch. Over several rounds of planning, the layout was explicitly described as $13 \times 13$ cells row by row. The first implementation still had wrong proportions, and after one more report, the grid was right. The following prompts concerned the colors, for which the author provided screenshots in light and dark mode, an error when stepping through the key, and the play button, which was removed. To disable the step buttons, the agent used a property of Chakra~UI version~2. It worked only after a hint that the project uses version~3. Further prompts concerned the labels of the buttons, missing German translations, and the display of the current move. One attempt to align a button made the layout worse and had to be undone. The icon took three prompts and remained imperfect (\cref{fig:cs-opencode-icons}). The example in the readme was wrong until the author provided the intermediate grids. The German readme contained misspelled umlauts, and the readme credited the source to a name that the agent had invented. The result was accepted after 37 prompts and a duration of 3:01:53~h. During the run, the context was compacted five times. The differences in the outcomes of runs 4 and 8 can be clearly seen in \cref{fig:cs-opencode-visu}.
 
 \begin{figure}
 	\centering
-	\subfloat[First version,\label{fig:cs-opencode-icons:first}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon-old.pdf}}}
+	\subfloat[First version \label{fig:cs-opencode-icons:first}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon-old.pdf}}}
 	\hspace{2em}
-	\subfloat[Final version,\label{fig:cs-opencode-icons:final}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon.pdf}}}
+	\subfloat[Final version \label{fig:cs-opencode-icons:final}]{\makebox[0.3\textwidth]{\includegraphics[width=0.2\textwidth]{resources/icons/run-8-icon.pdf}}}
 	\caption[Icon of the OpenCode baseline run before and after the prompts]{Icon of the Crypto Box app in the baseline run of OpenCode (run~8). The first version, with a purple gradient, tiny arrows, and an uneven grid, has nothing in common with the style of the project. After three prompts, the final version matches the style, but its arrows are still not correct. The versions in between were not committed.}
 	\label{fig:cs-opencode-icons}
 \end{figure}
