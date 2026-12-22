@@ -5,3 +5,11 @@ readme
 readmes
 CrypTool-Online
 json
+cto-texts
+new-cto-app
+chakra-ui-builder
+cto-app-check
+Devstral
+useCtoContext
+chakra-ui-refactor
+cto-app-check
